@@ -1,0 +1,7578 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "scope": "Actual Adobe Lightroom Classic 16.0.1 (Process Version 15.4, As Shot WB, 0 EV, 16-bit uncompressed sRGB TIFF, all tone/sharpening/NR zeroed) and offline firmware model / DCP reference comparisons across three camera-captured ColorChecker Classic DNGs (K-3 Mark III fw 2.12, K-3 II fw 1.12, Q7 fw 1.01). Metrics, digests, and patch medians only; no private photos or paths are included.",
+  "application": "Adobe Photoshop Lightroom Classic",
+  "version": "16.0.1",
+  "process_version": "15.4",
+  "camera_raw_settings": {
+    "WhiteBalance": "As Shot",
+    "Exposure2012": 0.0,
+    "Contrast2012": 0,
+    "Highlights2012": 0,
+    "Shadows2012": 0,
+    "Whites2012": 0,
+    "Blacks2012": 0,
+    "Vibrance": 0,
+    "Saturation": 0,
+    "Sharpness": 0,
+    "LuminanceSmoothing": 0,
+    "ColorNoiseReduction": 0
+  },
+  "summary": {
+    "k3iii": {
+      "sample": "IMGP9361 (fw 2.12, Landscape, sat=-1, contrast=+1, sRGB)",
+      "offline_model_24p_de00_d65": 1.061,
+      "offline_model_flat_blocks_de00": 0.948,
+      "offline_dcp_24p_de00_d65": 1.236,
+      "offline_dcp_flat_blocks_de00": 1.014,
+      "lr_firmware_shot_dcp": {
+        "24p_de00_d65": 1.735,
+        "24p_median_de00_d65": 1.863,
+        "24p_de76_d50": 3.29,
+        "flat_blocks_de00": 1.483,
+        "flat_pixels_median_de00": 1.59
+      },
+      "lr_firmware_factory_dcp": {
+        "24p_de00_d65": 1.78,
+        "24p_median_de00_d65": 1.778,
+        "24p_de76_d50": 4.02,
+        "flat_blocks_de00": 2.045,
+        "flat_pixels_median_de00": 2.215
+      },
+      "lr_adobe_camera_landscape": {
+        "24p_de00_d65": 3.383,
+        "24p_median_de00_d65": 3.214,
+        "24p_de76_d50": 6.47,
+        "flat_blocks_de00": 3.89,
+        "flat_pixels_median_de00": 4.405
+      },
+      "lr_adobe_standard": {
+        "24p_de00_d65": 4.201,
+        "24p_median_de00_d65": 4.185,
+        "24p_de76_d50": 9.28,
+        "flat_blocks_de00": 3.943,
+        "flat_pixels_median_de00": 4.634
+      }
+    },
+    "k3ii": {
+      "sample": "IMGP5342 (fw 1.12, Natural, all settings 0, sRGB)",
+      "offline_model_24p_de00_d65": 0.433,
+      "offline_model_flat_blocks_de00": 0.438,
+      "offline_dcp_24p_de00_d65": 0.44,
+      "offline_dcp_flat_blocks_de00": 0.44,
+      "lr_firmware_natural_dcp": {
+        "24p_de00_d65": 1.989,
+        "24p_median_de00_d65": 2.03,
+        "24p_de76_d50": 3.51,
+        "flat_blocks_de00": 2.006,
+        "flat_pixels_median_de00": 2.068
+      },
+      "lr_old_composed_tone_dcp": {
+        "24p_de00_d65": 2.591,
+        "24p_median_de00_d65": 2.222,
+        "24p_de76_d50": 3.86,
+        "flat_blocks_de00": 2.286,
+        "flat_pixels_median_de00": 2.235
+      },
+      "lr_adobe_camera_natural": {
+        "24p_de00_d65": 1.794,
+        "24p_median_de00_d65": 1.47,
+        "24p_de76_d50": 3.19,
+        "flat_blocks_de00": 1.251,
+        "flat_pixels_median_de00": 1.356
+      },
+      "lr_adobe_standard": {
+        "24p_de00_d65": 3.118,
+        "24p_median_de00_d65": 2.776,
+        "24p_de76_d50": 6.55,
+        "flat_blocks_de00": 2.481,
+        "flat_pixels_median_de00": 2.509
+      }
+    },
+    "q7": {
+      "sample": "IMGP1138 (fw 1.01, Landscape, contrast=+1, sRGB)",
+      "offline_model_24p_de00_d65": 0.907,
+      "offline_model_flat_blocks_de00": 0.801,
+      "offline_dcp_24p_de00_d65": 0.866,
+      "offline_dcp_flat_blocks_de00": 0.82,
+      "lr_firmware_landscape_dcp": {
+        "24p_de00_d65": 2.857,
+        "24p_median_de00_d65": 2.151,
+        "24p_de76_d50": 4.76,
+        "flat_blocks_de00": 3.263,
+        "flat_pixels_median_de00": 3.275
+      },
+      "lr_firmware_landscape_lens_corr": {
+        "24p_de00_d65": 2.635,
+        "24p_median_de00_d65": 2.099,
+        "24p_de76_d50": 4.4
+      },
+      "lr_adobe_standard": {
+        "24p_de00_d65": 5.222,
+        "24p_median_de00_d65": 4.835,
+        "24p_de76_d50": 11.0,
+        "flat_blocks_de00": 4.216,
+        "flat_pixels_median_de00": 4.808
+      }
+    }
+  },
+  "highlight_rolloff_note": "Across all three cameras and all tested profiles (including Adobe Camera Matching and Adobe Standard), Lightroom Classic 16.0.1 Process Version 15.4 compresses bright neutral patches (white L* -3.7 to -5.9, neutral 8 L* -4.6 to -7.4) relative to the embedded camera JPEG while matching mid/dark neutral patches within 0.1 to 0.9 L* on firmware DCPs. Offline DNG SDK reference rendering matches all six grey patches within 0.0 to 0.4 L* on K-3 Mark III and K-3 II.",
+  "cameras": {
+    "k3iii": {
+      "file_id": "IMGP9361",
+      "camera_firmware": "2.12",
+      "sha256": "6e9724ceba1f81aa5d0c6d25f04768317363315b435c52fd0b132ef9af4d467a",
+      "metadata": {
+        "mode": "landscape",
+        "settings": {
+          "saturation": -1,
+          "hue": 0,
+          "key": 0,
+          "contrast": 1,
+          "highlight": 0,
+          "shadow": 0
+        },
+        "color_space": "srgb",
+        "toning": null,
+        "model": "PENTAX K-3 Mark III",
+        "camera_id": "pentax-k3iii",
+        "format": "DNG",
+        "width": 3096,
+        "height": 2064,
+        "orientation": 1,
+        "active_area": [
+          34,
+          26,
+          4194,
+          6250
+        ],
+        "crop_origin": [
+          28,
+          24
+        ],
+        "crop_size": [
+          6192,
+          4128
+        ],
+        "crop_source": "DNG DefaultCrop",
+        "baseline_exposure": -0.67108154296875,
+        "baseline_source": "DNG BaselineExposure",
+        "white_balance": [
+          2.21875,
+          1.0,
+          1.85546875,
+          1.0
+        ],
+        "black_level": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "white_level": 16379,
+        "white_level_source": "DNG WhiteLevel"
+      },
+      "baseline_exposure": -0.671082,
+      "preview_size": [
+        6192,
+        4128
+      ],
+      "half_size": [
+        3096,
+        2064
+      ],
+      "jpeg_corners_1_6_24_19": [
+        [
+          1760.1,
+          1516.6
+        ],
+        [
+          4442.5,
+          1338.9
+        ],
+        [
+          4590.8,
+          2941.4
+        ],
+        [
+          1842.7,
+          3111.3
+        ]
+      ],
+      "camera_jpeg_patches_srgb_255": [
+        [
+          163,
+          116,
+          86
+        ],
+        [
+          240,
+          198,
+          182
+        ],
+        [
+          139,
+          167,
+          211
+        ],
+        [
+          131,
+          158,
+          89
+        ],
+        [
+          189,
+          176,
+          229
+        ],
+        [
+          158,
+          235,
+          229
+        ],
+        [
+          241,
+          165,
+          30
+        ],
+        [
+          102,
+          110,
+          217
+        ],
+        [
+          239,
+          106,
+          123
+        ],
+        [
+          145,
+          60,
+          146
+        ],
+        [
+          207,
+          233,
+          95
+        ],
+        [
+          245,
+          203,
+          23
+        ],
+        [
+          47,
+          54,
+          193
+        ],
+        [
+          105,
+          201,
+          112
+        ],
+        [
+          227,
+          58,
+          59
+        ],
+        [
+          243,
+          230,
+          28
+        ],
+        [
+          240,
+          103,
+          195
+        ],
+        [
+          28,
+          179,
+          222
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          212,
+          214,
+          213
+        ],
+        [
+          169,
+          169,
+          169
+        ],
+        [
+          113,
+          116,
+          119
+        ],
+        [
+          55,
+          55,
+          57
+        ]
+      ],
+      "offline_model": {
+        "patches_vs_camera_jpeg": {
+          "d65": {
+            "de00_mean": 1.061,
+            "de00_median": 0.778,
+            "de00_p90": 1.979,
+            "de00_max": 3.573,
+            "de00_worst_patch": "orange yellow",
+            "de00_colour_18_mean": 1.087,
+            "de00_grey_6_mean": 0.983,
+            "de76_mean": 1.9,
+            "de76_median": 1.35,
+            "de76_max": 8.05,
+            "de76_worst_patch": "orange",
+            "de76_colour_18_mean": 2.15,
+            "de76_grey_6_mean": 1.16,
+            "grey_abs_l_error": 0.79,
+            "grey_signed_l_diff": -0.74
+          },
+          "d50": {
+            "de00_mean": 1.053,
+            "de00_median": 0.794,
+            "de00_p90": 1.943,
+            "de00_max": 3.534,
+            "de00_worst_patch": "orange yellow",
+            "de00_colour_18_mean": 1.083,
+            "de00_grey_6_mean": 0.961,
+            "de76_mean": 1.88,
+            "de76_median": 1.35,
+            "de76_max": 7.89,
+            "de76_worst_patch": "orange",
+            "de76_colour_18_mean": 2.12,
+            "de76_grey_6_mean": 1.15,
+            "grey_abs_l_error": 0.79,
+            "grey_signed_l_diff": -0.74
+          },
+          "per_patch_srgb_255": [
+            [
+              165,
+              117,
+              86
+            ],
+            [
+              238,
+              200,
+              186
+            ],
+            [
+              140,
+              168,
+              213
+            ],
+            [
+              131,
+              159,
+              89
+            ],
+            [
+              189,
+              176,
+              229
+            ],
+            [
+              158,
+              234,
+              229
+            ],
+            [
+              252,
+              175,
+              6
+            ],
+            [
+              103,
+              112,
+              219
+            ],
+            [
+              243,
+              112,
+              130
+            ],
+            [
+              146,
+              58,
+              148
+            ],
+            [
+              210,
+              235,
+              93
+            ],
+            [
+              251,
+              216,
+              18
+            ],
+            [
+              45,
+              54,
+              195
+            ],
+            [
+              104,
+              203,
+              115
+            ],
+            [
+              230,
+              59,
+              61
+            ],
+            [
+              247,
+              238,
+              54
+            ],
+            [
+              240,
+              103,
+              199
+            ],
+            [
+              22,
+              184,
+              227
+            ],
+            [
+              251,
+              251,
+              251
+            ],
+            [
+              240,
+              240,
+              240
+            ],
+            [
+              210,
+              212,
+              213
+            ],
+            [
+              168,
+              170,
+              169
+            ],
+            [
+              112,
+              116,
+              119
+            ],
+            [
+              54,
+              54,
+              58
+            ]
+          ],
+          "per_patch_de00_d65": [
+            0.405,
+            1.267,
+            0.333,
+            0.251,
+            0.221,
+            0.667,
+            3.425,
+            0.684,
+            1.644,
+            0.483,
+            0.611,
+            3.573,
+            0.226,
+            0.602,
+            0.756,
+            2.123,
+            0.8,
+            1.499,
+            0.851,
+            1.061,
+            1.242,
+            0.929,
+            0.312,
+            1.505
+          ],
+          "per_patch_de76_d50": [
+            0.57,
+            2.19,
+            0.57,
+            0.4,
+            0.48,
+            0.99,
+            7.89,
+            0.75,
+            2.24,
+            1.67,
+            1.53,
+            6.7,
+            0.92,
+            1.22,
+            1.02,
+            4.59,
+            2.16,
+            2.22,
+            1.48,
+            1.74,
+            1.2,
+            0.64,
+            0.34,
+            1.49
+          ]
+        },
+        "blocks_vs_camera_jpeg": {
+          "alignment_affine": [
+            [
+              0.99963,
+              -5e-05,
+              0.72742
+            ],
+            [
+              -1e-05,
+              0.99964,
+              0.48607
+            ]
+          ],
+          "delta_e_2000_blocks": {
+            "all_blocks": {
+              "blocks": 24897,
+              "mean": 1.234,
+              "median": 1.016,
+              "p95": 3.322,
+              "max": 12.486
+            },
+            "flat_blocks": {
+              "blocks": 8944,
+              "mean": 0.948,
+              "median": 0.876,
+              "p95": 2.015,
+              "max": 11.197
+            },
+            "flat_neutral_chroma_below_5": {
+              "blocks": 2410,
+              "mean": 0.985,
+              "median": 0.934,
+              "p95": 1.669,
+              "max": 11.197
+            },
+            "flat_chroma_5_to_30": {
+              "blocks": 4728,
+              "mean": 0.829,
+              "median": 0.772,
+              "p95": 1.64,
+              "max": 10.014
+            },
+            "flat_chroma_30_and_above": {
+              "blocks": 1806,
+              "mean": 1.207,
+              "median": 1.014,
+              "p95": 3.414,
+              "max": 3.724
+            }
+          },
+          "lightness_minus_camera_flat_neutral_blocks": {
+            "mean": -0.499,
+            "median": -0.479
+          },
+          "flat_pixels": {
+            "pixels": 2289664,
+            "mean": 1.91,
+            "median": 1.425,
+            "p90": 3.723,
+            "p95": 4.982
+          }
+        }
+      },
+      "offline_dcp": {
+        "patches_vs_camera_jpeg": {
+          "d65": {
+            "de00_mean": 1.236,
+            "de00_median": 0.79,
+            "de00_p90": 2.69,
+            "de00_max": 4.98,
+            "de00_worst_patch": "orange yellow",
+            "de00_colour_18_mean": 1.416,
+            "de00_grey_6_mean": 0.697,
+            "de76_mean": 2.3,
+            "de76_median": 1.38,
+            "de76_max": 10.09,
+            "de76_worst_patch": "orange yellow",
+            "de76_colour_18_mean": 2.86,
+            "de76_grey_6_mean": 0.62,
+            "grey_abs_l_error": 0.15,
+            "grey_signed_l_diff": -0.07
+          },
+          "d50": {
+            "de00_mean": 1.225,
+            "de00_median": 0.813,
+            "de00_p90": 2.676,
+            "de00_max": 4.94,
+            "de00_worst_patch": "orange yellow",
+            "de00_colour_18_mean": 1.409,
+            "de00_grey_6_mean": 0.673,
+            "de76_mean": 2.25,
+            "de76_median": 1.36,
+            "de76_max": 9.59,
+            "de76_worst_patch": "orange yellow",
+            "de76_colour_18_mean": 2.8,
+            "de76_grey_6_mean": 0.61,
+            "grey_abs_l_error": 0.15,
+            "grey_signed_l_diff": -0.07
+          },
+          "per_patch_srgb_255": [
+            [
+              164,
+              117,
+              86
+            ],
+            [
+              239,
+              203,
+              189
+            ],
+            [
+              139,
+              168,
+              214
+            ],
+            [
+              131,
+              159,
+              89
+            ],
+            [
+              190,
+              177,
+              231
+            ],
+            [
+              160,
+              235,
+              231
+            ],
+            [
+              249,
+              178,
+              0
+            ],
+            [
+              101,
+              112,
+              220
+            ],
+            [
+              244,
+              111,
+              130
+            ],
+            [
+              146,
+              56,
+              148
+            ],
+            [
+              213,
+              236,
+              103
+            ],
+            [
+              246,
+              218,
+              0
+            ],
+            [
+              46,
+              53,
+              195
+            ],
+            [
+              102,
+              203,
+              114
+            ],
+            [
+              228,
+              58,
+              60
+            ],
+            [
+              243,
+              240,
+              48
+            ],
+            [
+              240,
+              101,
+              200
+            ],
+            [
+              0,
+              187,
+              229
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              245,
+              245,
+              245
+            ],
+            [
+              212,
+              214,
+              215
+            ],
+            [
+              168,
+              170,
+              169
+            ],
+            [
+              112,
+              116,
+              119
+            ],
+            [
+              54,
+              54,
+              58
+            ]
+          ],
+          "per_patch_de00_d65": [
+            0.48,
+            1.895,
+            0.542,
+            0.25,
+            0.372,
+            0.69,
+            4.468,
+            0.747,
+            1.573,
+            0.829,
+            1.081,
+            4.98,
+            0.347,
+            0.751,
+            0.291,
+            2.925,
+            1.124,
+            2.142,
+            0.024,
+            0.254,
+            1.142,
+            0.941,
+            0.312,
+            1.51
+          ],
+          "per_patch_de76_d50": [
+            0.59,
+            3.12,
+            1.22,
+            0.5,
+            0.73,
+            1.01,
+            9.02,
+            1.23,
+            2.15,
+            2.68,
+            2.63,
+            9.59,
+            1.64,
+            1.62,
+            0.52,
+            5.36,
+            3.35,
+            3.45,
+            0.02,
+            0.18,
+            0.95,
+            0.65,
+            0.34,
+            1.5
+          ]
+        },
+        "blocks_vs_camera_jpeg": {
+          "alignment_affine": [
+            [
+              0.99963,
+              -5e-05,
+              0.73598
+            ],
+            [
+              -0.0,
+              0.99963,
+              0.50167
+            ]
+          ],
+          "delta_e_2000_blocks": {
+            "all_blocks": {
+              "blocks": 24897,
+              "mean": 1.249,
+              "median": 0.991,
+              "p95": 3.443,
+              "max": 12.756
+            },
+            "flat_blocks": {
+              "blocks": 8944,
+              "mean": 1.014,
+              "median": 0.892,
+              "p95": 2.056,
+              "max": 11.428
+            },
+            "flat_neutral_chroma_below_5": {
+              "blocks": 2410,
+              "mean": 0.907,
+              "median": 0.885,
+              "p95": 1.642,
+              "max": 11.428
+            },
+            "flat_chroma_5_to_30": {
+              "blocks": 4728,
+              "mean": 0.883,
+              "median": 0.826,
+              "p95": 1.794,
+              "max": 10.044
+            },
+            "flat_chroma_30_and_above": {
+              "blocks": 1806,
+              "mean": 1.5,
+              "median": 1.117,
+              "p95": 4.75,
+              "max": 5.044
+            }
+          },
+          "lightness_minus_camera_flat_neutral_blocks": {
+            "mean": -0.328,
+            "median": -0.42
+          },
+          "flat_pixels": {
+            "pixels": 2289664,
+            "mean": 1.958,
+            "median": 1.463,
+            "p90": 4.101,
+            "p95": 5.052
+          }
+        },
+        "dcp_sha256": "364b4a1ef32beafdb87458752e52c86eedaef533ce1da1afb18ebafb4f594253"
+      }
+    },
+    "k3ii": {
+      "file_id": "IMGP5342",
+      "camera_firmware": "1.12",
+      "sha256": "b85324e93c475d20efa0622d6af6086a4acbdd402a5af7b6b1d5b9632e7bbb8f",
+      "metadata": {
+        "mode": "natural",
+        "settings": {
+          "saturation": 0,
+          "hue": 0,
+          "key": 0,
+          "contrast": 0,
+          "highlight": 0,
+          "shadow": 0
+        },
+        "color_space": "srgb",
+        "toning": null,
+        "model": "PENTAX K-3 II",
+        "camera_id": "pentax-k3ii",
+        "format": "DNG",
+        "width": 3008,
+        "height": 2000,
+        "orientation": 1,
+        "active_area": [
+          4,
+          10,
+          4028,
+          6038
+        ],
+        "crop_origin": [
+          6,
+          12
+        ],
+        "crop_size": [
+          6016,
+          4000
+        ],
+        "crop_source": "DNG DefaultCrop",
+        "baseline_exposure": -0.5060577392578125,
+        "baseline_source": "DNG BaselineExposure",
+        "white_balance": [
+          2.31640625,
+          1.0,
+          1.49609375,
+          1.0
+        ],
+        "black_level": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "white_level": 16317,
+        "white_level_source": "DNG WhiteLevel"
+      },
+      "baseline_exposure": -0.506058,
+      "preview_size": [
+        6016,
+        4000
+      ],
+      "half_size": [
+        3008,
+        2000
+      ],
+      "jpeg_corners_1_6_24_19": [
+        [
+          1819.5,
+          1461.0
+        ],
+        [
+          3932.1,
+          1466.8
+        ],
+        [
+          3954.3,
+          2710.4
+        ],
+        [
+          1710.2,
+          2667.8
+        ]
+      ],
+      "camera_jpeg_patches_srgb_255": [
+        [
+          152,
+          112,
+          100
+        ],
+        [
+          230,
+          191,
+          184
+        ],
+        [
+          144,
+          169,
+          203
+        ],
+        [
+          126,
+          148,
+          98
+        ],
+        [
+          180,
+          177,
+          217
+        ],
+        [
+          166,
+          228,
+          220
+        ],
+        [
+          241,
+          160,
+          86
+        ],
+        [
+          118,
+          137,
+          212
+        ],
+        [
+          230,
+          115,
+          145
+        ],
+        [
+          134,
+          83,
+          144
+        ],
+        [
+          203,
+          225,
+          125
+        ],
+        [
+          244,
+          201,
+          88
+        ],
+        [
+          69,
+          96,
+          188
+        ],
+        [
+          120,
+          193,
+          123
+        ],
+        [
+          214,
+          66,
+          91
+        ],
+        [
+          250,
+          232,
+          99
+        ],
+        [
+          227,
+          126,
+          197
+        ],
+        [
+          92,
+          188,
+          218
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          236,
+          237,
+          239
+        ],
+        [
+          204,
+          207,
+          211
+        ],
+        [
+          163,
+          166,
+          169
+        ],
+        [
+          114,
+          117,
+          122
+        ],
+        [
+          62,
+          63,
+          68
+        ]
+      ],
+      "offline_model": {
+        "patches_vs_camera_jpeg": {
+          "d65": {
+            "de00_mean": 0.433,
+            "de00_median": 0.437,
+            "de00_p90": 0.661,
+            "de00_max": 0.82,
+            "de00_worst_patch": "purplish blue",
+            "de00_colour_18_mean": 0.42,
+            "de00_grey_6_mean": 0.473,
+            "de76_mean": 0.61,
+            "de76_median": 0.56,
+            "de76_max": 1.04,
+            "de76_worst_patch": "purplish blue",
+            "de76_colour_18_mean": 0.64,
+            "de76_grey_6_mean": 0.5,
+            "grey_abs_l_error": 0.31,
+            "grey_signed_l_diff": -0.31
+          },
+          "d50": {
+            "de00_mean": 0.433,
+            "de00_median": 0.425,
+            "de00_p90": 0.678,
+            "de00_max": 0.881,
+            "de00_worst_patch": "purplish blue",
+            "de00_colour_18_mean": 0.421,
+            "de00_grey_6_mean": 0.471,
+            "de76_mean": 0.61,
+            "de76_median": 0.56,
+            "de76_max": 1.1,
+            "de76_worst_patch": "purplish blue",
+            "de76_colour_18_mean": 0.64,
+            "de76_grey_6_mean": 0.5,
+            "grey_abs_l_error": 0.31,
+            "grey_signed_l_diff": -0.31
+          },
+          "per_patch_srgb_255": [
+            [
+              152,
+              112,
+              99
+            ],
+            [
+              230,
+              190,
+              184
+            ],
+            [
+              143,
+              168,
+              202
+            ],
+            [
+              126,
+              147,
+              97
+            ],
+            [
+              179,
+              176,
+              217
+            ],
+            [
+              165,
+              226,
+              220
+            ],
+            [
+              240,
+              159,
+              84
+            ],
+            [
+              114,
+              136,
+              211
+            ],
+            [
+              229,
+              115,
+              144
+            ],
+            [
+              133,
+              82,
+              144
+            ],
+            [
+              202,
+              225,
+              124
+            ],
+            [
+              243,
+              199,
+              86
+            ],
+            [
+              66,
+              95,
+              187
+            ],
+            [
+              120,
+              192,
+              122
+            ],
+            [
+              213,
+              66,
+              90
+            ],
+            [
+              248,
+              231,
+              96
+            ],
+            [
+              227,
+              125,
+              196
+            ],
+            [
+              88,
+              187,
+              217
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              235,
+              236,
+              238
+            ],
+            [
+              204,
+              206,
+              209
+            ],
+            [
+              163,
+              165,
+              168
+            ],
+            [
+              114,
+              117,
+              122
+            ],
+            [
+              61,
+              62,
+              68
+            ]
+          ],
+          "per_patch_de00_d65": [
+            0.564,
+            0.436,
+            0.41,
+            0.437,
+            0.557,
+            0.618,
+            0.309,
+            0.82,
+            0.234,
+            0.33,
+            0.222,
+            0.499,
+            0.489,
+            0.233,
+            0.349,
+            0.35,
+            0.218,
+            0.492,
+            0.0,
+            0.359,
+            0.501,
+            0.68,
+            0.528,
+            0.767
+          ],
+          "per_patch_de76_d50": [
+            0.76,
+            0.49,
+            0.48,
+            0.61,
+            0.96,
+            0.87,
+            0.51,
+            1.1,
+            0.4,
+            0.53,
+            0.53,
+            0.8,
+            0.58,
+            0.35,
+            0.55,
+            0.88,
+            0.34,
+            0.8,
+            0.0,
+            0.52,
+            0.59,
+            0.61,
+            0.41,
+            0.83
+          ]
+        },
+        "blocks_vs_camera_jpeg": {
+          "alignment_affine": [
+            [
+              0.99976,
+              3e-05,
+              0.43778
+            ],
+            [
+              -0.0,
+              0.9998,
+              0.29965
+            ]
+          ],
+          "delta_e_2000_blocks": {
+            "all_blocks": {
+              "blocks": 23500,
+              "mean": 0.625,
+              "median": 0.457,
+              "p95": 1.67,
+              "max": 7.533
+            },
+            "flat_blocks": {
+              "blocks": 5972,
+              "mean": 0.438,
+              "median": 0.414,
+              "p95": 0.807,
+              "max": 2.47
+            },
+            "flat_neutral_chroma_below_5": {
+              "blocks": 3368,
+              "mean": 0.473,
+              "median": 0.478,
+              "p95": 0.891,
+              "max": 2.47
+            },
+            "flat_chroma_5_to_30": {
+              "blocks": 1680,
+              "mean": 0.424,
+              "median": 0.416,
+              "p95": 0.592,
+              "max": 1.376
+            },
+            "flat_chroma_30_and_above": {
+              "blocks": 924,
+              "mean": 0.334,
+              "median": 0.333,
+              "p95": 0.462,
+              "max": 1.419
+            }
+          },
+          "lightness_minus_camera_flat_neutral_blocks": {
+            "mean": -0.248,
+            "median": -0.28
+          },
+          "flat_pixels": {
+            "pixels": 1528832,
+            "mean": 1.377,
+            "median": 1.054,
+            "p90": 2.899,
+            "p95": 3.703
+          }
+        }
+      },
+      "offline_dcp": {
+        "patches_vs_camera_jpeg": {
+          "d65": {
+            "de00_mean": 0.44,
+            "de00_median": 0.442,
+            "de00_p90": 0.651,
+            "de00_max": 0.971,
+            "de00_worst_patch": "purplish blue",
+            "de00_colour_18_mean": 0.43,
+            "de00_grey_6_mean": 0.471,
+            "de76_mean": 0.61,
+            "de76_median": 0.57,
+            "de76_max": 1.12,
+            "de76_worst_patch": "purplish blue",
+            "de76_colour_18_mean": 0.64,
+            "de76_grey_6_mean": 0.49,
+            "grey_abs_l_error": 0.3,
+            "grey_signed_l_diff": -0.3
+          },
+          "d50": {
+            "de00_mean": 0.441,
+            "de00_median": 0.429,
+            "de00_p90": 0.669,
+            "de00_max": 1.049,
+            "de00_worst_patch": "purplish blue",
+            "de00_colour_18_mean": 0.431,
+            "de00_grey_6_mean": 0.469,
+            "de76_mean": 0.61,
+            "de76_median": 0.56,
+            "de76_max": 1.23,
+            "de76_worst_patch": "purplish blue",
+            "de76_colour_18_mean": 0.65,
+            "de76_grey_6_mean": 0.49,
+            "grey_abs_l_error": 0.3,
+            "grey_signed_l_diff": -0.3
+          },
+          "per_patch_srgb_255": [
+            [
+              152,
+              112,
+              99
+            ],
+            [
+              230,
+              190,
+              184
+            ],
+            [
+              143,
+              168,
+              202
+            ],
+            [
+              126,
+              147,
+              97
+            ],
+            [
+              179,
+              176,
+              217
+            ],
+            [
+              164,
+              226,
+              220
+            ],
+            [
+              240,
+              159,
+              84
+            ],
+            [
+              113,
+              136,
+              211
+            ],
+            [
+              229,
+              115,
+              144
+            ],
+            [
+              133,
+              82,
+              144
+            ],
+            [
+              202,
+              225,
+              124
+            ],
+            [
+              244,
+              199,
+              86
+            ],
+            [
+              67,
+              95,
+              187
+            ],
+            [
+              120,
+              192,
+              122
+            ],
+            [
+              213,
+              66,
+              90
+            ],
+            [
+              248,
+              231,
+              97
+            ],
+            [
+              227,
+              125,
+              196
+            ],
+            [
+              88,
+              187,
+              217
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              235,
+              236,
+              238
+            ],
+            [
+              204,
+              206,
+              209
+            ],
+            [
+              163,
+              165,
+              168
+            ],
+            [
+              114,
+              117,
+              122
+            ],
+            [
+              61,
+              62,
+              68
+            ]
+          ],
+          "per_patch_de00_d65": [
+            0.559,
+            0.448,
+            0.404,
+            0.437,
+            0.592,
+            0.606,
+            0.319,
+            0.971,
+            0.24,
+            0.329,
+            0.22,
+            0.494,
+            0.451,
+            0.23,
+            0.37,
+            0.361,
+            0.216,
+            0.486,
+            0.024,
+            0.332,
+            0.493,
+            0.67,
+            0.53,
+            0.779
+          ],
+          "per_patch_de76_d50": [
+            0.75,
+            0.49,
+            0.47,
+            0.61,
+            1.04,
+            0.85,
+            0.52,
+            1.23,
+            0.39,
+            0.53,
+            0.54,
+            0.78,
+            0.52,
+            0.34,
+            0.63,
+            0.75,
+            0.34,
+            0.84,
+            0.02,
+            0.47,
+            0.58,
+            0.61,
+            0.42,
+            0.84
+          ]
+        },
+        "blocks_vs_camera_jpeg": {
+          "alignment_affine": [
+            [
+              0.9998,
+              1e-05,
+              0.40184
+            ],
+            [
+              0.0,
+              0.9998,
+              0.29825
+            ]
+          ],
+          "delta_e_2000_blocks": {
+            "all_blocks": {
+              "blocks": 23500,
+              "mean": 0.625,
+              "median": 0.458,
+              "p95": 1.669,
+              "max": 7.533
+            },
+            "flat_blocks": {
+              "blocks": 5972,
+              "mean": 0.44,
+              "median": 0.415,
+              "p95": 0.807,
+              "max": 2.478
+            },
+            "flat_neutral_chroma_below_5": {
+              "blocks": 3368,
+              "mean": 0.474,
+              "median": 0.477,
+              "p95": 0.892,
+              "max": 2.478
+            },
+            "flat_chroma_5_to_30": {
+              "blocks": 1680,
+              "mean": 0.426,
+              "median": 0.416,
+              "p95": 0.598,
+              "max": 1.373
+            },
+            "flat_chroma_30_and_above": {
+              "blocks": 924,
+              "mean": 0.34,
+              "median": 0.327,
+              "p95": 0.573,
+              "max": 1.376
+            }
+          },
+          "lightness_minus_camera_flat_neutral_blocks": {
+            "mean": -0.246,
+            "median": -0.277
+          },
+          "flat_pixels": {
+            "pixels": 1528832,
+            "mean": 1.392,
+            "median": 1.069,
+            "p90": 2.92,
+            "p95": 3.719
+          }
+        },
+        "dcp_sha256": "2316e476b110acac4a42579612c975622787e8613c9288798e2f28faed72ee21"
+      }
+    },
+    "q7": {
+      "file_id": "IMGP1138",
+      "camera_firmware": "1.01",
+      "sha256": "b5a768850c2d591d7a0373d6da65e2ddb1f7494fe388696748e9a489e8eebc3e",
+      "metadata": {
+        "mode": "landscape",
+        "settings": {
+          "saturation": 0,
+          "hue": 0,
+          "key": 0,
+          "contrast": 1,
+          "highlight": 0,
+          "shadow": 0
+        },
+        "color_space": "srgb",
+        "toning": null,
+        "model": "PENTAX Q7",
+        "camera_id": "pentax-q7",
+        "format": "DNG",
+        "width": 2000,
+        "height": 1332,
+        "orientation": 1,
+        "active_area": [
+          0,
+          0,
+          3000,
+          4000
+        ],
+        "crop_origin": [
+          0,
+          168
+        ],
+        "crop_size": [
+          4000,
+          2664
+        ],
+        "crop_source": "DNG DefaultCrop",
+        "baseline_exposure": -0.5000076295109483,
+        "baseline_source": "DNG BaselineExposure",
+        "white_balance": [
+          1.58203125,
+          1.0,
+          1.9492187500000002,
+          1.0
+        ],
+        "black_level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "white_level": 4062,
+        "white_level_source": "DNG WhiteLevel"
+      },
+      "baseline_exposure": -0.500008,
+      "preview_size": [
+        1920,
+        1280
+      ],
+      "half_size": [
+        2000,
+        1332
+      ],
+      "jpeg_corners_1_6_24_19": [
+        [
+          521.9,
+          414.4
+        ],
+        [
+          1375.2,
+          414.6
+        ],
+        [
+          1382.8,
+          939.8
+        ],
+        [
+          528.9,
+          928.7
+        ]
+      ],
+      "camera_jpeg_patches_srgb_255": [
+        [
+          149,
+          95,
+          69
+        ],
+        [
+          232,
+          180,
+          156
+        ],
+        [
+          119,
+          152,
+          206
+        ],
+        [
+          119,
+          145,
+          73
+        ],
+        [
+          173,
+          157,
+          220
+        ],
+        [
+          124,
+          222,
+          221
+        ],
+        [
+          239,
+          154,
+          8
+        ],
+        [
+          79,
+          93,
+          215
+        ],
+        [
+          236,
+          83,
+          101
+        ],
+        [
+          131,
+          45,
+          146
+        ],
+        [
+          198,
+          226,
+          73
+        ],
+        [
+          242,
+          201,
+          24
+        ],
+        [
+          32,
+          38,
+          184
+        ],
+        [
+          94,
+          192,
+          92
+        ],
+        [
+          220,
+          41,
+          34
+        ],
+        [
+          240,
+          229,
+          53
+        ],
+        [
+          225,
+          93,
+          187
+        ],
+        [
+          33,
+          170,
+          216
+        ],
+        [
+          246,
+          246,
+          246
+        ],
+        [
+          224,
+          224,
+          229
+        ],
+        [
+          196,
+          199,
+          206
+        ],
+        [
+          154,
+          156,
+          163
+        ],
+        [
+          96,
+          98,
+          110
+        ],
+        [
+          43,
+          43,
+          49
+        ]
+      ],
+      "offline_model": {
+        "patches_vs_camera_jpeg": {
+          "d65": {
+            "de00_mean": 0.907,
+            "de00_median": 0.915,
+            "de00_p90": 1.289,
+            "de00_max": 1.352,
+            "de00_worst_patch": "black",
+            "de00_colour_18_mean": 0.837,
+            "de00_grey_6_mean": 1.12,
+            "de76_mean": 1.26,
+            "de76_median": 1.19,
+            "de76_max": 2.18,
+            "de76_worst_patch": "moderate red",
+            "de76_colour_18_mean": 1.26,
+            "de76_grey_6_mean": 1.26,
+            "grey_abs_l_error": 0.9,
+            "grey_signed_l_diff": -0.9
+          },
+          "d50": {
+            "de00_mean": 0.899,
+            "de00_median": 0.913,
+            "de00_p90": 1.231,
+            "de00_max": 1.327,
+            "de00_worst_patch": "neutral 3.5",
+            "de00_colour_18_mean": 0.833,
+            "de00_grey_6_mean": 1.097,
+            "de76_mean": 1.25,
+            "de76_median": 1.19,
+            "de76_max": 2.24,
+            "de76_worst_patch": "moderate red",
+            "de76_colour_18_mean": 1.26,
+            "de76_grey_6_mean": 1.24,
+            "grey_abs_l_error": 0.9,
+            "grey_signed_l_diff": -0.9
+          },
+          "per_patch_srgb_255": [
+            [
+              146,
+              93,
+              66
+            ],
+            [
+              227,
+              178,
+              153
+            ],
+            [
+              115,
+              149,
+              202
+            ],
+            [
+              117,
+              143,
+              71
+            ],
+            [
+              170,
+              154,
+              217
+            ],
+            [
+              119,
+              220,
+              219
+            ],
+            [
+              234,
+              154,
+              8
+            ],
+            [
+              75,
+              90,
+              210
+            ],
+            [
+              231,
+              82,
+              102
+            ],
+            [
+              128,
+              45,
+              144
+            ],
+            [
+              195,
+              225,
+              71
+            ],
+            [
+              239,
+              200,
+              22
+            ],
+            [
+              31,
+              36,
+              183
+            ],
+            [
+              92,
+              190,
+              89
+            ],
+            [
+              218,
+              41,
+              33
+            ],
+            [
+              239,
+              226,
+              51
+            ],
+            [
+              222,
+              90,
+              184
+            ],
+            [
+              31,
+              167,
+              213
+            ],
+            [
+              243,
+              243,
+              243
+            ],
+            [
+              220,
+              221,
+              224
+            ],
+            [
+              193,
+              195,
+              202
+            ],
+            [
+              151,
+              154,
+              160
+            ],
+            [
+              93,
+              97,
+              109
+            ],
+            [
+              42,
+              43,
+              47
+            ]
+          ],
+          "per_patch_de00_d65": [
+            0.976,
+            1.298,
+            1.07,
+            0.695,
+            0.838,
+            0.64,
+            1.133,
+            1.192,
+            1.144,
+            0.602,
+            0.519,
+            0.649,
+            0.426,
+            0.702,
+            0.496,
+            0.756,
+            0.915,
+            1.007,
+            0.712,
+            1.268,
+            0.916,
+            1.164,
+            1.308,
+            1.352
+          ],
+          "per_patch_de76_d50": [
+            1.07,
+            1.63,
+            1.31,
+            0.86,
+            1.06,
+            1.14,
+            2.16,
+            1.67,
+            2.24,
+            1.24,
+            1.05,
+            1.12,
+            0.69,
+            0.99,
+            0.71,
+            1.35,
+            1.05,
+            1.28,
+            1.19,
+            1.5,
+            1.31,
+            1.18,
+            1.03,
+            1.25
+          ]
+        },
+        "blocks_vs_camera_jpeg": {
+          "alignment_affine": [
+            [
+              1.00004,
+              -0.00012,
+              0.08185
+            ],
+            [
+              7e-05,
+              0.99997,
+              0.0509
+            ]
+          ],
+          "delta_e_2000_blocks": {
+            "all_blocks": {
+              "blocks": 10375,
+              "mean": 0.968,
+              "median": 0.777,
+              "p95": 2.217,
+              "max": 9.075
+            },
+            "flat_blocks": {
+              "blocks": 2382,
+              "mean": 0.801,
+              "median": 0.749,
+              "p95": 1.331,
+              "max": 2.532
+            },
+            "flat_neutral_chroma_below_5": {
+              "blocks": 537,
+              "mean": 0.883,
+              "median": 0.803,
+              "p95": 1.593,
+              "max": 2.523
+            },
+            "flat_chroma_5_to_30": {
+              "blocks": 977,
+              "mean": 0.809,
+              "median": 0.743,
+              "p95": 1.346,
+              "max": 2.532
+            },
+            "flat_chroma_30_and_above": {
+              "blocks": 868,
+              "mean": 0.741,
+              "median": 0.719,
+              "p95": 1.104,
+              "max": 1.622
+            }
+          },
+          "lightness_minus_camera_flat_neutral_blocks": {
+            "mean": -0.709,
+            "median": -0.638
+          },
+          "flat_pixels": {
+            "pixels": 609792,
+            "mean": 3.482,
+            "median": 2.705,
+            "p90": 7.172,
+            "p95": 8.825
+          }
+        }
+      },
+      "offline_dcp": {
+        "patches_vs_camera_jpeg": {
+          "d65": {
+            "de00_mean": 0.866,
+            "de00_median": 0.884,
+            "de00_p90": 1.218,
+            "de00_max": 1.307,
+            "de00_worst_patch": "neutral 3.5",
+            "de00_colour_18_mean": 0.791,
+            "de00_grey_6_mean": 1.09,
+            "de76_mean": 1.23,
+            "de76_median": 1.19,
+            "de76_max": 1.89,
+            "de76_worst_patch": "orange",
+            "de76_colour_18_mean": 1.22,
+            "de76_grey_6_mean": 1.23,
+            "grey_abs_l_error": 0.9,
+            "grey_signed_l_diff": -0.9
+          },
+          "d50": {
+            "de00_mean": 0.859,
+            "de00_median": 0.889,
+            "de00_p90": 1.165,
+            "de00_max": 1.326,
+            "de00_worst_patch": "neutral 3.5",
+            "de00_colour_18_mean": 0.789,
+            "de00_grey_6_mean": 1.069,
+            "de76_mean": 1.22,
+            "de76_median": 1.17,
+            "de76_max": 1.91,
+            "de76_worst_patch": "orange",
+            "de76_colour_18_mean": 1.22,
+            "de76_grey_6_mean": 1.22,
+            "grey_abs_l_error": 0.9,
+            "grey_signed_l_diff": -0.9
+          },
+          "per_patch_srgb_255": [
+            [
+              146,
+              93,
+              67
+            ],
+            [
+              227,
+              178,
+              153
+            ],
+            [
+              115,
+              149,
+              202
+            ],
+            [
+              116,
+              143,
+              70
+            ],
+            [
+              170,
+              154,
+              218
+            ],
+            [
+              121,
+              220,
+              219
+            ],
+            [
+              234,
+              153,
+              7
+            ],
+            [
+              76,
+              90,
+              210
+            ],
+            [
+              232,
+              82,
+              101
+            ],
+            [
+              128,
+              46,
+              144
+            ],
+            [
+              195,
+              224,
+              71
+            ],
+            [
+              239,
+              200,
+              22
+            ],
+            [
+              33,
+              38,
+              183
+            ],
+            [
+              92,
+              189,
+              89
+            ],
+            [
+              218,
+              41,
+              34
+            ],
+            [
+              239,
+              226,
+              52
+            ],
+            [
+              222,
+              90,
+              184
+            ],
+            [
+              31,
+              166,
+              213
+            ],
+            [
+              243,
+              243,
+              243
+            ],
+            [
+              220,
+              221,
+              224
+            ],
+            [
+              193,
+              195,
+              202
+            ],
+            [
+              151,
+              154,
+              160
+            ],
+            [
+              93,
+              97,
+              109
+            ],
+            [
+              42,
+              43,
+              47
+            ]
+          ],
+          "per_patch_de00_d65": [
+            0.867,
+            1.226,
+            1.071,
+            0.784,
+            0.832,
+            0.511,
+            1.016,
+            1.138,
+            0.952,
+            0.618,
+            0.519,
+            0.582,
+            0.168,
+            0.812,
+            0.406,
+            0.757,
+            0.923,
+            1.057,
+            0.716,
+            1.239,
+            0.902,
+            1.179,
+            1.307,
+            1.197
+          ],
+          "per_patch_de76_d50": [
+            1.02,
+            1.57,
+            1.28,
+            1.15,
+            1.1,
+            0.77,
+            1.91,
+            1.54,
+            1.81,
+            1.61,
+            0.91,
+            0.98,
+            0.62,
+            1.08,
+            0.87,
+            1.35,
+            1.06,
+            1.36,
+            1.2,
+            1.47,
+            1.29,
+            1.19,
+            1.03,
+            1.12
+          ]
+        },
+        "blocks_vs_camera_jpeg": {
+          "alignment_affine": [
+            [
+              1.00001,
+              -1e-05,
+              0.05212
+            ],
+            [
+              3e-05,
+              1.0,
+              0.03737
+            ]
+          ],
+          "delta_e_2000_blocks": {
+            "all_blocks": {
+              "blocks": 10375,
+              "mean": 0.985,
+              "median": 0.801,
+              "p95": 2.213,
+              "max": 9.072
+            },
+            "flat_blocks": {
+              "blocks": 2382,
+              "mean": 0.82,
+              "median": 0.771,
+              "p95": 1.386,
+              "max": 2.658
+            },
+            "flat_neutral_chroma_below_5": {
+              "blocks": 537,
+              "mean": 0.872,
+              "median": 0.793,
+              "p95": 1.558,
+              "max": 2.341
+            },
+            "flat_chroma_5_to_30": {
+              "blocks": 977,
+              "mean": 0.868,
+              "median": 0.801,
+              "p95": 1.491,
+              "max": 2.658
+            },
+            "flat_chroma_30_and_above": {
+              "blocks": 868,
+              "mean": 0.734,
+              "median": 0.719,
+              "p95": 1.092,
+              "max": 1.563
+            }
+          },
+          "lightness_minus_camera_flat_neutral_blocks": {
+            "mean": -0.722,
+            "median": -0.651
+          },
+          "flat_pixels": {
+            "pixels": 609792,
+            "mean": 3.541,
+            "median": 2.771,
+            "p90": 7.279,
+            "p95": 8.917
+          }
+        },
+        "dcp_sha256": "0f36a1aeb37a80ac57b291858d38f114ee440c4e749c03a7a61f502767a81d74"
+      }
+    }
+  },
+  "cases": {
+    "k3iii-fw-shot": {
+      "input_key": "k3iii",
+      "requested_profile": "Landscape (풍경) · FCS Chart K3III Shot",
+      "dcp_sha256": "425c341c9afe3964771b6fffca924d4660a0255261fadf6b62d5213b792b96d0",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6192,
+        "height": 4128,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "d7dfec456e7874dcf14e37e316de220358d0dfdfeaa289659ac6cb59175284f2",
+        "xmp_crs": {
+          "CameraProfile": "Landscape (풍경) · FCS Chart K3III Shot",
+          "CameraProfileDigest": "26E4E9FF4872B848C11082CEC5F38ECF",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4650",
+          "Tint": "+10",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Landscape (풍경) · FCS Chart K3III Shot",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4650",
+        "Tint": "10"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1768.7,
+          1517.4
+        ],
+        [
+          4434.7,
+          1345.9
+        ],
+        [
+          4591.9,
+          2940.2
+        ],
+        [
+          1847.6,
+          3112.4
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 1.735,
+          "de00_median": 1.863,
+          "de00_p90": 2.542,
+          "de00_max": 4.146,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.628,
+          "de00_grey_6_mean": 2.055,
+          "de76_mean": 3.29,
+          "de76_median": 3.57,
+          "de76_max": 8.1,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 3.49,
+          "de76_grey_6_mean": 2.69,
+          "grey_abs_l_error": 2.02,
+          "grey_signed_l_diff": -1.99
+        },
+        "d50": {
+          "de00_mean": 1.726,
+          "de00_median": 1.925,
+          "de00_p90": 2.566,
+          "de00_max": 4.113,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.636,
+          "de00_grey_6_mean": 1.997,
+          "de76_mean": 3.29,
+          "de76_median": 3.52,
+          "de76_max": 7.85,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 3.49,
+          "de76_grey_6_mean": 2.67,
+          "grey_abs_l_error": 2.02,
+          "grey_signed_l_diff": -2.0
+        },
+        "per_patch_srgb_255": [
+          [
+            165,
+            117,
+            88
+          ],
+          [
+            232,
+            199,
+            186
+          ],
+          [
+            145,
+            168,
+            210
+          ],
+          [
+            132,
+            159,
+            91
+          ],
+          [
+            188,
+            178,
+            223
+          ],
+          [
+            172,
+            226,
+            223
+          ],
+          [
+            248,
+            172,
+            28
+          ],
+          [
+            110,
+            115,
+            216
+          ],
+          [
+            240,
+            114,
+            132
+          ],
+          [
+            147,
+            58,
+            149
+          ],
+          [
+            205,
+            230,
+            110
+          ],
+          [
+            248,
+            211,
+            17
+          ],
+          [
+            50,
+            53,
+            195
+          ],
+          [
+            108,
+            201,
+            119
+          ],
+          [
+            229,
+            61,
+            64
+          ],
+          [
+            246,
+            231,
+            31
+          ],
+          [
+            236,
+            109,
+            197
+          ],
+          [
+            66,
+            182,
+            222
+          ],
+          [
+            245,
+            244,
+            244
+          ],
+          [
+            230,
+            230,
+            230
+          ],
+          [
+            207,
+            208,
+            209
+          ],
+          [
+            169,
+            169,
+            171
+          ],
+          [
+            113,
+            115,
+            121
+          ],
+          [
+            54,
+            53,
+            58
+          ]
+        ],
+        "per_patch_de00_d65": [
+          0.874,
+          2.677,
+          1.665,
+          0.408,
+          2.176,
+          4.146,
+          2.141,
+          1.967,
+          2.017,
+          0.775,
+          2.201,
+          2.1,
+          0.529,
+          1.112,
+          1.149,
+          0.429,
+          1.198,
+          1.751,
+          2.146,
+          3.206,
+          2.228,
+          0.862,
+          1.759,
+          2.127
+        ],
+        "per_patch_de76_d50": [
+          1.01,
+          4.4,
+          2.1,
+          0.67,
+          4.62,
+          7.36,
+          3.79,
+          4.1,
+          4.23,
+          2.64,
+          7.85,
+          4.08,
+          1.89,
+          3.35,
+          2.09,
+          0.75,
+          3.9,
+          4.05,
+          3.68,
+          5.3,
+          2.52,
+          0.84,
+          1.59,
+          2.08
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 1.77,
+          "de00_median": 1.642,
+          "de00_p90": 2.991,
+          "de00_max": 3.821,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.763,
+          "de00_grey_6_mean": 1.793,
+          "de76_mean": 3.53,
+          "de76_median": 3.33,
+          "de76_max": 6.65,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 3.9,
+          "de76_grey_6_mean": 2.42,
+          "grey_abs_l_error": 1.92,
+          "grey_signed_l_diff": -1.92
+        },
+        "d50": {
+          "de00_mean": 1.767,
+          "de00_median": 1.575,
+          "de00_p90": 2.987,
+          "de00_max": 3.829,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.773,
+          "de00_grey_6_mean": 1.749,
+          "de76_mean": 3.51,
+          "de76_median": 3.35,
+          "de76_max": 6.84,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 3.88,
+          "de76_grey_6_mean": 2.4,
+          "grey_abs_l_error": 1.93,
+          "grey_signed_l_diff": -1.93
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99963,
+            -3e-05,
+            0.59337
+          ],
+          [
+            -1e-05,
+            0.99969,
+            0.3395
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 24897,
+            "mean": 1.701,
+            "median": 1.547,
+            "p95": 3.115,
+            "max": 9.922
+          },
+          "flat_blocks": {
+            "blocks": 8944,
+            "mean": 1.483,
+            "median": 1.36,
+            "p95": 2.584,
+            "max": 9.922
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 2410,
+            "mean": 1.89,
+            "median": 1.894,
+            "p95": 2.875,
+            "max": 9.922
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 4728,
+            "mean": 1.338,
+            "median": 1.176,
+            "p95": 2.63,
+            "max": 8.975
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 1806,
+            "mean": 1.321,
+            "median": 1.324,
+            "p95": 2.107,
+            "max": 2.405
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -0.832,
+          "median": -0.507
+        },
+        "flat_pixels": {
+          "pixels": 2289664,
+          "mean": 1.881,
+          "median": 1.59,
+          "p90": 3.344,
+          "p95": 4.251
+        }
+      }
+    },
+    "k3iii-fw-shot-own-cm": {
+      "input_key": "k3iii",
+      "requested_profile": "Landscape (풍경) · FCS Chart K3III Shot OwnCM",
+      "dcp_sha256": "8ea118f9698a45de17f188df440a78396e6462dc760bd5a2df17bfc9b30bf2ae",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6192,
+        "height": 4128,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "3458ab1a6f4034498750a2ad6e86a6963ac67530302274dbffb9780e95c8040e",
+        "xmp_crs": {
+          "CameraProfile": "Landscape (풍경) · FCS Chart K3III Shot OwnCM",
+          "CameraProfileDigest": "03795A6F194575AEA4C3AAF87301F459",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4650",
+          "Tint": "+10",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Landscape (풍경) · FCS Chart K3III Shot OwnCM",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4650",
+        "Tint": "10"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1758.2,
+          1517.1
+        ],
+        [
+          4432.6,
+          1344.6
+        ],
+        [
+          4594.0,
+          2939.0
+        ],
+        [
+          1859.4,
+          3110.1
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 1.843,
+          "de00_median": 1.977,
+          "de00_p90": 2.605,
+          "de00_max": 4.177,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.689,
+          "de00_grey_6_mean": 2.307,
+          "de76_mean": 3.45,
+          "de76_median": 3.69,
+          "de76_max": 8.66,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 3.62,
+          "de76_grey_6_mean": 2.92,
+          "grey_abs_l_error": 2.01,
+          "grey_signed_l_diff": -2.01
+        },
+        "d50": {
+          "de00_mean": 1.829,
+          "de00_median": 1.963,
+          "de00_p90": 2.618,
+          "de00_max": 4.141,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.696,
+          "de00_grey_6_mean": 2.23,
+          "de76_mean": 3.44,
+          "de76_median": 3.67,
+          "de76_max": 8.39,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 3.62,
+          "de76_grey_6_mean": 2.88,
+          "grey_abs_l_error": 2.01,
+          "grey_signed_l_diff": -2.01
+        },
+        "per_patch_srgb_255": [
+          [
+            165,
+            116,
+            89
+          ],
+          [
+            232,
+            199,
+            186
+          ],
+          [
+            145,
+            167,
+            210
+          ],
+          [
+            132,
+            159,
+            91
+          ],
+          [
+            188,
+            178,
+            223
+          ],
+          [
+            172,
+            226,
+            223
+          ],
+          [
+            248,
+            172,
+            29
+          ],
+          [
+            110,
+            115,
+            216
+          ],
+          [
+            240,
+            112,
+            132
+          ],
+          [
+            147,
+            57,
+            149
+          ],
+          [
+            205,
+            230,
+            111
+          ],
+          [
+            248,
+            210,
+            18
+          ],
+          [
+            49,
+            52,
+            195
+          ],
+          [
+            108,
+            201,
+            120
+          ],
+          [
+            229,
+            61,
+            64
+          ],
+          [
+            246,
+            231,
+            31
+          ],
+          [
+            236,
+            110,
+            197
+          ],
+          [
+            67,
+            182,
+            222
+          ],
+          [
+            245,
+            244,
+            244
+          ],
+          [
+            230,
+            230,
+            230
+          ],
+          [
+            207,
+            207,
+            209
+          ],
+          [
+            169,
+            169,
+            171
+          ],
+          [
+            113,
+            115,
+            122
+          ],
+          [
+            54,
+            53,
+            58
+          ]
+        ],
+        "per_patch_de00_d65": [
+          1.358,
+          2.645,
+          1.76,
+          0.405,
+          2.1,
+          4.177,
+          2.088,
+          2.052,
+          1.925,
+          0.83,
+          2.351,
+          2.029,
+          0.708,
+          1.341,
+          1.097,
+          0.463,
+          1.255,
+          1.817,
+          2.149,
+          3.229,
+          2.512,
+          1.357,
+          2.401,
+          2.192
+        ],
+        "per_patch_de76_d50": [
+          1.67,
+          4.44,
+          2.06,
+          0.65,
+          4.46,
+          7.4,
+          3.67,
+          4.15,
+          3.87,
+          2.83,
+          8.39,
+          3.92,
+          2.7,
+          4.07,
+          1.92,
+          0.82,
+          4.01,
+          4.14,
+          3.68,
+          5.33,
+          2.71,
+          1.24,
+          2.2,
+          2.14
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 1.887,
+          "de00_median": 1.992,
+          "de00_p90": 3.062,
+          "de00_max": 3.848,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.834,
+          "de00_grey_6_mean": 2.044,
+          "de76_mean": 3.68,
+          "de76_median": 3.15,
+          "de76_max": 6.92,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 4.03,
+          "de76_grey_6_mean": 2.65,
+          "grey_abs_l_error": 1.94,
+          "grey_signed_l_diff": -1.94
+        },
+        "d50": {
+          "de00_mean": 1.879,
+          "de00_median": 2.026,
+          "de00_p90": 3.053,
+          "de00_max": 3.854,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.844,
+          "de00_grey_6_mean": 1.982,
+          "de76_mean": 3.66,
+          "de76_median": 3.27,
+          "de76_max": 6.88,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.01,
+          "de76_grey_6_mean": 2.61,
+          "grey_abs_l_error": 1.94,
+          "grey_signed_l_diff": -1.94
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99963,
+            -2e-05,
+            0.58958
+          ],
+          [
+            -1e-05,
+            0.99969,
+            0.34229
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 24897,
+            "mean": 1.927,
+            "median": 1.756,
+            "p95": 3.336,
+            "max": 10.045
+          },
+          "flat_blocks": {
+            "blocks": 8944,
+            "mean": 1.718,
+            "median": 1.568,
+            "p95": 2.872,
+            "max": 10.045
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 2410,
+            "mean": 2.252,
+            "median": 2.252,
+            "p95": 3.093,
+            "max": 10.045
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 4728,
+            "mean": 1.574,
+            "median": 1.402,
+            "p95": 2.816,
+            "max": 9.106
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 1806,
+            "mean": 1.384,
+            "median": 1.4,
+            "p95": 2.227,
+            "max": 2.439
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -0.842,
+          "median": -0.52
+        },
+        "flat_pixels": {
+          "pixels": 2289664,
+          "mean": 2.043,
+          "median": 1.753,
+          "p90": 3.656,
+          "p95": 4.524
+        }
+      }
+    },
+    "k3iii-fw-factory": {
+      "input_key": "k3iii",
+      "requested_profile": "K-3 III Firmware Landscape",
+      "dcp_sha256": "1b215fee2e40e570cfddba6d74c40b97e5eed2f0f3a03e7bd2af1a3d3d85485c",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6192,
+        "height": 4128,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "8a43cf2e18a00dcf1c2d52da79b4867b782730fd26080786d272449834084d3d",
+        "xmp_crs": {
+          "CameraProfile": "K-3 III Firmware Landscape",
+          "CameraProfileDigest": "D16865058A746AA4FA18D58672594240",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4650",
+          "Tint": "+10",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "K-3 III Firmware Landscape",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4650",
+        "Tint": "10"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1745.2,
+          1490.7
+        ],
+        [
+          4440.9,
+          1367.8
+        ],
+        [
+          4569.6,
+          2944.1
+        ],
+        [
+          1845.4,
+          3096.7
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 1.78,
+          "de00_median": 1.778,
+          "de00_p90": 2.684,
+          "de00_max": 3.217,
+          "de00_worst_patch": "neutral 8",
+          "de00_colour_18_mean": 1.652,
+          "de00_grey_6_mean": 2.161,
+          "de76_mean": 4.06,
+          "de76_median": 3.8,
+          "de76_max": 11.08,
+          "de76_worst_patch": "red",
+          "de76_colour_18_mean": 4.48,
+          "de76_grey_6_mean": 2.81,
+          "grey_abs_l_error": 2.03,
+          "grey_signed_l_diff": -2.01
+        },
+        "d50": {
+          "de00_mean": 1.757,
+          "de00_median": 1.781,
+          "de00_p90": 2.617,
+          "de00_max": 3.219,
+          "de00_worst_patch": "neutral 8",
+          "de00_colour_18_mean": 1.643,
+          "de00_grey_6_mean": 2.098,
+          "de76_mean": 4.02,
+          "de76_median": 3.71,
+          "de76_max": 11.28,
+          "de76_worst_patch": "red",
+          "de76_colour_18_mean": 4.43,
+          "de76_grey_6_mean": 2.78,
+          "grey_abs_l_error": 2.03,
+          "grey_signed_l_diff": -2.02
+        },
+        "per_patch_srgb_255": [
+          [
+            167,
+            115,
+            82
+          ],
+          [
+            233,
+            198,
+            183
+          ],
+          [
+            142,
+            168,
+            213
+          ],
+          [
+            131,
+            160,
+            82
+          ],
+          [
+            188,
+            178,
+            225
+          ],
+          [
+            164,
+            227,
+            224
+          ],
+          [
+            251,
+            168,
+            14
+          ],
+          [
+            106,
+            113,
+            220
+          ],
+          [
+            243,
+            100,
+            123
+          ],
+          [
+            149,
+            52,
+            152
+          ],
+          [
+            204,
+            232,
+            74
+          ],
+          [
+            251,
+            210,
+            8
+          ],
+          [
+            46,
+            49,
+            200
+          ],
+          [
+            96,
+            203,
+            109
+          ],
+          [
+            233,
+            39,
+            42
+          ],
+          [
+            247,
+            231,
+            31
+          ],
+          [
+            239,
+            95,
+            198
+          ],
+          [
+            52,
+            183,
+            225
+          ],
+          [
+            245,
+            244,
+            244
+          ],
+          [
+            230,
+            230,
+            230
+          ],
+          [
+            207,
+            207,
+            209
+          ],
+          [
+            169,
+            169,
+            171
+          ],
+          [
+            113,
+            115,
+            122
+          ],
+          [
+            53,
+            53,
+            58
+          ]
+        ],
+        "per_patch_de00_d65": [
+          1.489,
+          1.78,
+          0.721,
+          1.707,
+          1.37,
+          2.789,
+          1.92,
+          1.215,
+          1.41,
+          2.019,
+          1.945,
+          1.775,
+          1.433,
+          1.112,
+          3.15,
+          0.642,
+          1.791,
+          1.477,
+          2.147,
+          3.217,
+          2.438,
+          1.0,
+          2.097,
+          2.07
+        ],
+        "per_patch_de76_d50": [
+          3.38,
+          2.83,
+          0.92,
+          4.5,
+          2.98,
+          4.87,
+          5.78,
+          1.25,
+          4.0,
+          7.19,
+          7.44,
+          4.29,
+          6.72,
+          3.75,
+          11.28,
+          1.17,
+          5.06,
+          2.29,
+          3.68,
+          5.32,
+          2.7,
+          0.96,
+          1.97,
+          2.06
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 1.944,
+          "de00_median": 1.66,
+          "de00_p90": 3.319,
+          "de00_max": 4.066,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 1.964,
+          "de00_grey_6_mean": 1.887,
+          "de76_mean": 4.15,
+          "de76_median": 3.72,
+          "de76_max": 11.15,
+          "de76_worst_patch": "red",
+          "de76_colour_18_mean": 4.68,
+          "de76_grey_6_mean": 2.53,
+          "grey_abs_l_error": 1.95,
+          "grey_signed_l_diff": -1.95
+        },
+        "d50": {
+          "de00_mean": 1.918,
+          "de00_median": 1.566,
+          "de00_p90": 3.337,
+          "de00_max": 3.878,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 1.946,
+          "de00_grey_6_mean": 1.836,
+          "de76_mean": 4.1,
+          "de76_median": 3.76,
+          "de76_max": 11.37,
+          "de76_worst_patch": "red",
+          "de76_colour_18_mean": 4.63,
+          "de76_grey_6_mean": 2.5,
+          "grey_abs_l_error": 1.95,
+          "grey_signed_l_diff": -1.95
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99962,
+            -3e-05,
+            0.61446
+          ],
+          [
+            -1e-05,
+            0.99969,
+            0.35188
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 24897,
+            "mean": 2.261,
+            "median": 2.18,
+            "p95": 3.429,
+            "max": 10.589
+          },
+          "flat_blocks": {
+            "blocks": 8944,
+            "mean": 2.045,
+            "median": 2.004,
+            "p95": 2.956,
+            "max": 10.589
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 2410,
+            "mean": 2.066,
+            "median": 2.092,
+            "p95": 3.054,
+            "max": 10.589
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 4728,
+            "mean": 2.079,
+            "median": 2.055,
+            "p95": 2.867,
+            "max": 9.536
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 1806,
+            "mean": 1.925,
+            "median": 1.808,
+            "p95": 3.208,
+            "max": 3.532
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -0.842,
+          "median": -0.519
+        },
+        "flat_pixels": {
+          "pixels": 2289664,
+          "mean": 2.42,
+          "median": 2.215,
+          "p90": 3.64,
+          "p95": 4.58
+        }
+      }
+    },
+    "k3iii-camera-landscape": {
+      "input_key": "k3iii",
+      "requested_profile": "Camera Landscape",
+      "dcp_sha256": null,
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6192,
+        "height": 4128,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "90b1f5d19fe9d24623c4e10a6728db35ef9f3f9ffc267a6d4e72f0ecb424cc2a",
+        "xmp_crs": {
+          "CameraProfile": "Camera Landscape",
+          "CameraProfileDigest": "05988AE197D73AE3B5C476C5FA6956EC",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4650",
+          "Tint": "+10",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Camera Landscape",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4650",
+        "Tint": "10"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1758.8,
+          1515.5
+        ],
+        [
+          4437.9,
+          1344.5
+        ],
+        [
+          4584.0,
+          2937.6
+        ],
+        [
+          1856.8,
+          3110.1
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 3.383,
+          "de00_median": 3.214,
+          "de00_p90": 4.581,
+          "de00_max": 4.685,
+          "de00_worst_patch": "moderate red",
+          "de00_colour_18_mean": 3.275,
+          "de00_grey_6_mean": 3.708,
+          "de76_mean": 6.5,
+          "de76_median": 5.2,
+          "de76_max": 16.75,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 6.95,
+          "de76_grey_6_mean": 5.15,
+          "grey_abs_l_error": 5.05,
+          "grey_signed_l_diff": -5.05
+        },
+        "d50": {
+          "de00_mean": 3.368,
+          "de00_median": 3.215,
+          "de00_p90": 4.573,
+          "de00_max": 4.634,
+          "de00_worst_patch": "moderate red",
+          "de00_colour_18_mean": 3.255,
+          "de00_grey_6_mean": 3.707,
+          "de76_mean": 6.47,
+          "de76_median": 5.14,
+          "de76_max": 16.07,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 6.91,
+          "de76_grey_6_mean": 5.15,
+          "grey_abs_l_error": 5.05,
+          "grey_signed_l_diff": -5.05
+        },
+        "per_patch_srgb_255": [
+          [
+            157,
+            104,
+            71
+          ],
+          [
+            232,
+            186,
+            166
+          ],
+          [
+            129,
+            157,
+            204
+          ],
+          [
+            119,
+            149,
+            71
+          ],
+          [
+            177,
+            166,
+            218
+          ],
+          [
+            153,
+            224,
+            219
+          ],
+          [
+            249,
+            155,
+            0
+          ],
+          [
+            91,
+            97,
+            212
+          ],
+          [
+            249,
+            82,
+            104
+          ],
+          [
+            138,
+            47,
+            140
+          ],
+          [
+            193,
+            224,
+            36
+          ],
+          [
+            247,
+            200,
+            0
+          ],
+          [
+            48,
+            44,
+            190
+          ],
+          [
+            97,
+            193,
+            96
+          ],
+          [
+            234,
+            39,
+            37
+          ],
+          [
+            246,
+            227,
+            0
+          ],
+          [
+            243,
+            81,
+            187
+          ],
+          [
+            0,
+            172,
+            217
+          ],
+          [
+            241,
+            240,
+            239
+          ],
+          [
+            223,
+            224,
+            224
+          ],
+          [
+            197,
+            199,
+            200
+          ],
+          [
+            158,
+            159,
+            159
+          ],
+          [
+            102,
+            104,
+            109
+          ],
+          [
+            46,
+            47,
+            51
+          ]
+        ],
+        "per_patch_de00_d65": [
+          4.459,
+          3.196,
+          3.113,
+          3.7,
+          3.043,
+          2.528,
+          4.213,
+          4.632,
+          4.685,
+          3.15,
+          4.477,
+          1.47,
+          2.499,
+          2.609,
+          3.981,
+          1.506,
+          3.507,
+          2.177,
+          3.138,
+          4.559,
+          3.829,
+          3.232,
+          4.59,
+          2.903
+        ],
+        "per_patch_de76_d50": [
+          6.01,
+          5.02,
+          4.2,
+          6.25,
+          4.06,
+          4.02,
+          9.1,
+          7.31,
+          14.52,
+          4.7,
+          16.07,
+          3.25,
+          5.77,
+          5.0,
+          13.42,
+          3.53,
+          9.18,
+          2.88,
+          5.26,
+          7.46,
+          5.48,
+          4.02,
+          4.73,
+          3.97
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 4.148,
+          "de00_median": 3.986,
+          "de00_p90": 5.712,
+          "de00_max": 8.117,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 4.334,
+          "de00_grey_6_mean": 3.589,
+          "de76_mean": 7.45,
+          "de76_median": 5.99,
+          "de76_max": 19.16,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 8.26,
+          "de76_grey_6_mean": 5.02,
+          "grey_abs_l_error": 4.98,
+          "grey_signed_l_diff": -4.98
+        },
+        "d50": {
+          "de00_mean": 4.127,
+          "de00_median": 3.982,
+          "de00_p90": 5.632,
+          "de00_max": 7.707,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 4.307,
+          "de00_grey_6_mean": 3.587,
+          "de76_mean": 7.39,
+          "de76_median": 5.95,
+          "de76_max": 18.36,
+          "de76_worst_patch": "yellow green",
+          "de76_colour_18_mean": 8.19,
+          "de76_grey_6_mean": 5.02,
+          "grey_abs_l_error": 4.98,
+          "grey_signed_l_diff": -4.98
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99969,
+            0.0,
+            0.44706
+          ],
+          [
+            -1e-05,
+            0.99976,
+            0.23853
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 24897,
+            "mean": 3.731,
+            "median": 3.807,
+            "p95": 4.932,
+            "max": 10.944
+          },
+          "flat_blocks": {
+            "blocks": 8944,
+            "mean": 3.89,
+            "median": 4.195,
+            "p95": 4.873,
+            "max": 10.258
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 2410,
+            "mean": 3.257,
+            "median": 3.213,
+            "p95": 4.461,
+            "max": 10.258
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 4728,
+            "mean": 4.308,
+            "median": 4.53,
+            "p95": 4.921,
+            "max": 9.843
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 1806,
+            "mean": 3.637,
+            "median": 4.039,
+            "p95": 4.834,
+            "max": 5.052
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -4.159,
+          "median": -4.102
+        },
+        "flat_pixels": {
+          "pixels": 2289664,
+          "mean": 4.179,
+          "median": 4.405,
+          "p90": 5.072,
+          "p95": 5.317
+        }
+      }
+    },
+    "k3iii-adobe-standard": {
+      "input_key": "k3iii",
+      "requested_profile": "Adobe Standard",
+      "dcp_sha256": null,
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6192,
+        "height": 4128,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "398c53bf23f3764a0ba0c78706f01ef6c92a7cc3497ec9b5cc7e235c842f9620",
+        "xmp_crs": {
+          "CameraProfile": "Adobe Standard",
+          "CameraProfileDigest": "EA5189A98CDCED8BE2E41A83A5D5DDF8",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4650",
+          "Tint": "+10",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Adobe Standard",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4650",
+        "Tint": "10"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1764.9,
+          1513.0
+        ],
+        [
+          4441.9,
+          1346.0
+        ],
+        [
+          4584.2,
+          2943.2
+        ],
+        [
+          1842.1,
+          3113.4
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 4.201,
+          "de00_median": 4.185,
+          "de00_p90": 5.865,
+          "de00_max": 10.245,
+          "de00_worst_patch": "blue",
+          "de00_colour_18_mean": 4.951,
+          "de00_grey_6_mean": 1.952,
+          "de76_mean": 9.46,
+          "de76_median": 7.62,
+          "de76_max": 26.14,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 11.74,
+          "de76_grey_6_mean": 2.61,
+          "grey_abs_l_error": 2.52,
+          "grey_signed_l_diff": -2.52
+        },
+        "d50": {
+          "de00_mean": 4.223,
+          "de00_median": 4.164,
+          "de00_p90": 6.109,
+          "de00_max": 10.919,
+          "de00_worst_patch": "blue",
+          "de00_colour_18_mean": 4.981,
+          "de00_grey_6_mean": 1.951,
+          "de76_mean": 9.28,
+          "de76_median": 7.5,
+          "de76_max": 26.32,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 11.5,
+          "de76_grey_6_mean": 2.61,
+          "grey_abs_l_error": 2.52,
+          "grey_signed_l_diff": -2.52
+        },
+        "per_patch_srgb_255": [
+          [
+            155,
+            110,
+            92
+          ],
+          [
+            240,
+            198,
+            184
+          ],
+          [
+            137,
+            170,
+            207
+          ],
+          [
+            132,
+            150,
+            97
+          ],
+          [
+            180,
+            180,
+            223
+          ],
+          [
+            182,
+            231,
+            226
+          ],
+          [
+            255,
+            168,
+            84
+          ],
+          [
+            83,
+            120,
+            214
+          ],
+          [
+            252,
+            122,
+            131
+          ],
+          [
+            128,
+            77,
+            136
+          ],
+          [
+            223,
+            230,
+            122
+          ],
+          [
+            255,
+            206,
+            90
+          ],
+          [
+            0,
+            82,
+            188
+          ],
+          [
+            134,
+            197,
+            121
+          ],
+          [
+            238,
+            78,
+            79
+          ],
+          [
+            255,
+            231,
+            100
+          ],
+          [
+            243,
+            122,
+            197
+          ],
+          [
+            73,
+            188,
+            221
+          ],
+          [
+            246,
+            246,
+            245
+          ],
+          [
+            232,
+            233,
+            233
+          ],
+          [
+            207,
+            208,
+            209
+          ],
+          [
+            164,
+            165,
+            165
+          ],
+          [
+            105,
+            107,
+            110
+          ],
+          [
+            53,
+            54,
+            57
+          ]
+        ],
+        "per_patch_de00_d65": [
+          4.702,
+          1.145,
+          2.408,
+          4.119,
+          4.251,
+          4.76,
+          8.241,
+          5.885,
+          4.631,
+          5.818,
+          4.573,
+          5.706,
+          10.245,
+          4.037,
+          5.075,
+          5.677,
+          3.964,
+          3.881,
+          1.843,
+          2.637,
+          1.706,
+          1.285,
+          3.439,
+          0.805
+        ],
+        "per_patch_de76_d50": [
+          6.9,
+          1.38,
+          3.84,
+          8.96,
+          7.31,
+          8.7,
+          17.88,
+          11.77,
+          6.22,
+          17.32,
+          13.97,
+          18.75,
+          26.32,
+          11.95,
+          7.69,
+          21.42,
+          9.31,
+          7.25,
+          3.14,
+          4.37,
+          2.08,
+          1.59,
+          3.53,
+          0.97
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 4.553,
+          "de00_median": 4.381,
+          "de00_p90": 8.484,
+          "de00_max": 11.502,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 5.415,
+          "de00_grey_6_mean": 1.965,
+          "de76_mean": 10.51,
+          "de76_median": 7.66,
+          "de76_max": 27.69,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 13.15,
+          "de76_grey_6_mean": 2.61,
+          "grey_abs_l_error": 2.45,
+          "grey_signed_l_diff": -2.45
+        },
+        "d50": {
+          "de00_mean": 4.57,
+          "de00_median": 4.322,
+          "de00_p90": 8.531,
+          "de00_max": 11.163,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 5.441,
+          "de00_grey_6_mean": 1.954,
+          "de76_mean": 10.29,
+          "de76_median": 7.72,
+          "de76_max": 27.81,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 12.86,
+          "de76_grey_6_mean": 2.6,
+          "grey_abs_l_error": 2.45,
+          "grey_signed_l_diff": -2.45
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99978,
+            2e-05,
+            0.25397
+          ],
+          [
+            1e-05,
+            0.99998,
+            -0.10053
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 24897,
+            "mean": 3.57,
+            "median": 3.975,
+            "p95": 5.688,
+            "max": 10.491
+          },
+          "flat_blocks": {
+            "blocks": 8944,
+            "mean": 3.943,
+            "median": 4.77,
+            "p95": 5.794,
+            "max": 10.323
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 2410,
+            "mean": 1.488,
+            "median": 1.304,
+            "p95": 2.91,
+            "max": 6.094
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 4728,
+            "mean": 4.619,
+            "median": 4.982,
+            "p95": 5.51,
+            "max": 6.21
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 1806,
+            "mean": 5.447,
+            "median": 5.132,
+            "p95": 10.163,
+            "max": 10.323
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -1.538,
+          "median": -1.294
+        },
+        "flat_pixels": {
+          "pixels": 2289664,
+          "mean": 4.181,
+          "median": 4.634,
+          "p90": 5.823,
+          "p95": 6.191
+        }
+      }
+    },
+    "k3ii-fw-natural": {
+      "input_key": "k3ii",
+      "requested_profile": "Natural (자연스럽게) · FCS Chart K3II Natural",
+      "dcp_sha256": "e7ad0279ff2b9260cdeae77b96ebf714cc5dea7e9f8fdfbea0efffe774121216",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6016,
+        "height": 4000,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "ab935b8890741461a78a3b1c729a105fba47356cfea9e89f786598c2328e4af9",
+        "xmp_crs": {
+          "CameraProfile": "Natural (자연스럽게) · FCS Chart K3II Natural",
+          "CameraProfileDigest": "3EDEED03E6EDD63E6E087CDDF2C4269D",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "5450",
+          "Tint": "+14",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Natural (자연스럽게) · FCS Chart K3II Natural",
+        "CameraProfileDigest": "nil",
+        "Temperature": "5450",
+        "Tint": "14"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1824.1,
+          1464.2
+        ],
+        [
+          3926.9,
+          1468.6
+        ],
+        [
+          3960.8,
+          2711.7
+        ],
+        [
+          1708.5,
+          2665.9
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 1.989,
+          "de00_median": 2.03,
+          "de00_p90": 2.954,
+          "de00_max": 3.281,
+          "de00_worst_patch": "white",
+          "de00_colour_18_mean": 1.769,
+          "de00_grey_6_mean": 2.651,
+          "de76_mean": 3.56,
+          "de76_median": 3.21,
+          "de76_max": 6.25,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.65,
+          "de76_grey_6_mean": 3.27,
+          "grey_abs_l_error": 2.14,
+          "grey_signed_l_diff": -2.14
+        },
+        "d50": {
+          "de00_mean": 1.934,
+          "de00_median": 2.011,
+          "de00_p90": 2.996,
+          "de00_max": 3.28,
+          "de00_worst_patch": "white",
+          "de00_colour_18_mean": 1.726,
+          "de00_grey_6_mean": 2.558,
+          "de76_mean": 3.51,
+          "de76_median": 3.16,
+          "de76_max": 6.21,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.61,
+          "de76_grey_6_mean": 3.22,
+          "grey_abs_l_error": 2.13,
+          "grey_signed_l_diff": -2.13
+        },
+        "per_patch_srgb_255": [
+          [
+            152,
+            112,
+            96
+          ],
+          [
+            222,
+            188,
+            180
+          ],
+          [
+            145,
+            169,
+            196
+          ],
+          [
+            126,
+            148,
+            94
+          ],
+          [
+            177,
+            176,
+            208
+          ],
+          [
+            170,
+            219,
+            210
+          ],
+          [
+            235,
+            157,
+            85
+          ],
+          [
+            116,
+            137,
+            204
+          ],
+          [
+            225,
+            119,
+            141
+          ],
+          [
+            133,
+            84,
+            141
+          ],
+          [
+            195,
+            218,
+            122
+          ],
+          [
+            236,
+            193,
+            85
+          ],
+          [
+            68,
+            98,
+            183
+          ],
+          [
+            120,
+            191,
+            119
+          ],
+          [
+            212,
+            69,
+            88
+          ],
+          [
+            237,
+            220,
+            99
+          ],
+          [
+            222,
+            130,
+            190
+          ],
+          [
+            106,
+            184,
+            209
+          ],
+          [
+            239,
+            239,
+            239
+          ],
+          [
+            223,
+            224,
+            224
+          ],
+          [
+            199,
+            202,
+            201
+          ],
+          [
+            162,
+            165,
+            164
+          ],
+          [
+            113,
+            117,
+            118
+          ],
+          [
+            61,
+            63,
+            66
+          ]
+        ],
+        "per_patch_de00_d65": [
+          2.139,
+          2.16,
+          2.137,
+          0.987,
+          2.5,
+          2.994,
+          1.291,
+          1.222,
+          1.86,
+          0.781,
+          1.745,
+          2.007,
+          1.011,
+          0.828,
+          1.298,
+          2.86,
+          1.964,
+          2.053,
+          3.281,
+          3.088,
+          2.797,
+          2.328,
+          2.655,
+          1.759
+        ],
+        "per_patch_de76_d50": [
+          2.6,
+          2.63,
+          3.77,
+          2.06,
+          4.3,
+          4.93,
+          2.48,
+          4.82,
+          4.35,
+          2.07,
+          3.05,
+          3.28,
+          3.85,
+          1.43,
+          2.58,
+          6.21,
+          5.7,
+          4.89,
+          5.59,
+          4.71,
+          3.05,
+          2.22,
+          2.34,
+          1.42
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 1.981,
+          "de00_median": 1.95,
+          "de00_p90": 2.934,
+          "de00_max": 3.279,
+          "de00_worst_patch": "white",
+          "de00_colour_18_mean": 1.711,
+          "de00_grey_6_mean": 2.793,
+          "de76_mean": 3.57,
+          "de76_median": 3.07,
+          "de76_max": 6.45,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.66,
+          "de76_grey_6_mean": 3.29,
+          "grey_abs_l_error": 1.95,
+          "grey_signed_l_diff": -1.85
+        },
+        "d50": {
+          "de00_mean": 1.93,
+          "de00_median": 1.909,
+          "de00_p90": 2.912,
+          "de00_max": 3.279,
+          "de00_worst_patch": "white",
+          "de00_colour_18_mean": 1.682,
+          "de00_grey_6_mean": 2.674,
+          "de76_mean": 3.53,
+          "de76_median": 3.06,
+          "de76_max": 6.37,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.62,
+          "de76_grey_6_mean": 3.23,
+          "grey_abs_l_error": 1.95,
+          "grey_signed_l_diff": -1.84
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99979,
+            2e-05,
+            0.30389
+          ],
+          [
+            2e-05,
+            0.99973,
+            0.26399
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 23500,
+            "mean": 2.184,
+            "median": 2.19,
+            "p95": 3.507,
+            "max": 7.422
+          },
+          "flat_blocks": {
+            "blocks": 5972,
+            "mean": 2.006,
+            "median": 2.005,
+            "p95": 3.174,
+            "max": 4.161
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 3368,
+            "mean": 2.137,
+            "median": 2.219,
+            "p95": 3.165,
+            "max": 4.161
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 1680,
+            "mean": 2.121,
+            "median": 1.934,
+            "p95": 3.357,
+            "max": 3.605
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 924,
+            "mean": 1.317,
+            "median": 1.059,
+            "p95": 2.843,
+            "max": 2.953
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -1.068,
+          "median": -0.284
+        },
+        "flat_pixels": {
+          "pixels": 1528832,
+          "mean": 2.13,
+          "median": 2.068,
+          "p90": 3.365,
+          "p95": 3.752
+        }
+      }
+    },
+    "k3ii-fw-natural-own-cm": {
+      "input_key": "k3ii",
+      "requested_profile": "Natural (자연스럽게) · FCS Chart K3II Natural OwnCM",
+      "dcp_sha256": "6603d3319cbc2f3d7f22df27b2c9b45c290fa876badbdc6c09cd99c38c9d1555",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6016,
+        "height": 4000,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "725562aa8d5a662f474a3dadcb01077985b6cc001566b49b545b9dfc19883c65",
+        "xmp_crs": {
+          "CameraProfile": "Natural (자연스럽게) · FCS Chart K3II Natural OwnCM",
+          "CameraProfileDigest": "C55D6F4B1701945CE6E37ECD89C8B43E",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "5450",
+          "Tint": "+14",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Natural (자연스럽게) · FCS Chart K3II Natural OwnCM",
+        "CameraProfileDigest": "nil",
+        "Temperature": "5450",
+        "Tint": "14"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1820.0,
+          1460.3
+        ],
+        [
+          3932.5,
+          1466.4
+        ],
+        [
+          3953.9,
+          2710.4
+        ],
+        [
+          1711.6,
+          2666.7
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 2.096,
+          "de00_median": 1.968,
+          "de00_p90": 3.011,
+          "de00_max": 3.678,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.91,
+          "de00_grey_6_mean": 2.655,
+          "de76_mean": 3.76,
+          "de76_median": 3.56,
+          "de76_max": 6.21,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.87,
+          "de76_grey_6_mean": 3.44,
+          "grey_abs_l_error": 2.08,
+          "grey_signed_l_diff": -2.05
+        },
+        "d50": {
+          "de00_mean": 2.105,
+          "de00_median": 1.957,
+          "de00_p90": 3.023,
+          "de00_max": 3.788,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.911,
+          "de00_grey_6_mean": 2.69,
+          "de76_mean": 3.77,
+          "de76_median": 3.52,
+          "de76_max": 6.11,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.87,
+          "de76_grey_6_mean": 3.47,
+          "grey_abs_l_error": 2.07,
+          "grey_signed_l_diff": -2.03
+        },
+        "per_patch_srgb_255": [
+          [
+            154,
+            112,
+            95
+          ],
+          [
+            224,
+            188,
+            179
+          ],
+          [
+            148,
+            168,
+            195
+          ],
+          [
+            128,
+            147,
+            93
+          ],
+          [
+            180,
+            176,
+            208
+          ],
+          [
+            174,
+            218,
+            209
+          ],
+          [
+            236,
+            155,
+            86
+          ],
+          [
+            120,
+            138,
+            203
+          ],
+          [
+            227,
+            118,
+            141
+          ],
+          [
+            135,
+            83,
+            141
+          ],
+          [
+            198,
+            218,
+            122
+          ],
+          [
+            238,
+            192,
+            84
+          ],
+          [
+            72,
+            98,
+            183
+          ],
+          [
+            124,
+            191,
+            118
+          ],
+          [
+            213,
+            66,
+            87
+          ],
+          [
+            239,
+            220,
+            98
+          ],
+          [
+            224,
+            129,
+            189
+          ],
+          [
+            111,
+            184,
+            208
+          ],
+          [
+            240,
+            239,
+            239
+          ],
+          [
+            224,
+            224,
+            224
+          ],
+          [
+            201,
+            201,
+            201
+          ],
+          [
+            166,
+            165,
+            164
+          ],
+          [
+            117,
+            117,
+            118
+          ],
+          [
+            62,
+            62,
+            65
+          ]
+        ],
+        "per_patch_de00_d65": [
+          1.882,
+          1.677,
+          2.205,
+          1.617,
+          2.612,
+          3.678,
+          1.628,
+          1.425,
+          1.741,
+          1.008,
+          1.681,
+          2.404,
+          0.972,
+          1.304,
+          1.117,
+          2.906,
+          2.053,
+          2.462,
+          3.218,
+          3.053,
+          2.913,
+          2.78,
+          2.585,
+          1.38
+        ],
+        "per_patch_de76_d50": [
+          3.0,
+          2.05,
+          4.24,
+          2.92,
+          4.56,
+          6.03,
+          2.58,
+          5.31,
+          3.7,
+          2.04,
+          2.97,
+          3.69,
+          4.16,
+          2.58,
+          2.11,
+          6.11,
+          5.58,
+          5.99,
+          5.46,
+          4.7,
+          3.34,
+          2.92,
+          2.84,
+          1.55
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 2.096,
+          "de00_median": 1.959,
+          "de00_p90": 3.019,
+          "de00_max": 3.628,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.908,
+          "de00_grey_6_mean": 2.66,
+          "de76_mean": 3.77,
+          "de76_median": 3.27,
+          "de76_max": 6.47,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.9,
+          "de76_grey_6_mean": 3.41,
+          "grey_abs_l_error": 1.95,
+          "grey_signed_l_diff": -1.75
+        },
+        "d50": {
+          "de00_mean": 2.113,
+          "de00_median": 1.976,
+          "de00_p90": 3.019,
+          "de00_max": 3.771,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.931,
+          "de00_grey_6_mean": 2.659,
+          "de76_mean": 3.78,
+          "de76_median": 3.19,
+          "de76_max": 6.58,
+          "de76_worst_patch": "cyan",
+          "de76_colour_18_mean": 3.91,
+          "de76_grey_6_mean": 3.41,
+          "grey_abs_l_error": 1.96,
+          "grey_signed_l_diff": -1.73
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99977,
+            3e-05,
+            0.30745
+          ],
+          [
+            2e-05,
+            0.99972,
+            0.26881
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 23500,
+            "mean": 2.126,
+            "median": 2.038,
+            "p95": 3.727,
+            "max": 7.603
+          },
+          "flat_blocks": {
+            "blocks": 5972,
+            "mean": 1.972,
+            "median": 1.928,
+            "p95": 3.244,
+            "max": 4.14
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 3368,
+            "mean": 2.016,
+            "median": 1.987,
+            "p95": 3.046,
+            "max": 4.012
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 1680,
+            "mean": 2.207,
+            "median": 1.94,
+            "p95": 3.848,
+            "max": 4.14
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 924,
+            "mean": 1.385,
+            "median": 1.252,
+            "p95": 2.957,
+            "max": 3.094
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -0.959,
+          "median": -0.131
+        },
+        "flat_pixels": {
+          "pixels": 1528832,
+          "mean": 2.169,
+          "median": 2.147,
+          "p90": 3.263,
+          "p95": 3.693
+        }
+      }
+    },
+    "k3ii-old-composed-tone": {
+      "input_key": "k3ii",
+      "requested_profile": "PENTAX K-3 II 1376 Composed Tone Offline v1",
+      "dcp_sha256": "5eaf0636e72197f0c94d79df12c2a20fa5d77a4f7641e9319d3ca7d858e212d2",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6016,
+        "height": 4000,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "97f1faf727bbf391b9893b222a517050b41ee9a2970ca4ab40e51207ec3941e9",
+        "xmp_crs": {
+          "CameraProfile": "PENTAX K-3 II 1376 Composed Tone Offline v1",
+          "CameraProfileDigest": "830CCADC7EB96FB2A9A81857DA6E1544",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "5450",
+          "Tint": "+14",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "PENTAX K-3 II 1376 Composed Tone Offline v1",
+        "CameraProfileDigest": "nil",
+        "Temperature": "5450",
+        "Tint": "14"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1820.6,
+          1472.9
+        ],
+        [
+          3929.5,
+          1460.3
+        ],
+        [
+          3963.7,
+          2705.5
+        ],
+        [
+          1716.7,
+          2671.4
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 2.591,
+          "de00_median": 2.222,
+          "de00_p90": 4.889,
+          "de00_max": 5.718,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 2.697,
+          "de00_grey_6_mean": 2.271,
+          "de76_mean": 3.87,
+          "de76_median": 2.8,
+          "de76_max": 8.71,
+          "de76_worst_patch": "orange",
+          "de76_colour_18_mean": 4.36,
+          "de76_grey_6_mean": 2.4,
+          "grey_abs_l_error": 1.44,
+          "grey_signed_l_diff": 1.0
+        },
+        "d50": {
+          "de00_mean": 2.564,
+          "de00_median": 2.294,
+          "de00_p90": 4.804,
+          "de00_max": 5.387,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 2.692,
+          "de00_grey_6_mean": 2.181,
+          "de76_mean": 3.86,
+          "de76_median": 2.8,
+          "de76_max": 8.38,
+          "de76_worst_patch": "orange",
+          "de76_colour_18_mean": 4.36,
+          "de76_grey_6_mean": 2.37,
+          "grey_abs_l_error": 1.45,
+          "grey_signed_l_diff": 1.01
+        },
+        "per_patch_srgb_255": [
+          [
+            155,
+            115,
+            101
+          ],
+          [
+            236,
+            194,
+            184
+          ],
+          [
+            150,
+            172,
+            203
+          ],
+          [
+            129,
+            151,
+            99
+          ],
+          [
+            182,
+            181,
+            217
+          ],
+          [
+            177,
+            231,
+            219
+          ],
+          [
+            255,
+            156,
+            95
+          ],
+          [
+            125,
+            142,
+            213
+          ],
+          [
+            243,
+            126,
+            144
+          ],
+          [
+            134,
+            90,
+            145
+          ],
+          [
+            200,
+            230,
+            126
+          ],
+          [
+            255,
+            197,
+            95
+          ],
+          [
+            79,
+            102,
+            190
+          ],
+          [
+            127,
+            197,
+            123
+          ],
+          [
+            228,
+            80,
+            95
+          ],
+          [
+            255,
+            235,
+            100
+          ],
+          [
+            237,
+            137,
+            196
+          ],
+          [
+            123,
+            188,
+            218
+          ],
+          [
+            251,
+            251,
+            251
+          ],
+          [
+            237,
+            240,
+            240
+          ],
+          [
+            206,
+            209,
+            209
+          ],
+          [
+            167,
+            169,
+            168
+          ],
+          [
+            117,
+            121,
+            121
+          ],
+          [
+            69,
+            72,
+            74
+          ]
+        ],
+        "per_patch_de00_d65": [
+          1.831,
+          1.537,
+          1.564,
+          1.182,
+          1.458,
+          2.173,
+          5.718,
+          1.756,
+          4.775,
+          2.381,
+          1.866,
+          4.954,
+          2.272,
+          1.629,
+          4.938,
+          0.891,
+          3.669,
+          3.954,
+          0.762,
+          1.574,
+          2.478,
+          2.403,
+          2.963,
+          3.448
+        ],
+        "per_patch_de76_d50": [
+          2.0,
+          2.47,
+          2.64,
+          1.71,
+          2.3,
+          3.44,
+          8.38,
+          2.8,
+          7.51,
+          4.74,
+          3.77,
+          7.42,
+          3.75,
+          2.81,
+          6.23,
+          1.77,
+          6.95,
+          7.8,
+          1.32,
+          1.4,
+          2.37,
+          2.44,
+          2.75,
+          3.92
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 2.803,
+          "de00_median": 2.598,
+          "de00_p90": 4.729,
+          "de00_max": 5.767,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 2.894,
+          "de00_grey_6_mean": 2.532,
+          "de76_mean": 4.08,
+          "de76_median": 3.44,
+          "de76_max": 8.74,
+          "de76_worst_patch": "orange",
+          "de76_colour_18_mean": 4.55,
+          "de76_grey_6_mean": 2.66,
+          "grey_abs_l_error": 1.73,
+          "grey_signed_l_diff": 1.29
+        },
+        "d50": {
+          "de00_mean": 2.776,
+          "de00_median": 2.538,
+          "de00_p90": 4.701,
+          "de00_max": 5.446,
+          "de00_worst_patch": "orange",
+          "de00_colour_18_mean": 2.895,
+          "de00_grey_6_mean": 2.419,
+          "de76_mean": 4.08,
+          "de76_median": 3.35,
+          "de76_max": 8.43,
+          "de76_worst_patch": "cyan",
+          "de76_colour_18_mean": 4.56,
+          "de76_grey_6_mean": 2.61,
+          "grey_abs_l_error": 1.74,
+          "grey_signed_l_diff": 1.3
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.9998,
+            -0.0,
+            0.29405
+          ],
+          [
+            1e-05,
+            0.99969,
+            0.28947
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 23500,
+            "mean": 2.42,
+            "median": 2.35,
+            "p95": 3.798,
+            "max": 7.412
+          },
+          "flat_blocks": {
+            "blocks": 5972,
+            "mean": 2.286,
+            "median": 2.207,
+            "p95": 3.657,
+            "max": 6.009
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 3368,
+            "mean": 2.273,
+            "median": 2.417,
+            "p95": 3.529,
+            "max": 3.875
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 1680,
+            "mean": 2.037,
+            "median": 1.941,
+            "p95": 3.076,
+            "max": 3.385
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 924,
+            "mean": 2.791,
+            "median": 2.199,
+            "p95": 5.698,
+            "max": 6.009
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": 1.472,
+          "median": 1.108
+        },
+        "flat_pixels": {
+          "pixels": 1528832,
+          "mean": 2.422,
+          "median": 2.235,
+          "p90": 3.942,
+          "p95": 4.603
+        }
+      }
+    },
+    "k3ii-camera-natural": {
+      "input_key": "k3ii",
+      "requested_profile": "Camera Natural",
+      "dcp_sha256": null,
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6016,
+        "height": 4000,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "d02d86876d040511826f21433f59a67d74ab24fe7505e448e53c91e1c282be03",
+        "xmp_crs": {
+          "CameraProfile": "Camera Natural",
+          "CameraProfileDigest": "67653F62730129864ADC9A1E8C76BDF0",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "5450",
+          "Tint": "+14",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Camera Natural",
+        "CameraProfileDigest": "nil",
+        "Temperature": "5450",
+        "Tint": "14"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1817.9,
+          1459.8
+        ],
+        [
+          3932.1,
+          1465.4
+        ],
+        [
+          3954.4,
+          2711.5
+        ],
+        [
+          1712.7,
+          2667.2
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 1.794,
+          "de00_median": 1.47,
+          "de00_p90": 3.226,
+          "de00_max": 3.608,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.81,
+          "de00_grey_6_mean": 1.747,
+          "de76_mean": 3.19,
+          "de76_median": 2.86,
+          "de76_max": 6.52,
+          "de76_worst_patch": "orange yellow",
+          "de76_colour_18_mean": 3.37,
+          "de76_grey_6_mean": 2.64,
+          "grey_abs_l_error": 2.54,
+          "grey_signed_l_diff": -2.54
+        },
+        "d50": {
+          "de00_mean": 1.797,
+          "de00_median": 1.498,
+          "de00_p90": 3.198,
+          "de00_max": 3.635,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 1.81,
+          "de00_grey_6_mean": 1.758,
+          "de76_mean": 3.19,
+          "de76_median": 2.81,
+          "de76_max": 6.48,
+          "de76_worst_patch": "cyan",
+          "de76_colour_18_mean": 3.37,
+          "de76_grey_6_mean": 2.64,
+          "grey_abs_l_error": 2.54,
+          "grey_signed_l_diff": -2.54
+        },
+        "per_patch_srgb_255": [
+          [
+            152,
+            111,
+            98
+          ],
+          [
+            223,
+            187,
+            180
+          ],
+          [
+            145,
+            167,
+            197
+          ],
+          [
+            126,
+            146,
+            96
+          ],
+          [
+            177,
+            174,
+            209
+          ],
+          [
+            172,
+            218,
+            211
+          ],
+          [
+            239,
+            153,
+            87
+          ],
+          [
+            114,
+            134,
+            205
+          ],
+          [
+            232,
+            117,
+            142
+          ],
+          [
+            133,
+            82,
+            143
+          ],
+          [
+            195,
+            216,
+            125
+          ],
+          [
+            238,
+            191,
+            91
+          ],
+          [
+            68,
+            93,
+            185
+          ],
+          [
+            125,
+            189,
+            122
+          ],
+          [
+            219,
+            65,
+            87
+          ],
+          [
+            241,
+            221,
+            100
+          ],
+          [
+            227,
+            127,
+            191
+          ],
+          [
+            112,
+            182,
+            209
+          ],
+          [
+            238,
+            238,
+            238
+          ],
+          [
+            222,
+            223,
+            225
+          ],
+          [
+            198,
+            200,
+            202
+          ],
+          [
+            162,
+            164,
+            166
+          ],
+          [
+            113,
+            116,
+            120
+          ],
+          [
+            60,
+            62,
+            67
+          ]
+        ],
+        "per_patch_de00_d65": [
+          0.698,
+          1.428,
+          1.35,
+          0.84,
+          1.76,
+          3.608,
+          2.789,
+          1.417,
+          1.332,
+          0.336,
+          2.298,
+          3.274,
+          1.19,
+          1.376,
+          1.695,
+          2.655,
+          1.513,
+          3.024,
+          3.476,
+          3.115,
+          1.896,
+          0.951,
+          0.536,
+          0.509
+        ],
+        "per_patch_de76_d50": [
+          1.13,
+          2.11,
+          2.41,
+          1.15,
+          2.98,
+          5.83,
+          4.05,
+          2.22,
+          2.41,
+          0.37,
+          4.79,
+          6.33,
+          1.6,
+          3.33,
+          3.83,
+          5.96,
+          3.73,
+          6.48,
+          5.92,
+          5.03,
+          2.65,
+          1.04,
+          0.56,
+          0.68
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 1.671,
+          "de00_median": 1.458,
+          "de00_p90": 3.027,
+          "de00_max": 3.475,
+          "de00_worst_patch": "white",
+          "de00_colour_18_mean": 1.693,
+          "de00_grey_6_mean": 1.606,
+          "de76_mean": 3.08,
+          "de76_median": 2.71,
+          "de76_max": 6.41,
+          "de76_worst_patch": "yellow",
+          "de76_colour_18_mean": 3.31,
+          "de76_grey_6_mean": 2.42,
+          "grey_abs_l_error": 2.25,
+          "grey_signed_l_diff": -2.25
+        },
+        "d50": {
+          "de00_mean": 1.675,
+          "de00_median": 1.468,
+          "de00_p90": 3.081,
+          "de00_max": 3.476,
+          "de00_worst_patch": "white",
+          "de00_colour_18_mean": 1.702,
+          "de00_grey_6_mean": 1.592,
+          "de76_mean": 3.09,
+          "de76_median": 2.69,
+          "de76_max": 6.97,
+          "de76_worst_patch": "cyan",
+          "de76_colour_18_mean": 3.32,
+          "de76_grey_6_mean": 2.41,
+          "grey_abs_l_error": 2.24,
+          "grey_signed_l_diff": -2.24
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99978,
+            3e-05,
+            0.29382
+          ],
+          [
+            1e-05,
+            0.99976,
+            0.23709
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 23500,
+            "mean": 1.276,
+            "median": 0.86,
+            "p95": 3.51,
+            "max": 6.358
+          },
+          "flat_blocks": {
+            "blocks": 5972,
+            "mean": 1.251,
+            "median": 0.759,
+            "p95": 3.605,
+            "max": 4.903
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 3368,
+            "mean": 1.203,
+            "median": 0.775,
+            "p95": 3.599,
+            "max": 4.903
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 1680,
+            "mean": 1.213,
+            "median": 0.711,
+            "p95": 3.698,
+            "max": 3.932
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 924,
+            "mean": 1.497,
+            "median": 1.145,
+            "p95": 3.15,
+            "max": 3.29
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -1.349,
+          "median": -0.592
+        },
+        "flat_pixels": {
+          "pixels": 1528832,
+          "mean": 1.642,
+          "median": 1.356,
+          "p90": 3.178,
+          "p95": 3.659
+        }
+      }
+    },
+    "k3ii-adobe-standard": {
+      "input_key": "k3ii",
+      "requested_profile": "Adobe Standard",
+      "dcp_sha256": null,
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 6016,
+        "height": 4000,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "a6fd467d6c1e1fa7708ac9cd9206eec6bd7c8c8a562d41064efbbb138faecab2",
+        "xmp_crs": {
+          "CameraProfile": "Adobe Standard",
+          "CameraProfileDigest": "60AC1A2E4B4616A5F94860B8586E09F4",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "5450",
+          "Tint": "+14",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Adobe Standard",
+        "CameraProfileDigest": "nil",
+        "Temperature": "5450",
+        "Tint": "14"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1817.3,
+          1478.4
+        ],
+        [
+          3927.6,
+          1464.1
+        ],
+        [
+          3935.2,
+          2672.7
+        ],
+        [
+          1710.0,
+          2684.1
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 3.118,
+          "de00_median": 2.776,
+          "de00_p90": 5.685,
+          "de00_max": 7.425,
+          "de00_worst_patch": "red",
+          "de00_colour_18_mean": 3.552,
+          "de00_grey_6_mean": 1.817,
+          "de76_mean": 6.54,
+          "de76_median": 5.39,
+          "de76_max": 16.14,
+          "de76_worst_patch": "purplish blue",
+          "de76_colour_18_mean": 7.93,
+          "de76_grey_6_mean": 2.39,
+          "grey_abs_l_error": 2.29,
+          "grey_signed_l_diff": -2.29
+        },
+        "d50": {
+          "de00_mean": 3.136,
+          "de00_median": 2.815,
+          "de00_p90": 5.802,
+          "de00_max": 7.314,
+          "de00_worst_patch": "red",
+          "de00_colour_18_mean": 3.572,
+          "de00_grey_6_mean": 1.83,
+          "de76_mean": 6.55,
+          "de76_median": 5.3,
+          "de76_max": 15.8,
+          "de76_worst_patch": "purplish blue",
+          "de76_colour_18_mean": 7.93,
+          "de76_grey_6_mean": 2.4,
+          "grey_abs_l_error": 2.29,
+          "grey_signed_l_diff": -2.29
+        },
+        "per_patch_srgb_255": [
+          [
+            151,
+            107,
+            91
+          ],
+          [
+            234,
+            191,
+            181
+          ],
+          [
+            129,
+            161,
+            203
+          ],
+          [
+            119,
+            143,
+            88
+          ],
+          [
+            172,
+            169,
+            216
+          ],
+          [
+            158,
+            223,
+            213
+          ],
+          [
+            255,
+            165,
+            78
+          ],
+          [
+            92,
+            118,
+            217
+          ],
+          [
+            245,
+            114,
+            129
+          ],
+          [
+            123,
+            79,
+            140
+          ],
+          [
+            211,
+            226,
+            102
+          ],
+          [
+            255,
+            203,
+            80
+          ],
+          [
+            50,
+            86,
+            196
+          ],
+          [
+            109,
+            196,
+            103
+          ],
+          [
+            224,
+            81,
+            80
+          ],
+          [
+            255,
+            229,
+            75
+          ],
+          [
+            239,
+            125,
+            204
+          ],
+          [
+            0,
+            183,
+            215
+          ],
+          [
+            243,
+            243,
+            243
+          ],
+          [
+            228,
+            229,
+            231
+          ],
+          [
+            204,
+            205,
+            208
+          ],
+          [
+            162,
+            164,
+            166
+          ],
+          [
+            104,
+            107,
+            112
+          ],
+          [
+            58,
+            59,
+            64
+          ]
+        ],
+        "per_patch_de00_d65": [
+          2.391,
+          1.665,
+          3.538,
+          2.318,
+          2.947,
+          1.591,
+          2.9,
+          6.903,
+          6.294,
+          2.652,
+          4.006,
+          2.498,
+          3.648,
+          3.996,
+          7.425,
+          2.903,
+          1.994,
+          4.263,
+          2.365,
+          1.641,
+          0.771,
+          0.935,
+          3.774,
+          1.413
+        ],
+        "per_patch_de76_d50": [
+          3.56,
+          2.72,
+          6.29,
+          3.71,
+          4.98,
+          2.42,
+          8.18,
+          15.8,
+          13.04,
+          3.59,
+          11.28,
+          6.5,
+          11.51,
+          12.3,
+          12.44,
+          9.18,
+          5.63,
+          9.68,
+          4.06,
+          2.67,
+          0.9,
+          1.0,
+          3.85,
+          1.92
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 2.949,
+          "de00_median": 2.368,
+          "de00_p90": 5.54,
+          "de00_max": 7.298,
+          "de00_worst_patch": "red",
+          "de00_colour_18_mean": 3.407,
+          "de00_grey_6_mean": 1.574,
+          "de76_mean": 6.29,
+          "de76_median": 4.84,
+          "de76_max": 15.95,
+          "de76_worst_patch": "purplish blue",
+          "de76_colour_18_mean": 7.69,
+          "de76_grey_6_mean": 2.08,
+          "grey_abs_l_error": 2.0,
+          "grey_signed_l_diff": -2.0
+        },
+        "d50": {
+          "de00_mean": 2.952,
+          "de00_median": 2.444,
+          "de00_p90": 5.617,
+          "de00_max": 7.194,
+          "de00_worst_patch": "red",
+          "de00_colour_18_mean": 3.414,
+          "de00_grey_6_mean": 1.569,
+          "de76_mean": 6.28,
+          "de76_median": 4.78,
+          "de76_max": 15.5,
+          "de76_worst_patch": "purplish blue",
+          "de76_colour_18_mean": 7.68,
+          "de76_grey_6_mean": 2.08,
+          "grey_abs_l_error": 1.99,
+          "grey_signed_l_diff": -1.99
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99973,
+            8e-05,
+            0.32394
+          ],
+          [
+            -9e-05,
+            1.00021,
+            -0.20556
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 23500,
+            "mean": 2.507,
+            "median": 2.427,
+            "p95": 4.826,
+            "max": 7.474
+          },
+          "flat_blocks": {
+            "blocks": 5972,
+            "mean": 2.481,
+            "median": 2.378,
+            "p95": 4.594,
+            "max": 7.474
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 3368,
+            "mean": 1.69,
+            "median": 1.189,
+            "p95": 3.816,
+            "max": 4.076
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 1680,
+            "mean": 3.12,
+            "median": 3.623,
+            "p95": 4.355,
+            "max": 5.237
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 924,
+            "mean": 4.201,
+            "median": 4.109,
+            "p95": 7.329,
+            "max": 7.474
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -1.849,
+          "median": -1.241
+        },
+        "flat_pixels": {
+          "pixels": 1528832,
+          "mean": 2.694,
+          "median": 2.509,
+          "p90": 4.418,
+          "p95": 4.775
+        }
+      }
+    },
+    "q7-fw-landscape": {
+      "input_key": "q7",
+      "requested_profile": "Landscape (풍경) · FCS Chart Q7 Landscape",
+      "dcp_sha256": "39b21609b32aeaf1dfcfc23defc641d94de855ebf9b0d4627a46a36c018589a6",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 4000,
+        "height": 2664,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "50c0650a35605dd2948ac1e4598ab002dcc1f78a60fd73b4b931b0e5ac8c3d1b",
+        "xmp_crs": {
+          "CameraProfile": "Landscape (풍경) · FCS Chart Q7 Landscape",
+          "CameraProfileDigest": "68A2DEBE88279E564CF112ACDBFCD25E",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4550",
+          "Tint": "+8",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Landscape (풍경) · FCS Chart Q7 Landscape",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4550",
+        "Tint": "8"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1072.8,
+          857.4
+        ],
+        [
+          2850.9,
+          877.5
+        ],
+        [
+          2882.6,
+          1935.6
+        ],
+        [
+          1095.9,
+          1939.0
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 2.857,
+          "de00_median": 2.151,
+          "de00_p90": 5.104,
+          "de00_max": 5.646,
+          "de00_worst_patch": "light skin",
+          "de00_colour_18_mean": 2.538,
+          "de00_grey_6_mean": 3.814,
+          "de76_mean": 4.82,
+          "de76_median": 4.85,
+          "de76_max": 8.29,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 5.0,
+          "de76_grey_6_mean": 4.29,
+          "grey_abs_l_error": 2.3,
+          "grey_signed_l_diff": -2.3
+        },
+        "d50": {
+          "de00_mean": 2.826,
+          "de00_median": 2.379,
+          "de00_p90": 4.976,
+          "de00_max": 5.466,
+          "de00_worst_patch": "light skin",
+          "de00_colour_18_mean": 2.524,
+          "de00_grey_6_mean": 3.729,
+          "de76_mean": 4.76,
+          "de76_median": 4.74,
+          "de76_max": 8.27,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.95,
+          "de76_grey_6_mean": 4.18,
+          "grey_abs_l_error": 2.31,
+          "grey_signed_l_diff": -2.31
+        },
+        "per_patch_srgb_255": [
+          [
+            148,
+            90,
+            74
+          ],
+          [
+            224,
+            176,
+            167
+          ],
+          [
+            123,
+            146,
+            204
+          ],
+          [
+            119,
+            142,
+            77
+          ],
+          [
+            174,
+            153,
+            217
+          ],
+          [
+            141,
+            213,
+            219
+          ],
+          [
+            235,
+            148,
+            12
+          ],
+          [
+            86,
+            88,
+            210
+          ],
+          [
+            231,
+            78,
+            108
+          ],
+          [
+            132,
+            38,
+            149
+          ],
+          [
+            195,
+            222,
+            87
+          ],
+          [
+            237,
+            193,
+            26
+          ],
+          [
+            28,
+            26,
+            186
+          ],
+          [
+            97,
+            188,
+            99
+          ],
+          [
+            219,
+            35,
+            40
+          ],
+          [
+            238,
+            220,
+            48
+          ],
+          [
+            222,
+            86,
+            186
+          ],
+          [
+            57,
+            164,
+            213
+          ],
+          [
+            231,
+            230,
+            232
+          ],
+          [
+            216,
+            215,
+            221
+          ],
+          [
+            194,
+            190,
+            203
+          ],
+          [
+            155,
+            150,
+            164
+          ],
+          [
+            97,
+            94,
+            114
+          ],
+          [
+            43,
+            42,
+            50
+          ]
+        ],
+        "per_patch_de00_d65": [
+          3.985,
+          5.646,
+          2.794,
+          1.506,
+          1.346,
+          4.59,
+          2.001,
+          2.048,
+          3.42,
+          1.348,
+          1.914,
+          2.038,
+          2.225,
+          1.968,
+          1.989,
+          2.373,
+          1.619,
+          2.868,
+          3.348,
+          2.078,
+          5.209,
+          5.565,
+          4.859,
+          1.824
+        ],
+        "per_patch_de76_d50": [
+          4.97,
+          8.17,
+          4.1,
+          3.63,
+          2.03,
+          8.27,
+          3.16,
+          3.18,
+          6.38,
+          4.72,
+          6.9,
+          3.73,
+          7.84,
+          5.97,
+          3.74,
+          4.17,
+          3.29,
+          4.94,
+          5.44,
+          3.07,
+          4.76,
+          5.0,
+          5.07,
+          1.72
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 2.84,
+          "de00_median": 2.211,
+          "de00_p90": 5.64,
+          "de00_max": 6.286,
+          "de00_worst_patch": "neutral 5",
+          "de00_colour_18_mean": 2.407,
+          "de00_grey_6_mean": 4.139,
+          "de76_mean": 4.79,
+          "de76_median": 4.35,
+          "de76_max": 8.59,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.98,
+          "de76_grey_6_mean": 4.23,
+          "grey_abs_l_error": 1.4,
+          "grey_signed_l_diff": -1.4
+        },
+        "d50": {
+          "de00_mean": 2.795,
+          "de00_median": 2.134,
+          "de00_p90": 5.507,
+          "de00_max": 6.092,
+          "de00_worst_patch": "neutral 5",
+          "de00_colour_18_mean": 2.384,
+          "de00_grey_6_mean": 4.025,
+          "de76_mean": 4.7,
+          "de76_median": 4.26,
+          "de76_max": 8.54,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.9,
+          "de76_grey_6_mean": 4.09,
+          "grey_abs_l_error": 1.41,
+          "grey_signed_l_diff": -1.41
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99998,
+            -0.0001,
+            0.02538
+          ],
+          [
+            3e-05,
+            0.99993,
+            0.01178
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 10375,
+            "mean": 3.319,
+            "median": 3.35,
+            "p95": 5.285,
+            "max": 8.088
+          },
+          "flat_blocks": {
+            "blocks": 2382,
+            "mean": 3.263,
+            "median": 3.25,
+            "p95": 5.319,
+            "max": 6.779
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 537,
+            "mean": 3.336,
+            "median": 3.352,
+            "p95": 5.182,
+            "max": 6.093
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 977,
+            "mean": 3.741,
+            "median": 3.604,
+            "p95": 5.636,
+            "max": 6.779
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 868,
+            "mean": 2.682,
+            "median": 2.638,
+            "p95": 4.196,
+            "max": 5.09
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -1.281,
+          "median": -0.843
+        },
+        "flat_pixels": {
+          "pixels": 609792,
+          "mean": 3.719,
+          "median": 3.275,
+          "p90": 6.716,
+          "p95": 7.788
+        }
+      }
+    },
+    "q7-fw-landscape-own-cm": {
+      "input_key": "q7",
+      "requested_profile": "Landscape (풍경) · FCS Chart Q7 Landscape OwnCM",
+      "dcp_sha256": "e5c11e6e827e19e0a4d53fcbca24875588db995f3b520370544d7390e0da509f",
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 4000,
+        "height": 2664,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "50c0650a35605dd2948ac1e4598ab002dcc1f78a60fd73b4b931b0e5ac8c3d1b",
+        "xmp_crs": {
+          "CameraProfile": "Landscape (풍경) · FCS Chart Q7 Landscape OwnCM",
+          "CameraProfileDigest": "1FB33084E1585851DF91882EF5792321",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4550",
+          "Tint": "+8",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Landscape (풍경) · FCS Chart Q7 Landscape OwnCM",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4550",
+        "Tint": "8"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1072.8,
+          857.4
+        ],
+        [
+          2850.9,
+          877.5
+        ],
+        [
+          2882.6,
+          1935.6
+        ],
+        [
+          1095.9,
+          1939.0
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 2.857,
+          "de00_median": 2.151,
+          "de00_p90": 5.104,
+          "de00_max": 5.646,
+          "de00_worst_patch": "light skin",
+          "de00_colour_18_mean": 2.538,
+          "de00_grey_6_mean": 3.814,
+          "de76_mean": 4.82,
+          "de76_median": 4.85,
+          "de76_max": 8.29,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 5.0,
+          "de76_grey_6_mean": 4.29,
+          "grey_abs_l_error": 2.3,
+          "grey_signed_l_diff": -2.3
+        },
+        "d50": {
+          "de00_mean": 2.826,
+          "de00_median": 2.379,
+          "de00_p90": 4.976,
+          "de00_max": 5.466,
+          "de00_worst_patch": "light skin",
+          "de00_colour_18_mean": 2.524,
+          "de00_grey_6_mean": 3.729,
+          "de76_mean": 4.76,
+          "de76_median": 4.74,
+          "de76_max": 8.27,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.95,
+          "de76_grey_6_mean": 4.18,
+          "grey_abs_l_error": 2.31,
+          "grey_signed_l_diff": -2.31
+        },
+        "per_patch_srgb_255": [
+          [
+            148,
+            90,
+            74
+          ],
+          [
+            224,
+            176,
+            167
+          ],
+          [
+            123,
+            146,
+            204
+          ],
+          [
+            119,
+            142,
+            77
+          ],
+          [
+            174,
+            153,
+            217
+          ],
+          [
+            141,
+            213,
+            219
+          ],
+          [
+            235,
+            148,
+            12
+          ],
+          [
+            86,
+            88,
+            210
+          ],
+          [
+            231,
+            78,
+            108
+          ],
+          [
+            132,
+            38,
+            149
+          ],
+          [
+            195,
+            222,
+            87
+          ],
+          [
+            237,
+            193,
+            26
+          ],
+          [
+            28,
+            26,
+            186
+          ],
+          [
+            97,
+            188,
+            99
+          ],
+          [
+            219,
+            35,
+            40
+          ],
+          [
+            238,
+            220,
+            48
+          ],
+          [
+            222,
+            86,
+            186
+          ],
+          [
+            57,
+            164,
+            213
+          ],
+          [
+            231,
+            230,
+            232
+          ],
+          [
+            216,
+            215,
+            221
+          ],
+          [
+            194,
+            190,
+            203
+          ],
+          [
+            155,
+            150,
+            164
+          ],
+          [
+            97,
+            94,
+            114
+          ],
+          [
+            43,
+            42,
+            50
+          ]
+        ],
+        "per_patch_de00_d65": [
+          3.985,
+          5.646,
+          2.794,
+          1.506,
+          1.346,
+          4.59,
+          2.001,
+          2.048,
+          3.42,
+          1.348,
+          1.914,
+          2.038,
+          2.225,
+          1.968,
+          1.989,
+          2.373,
+          1.619,
+          2.868,
+          3.348,
+          2.078,
+          5.209,
+          5.565,
+          4.859,
+          1.824
+        ],
+        "per_patch_de76_d50": [
+          4.97,
+          8.17,
+          4.1,
+          3.63,
+          2.03,
+          8.27,
+          3.16,
+          3.18,
+          6.38,
+          4.72,
+          6.9,
+          3.73,
+          7.84,
+          5.97,
+          3.74,
+          4.17,
+          3.29,
+          4.94,
+          5.44,
+          3.07,
+          4.76,
+          5.0,
+          5.07,
+          1.72
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 2.84,
+          "de00_median": 2.211,
+          "de00_p90": 5.64,
+          "de00_max": 6.286,
+          "de00_worst_patch": "neutral 5",
+          "de00_colour_18_mean": 2.407,
+          "de00_grey_6_mean": 4.139,
+          "de76_mean": 4.79,
+          "de76_median": 4.35,
+          "de76_max": 8.59,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.98,
+          "de76_grey_6_mean": 4.23,
+          "grey_abs_l_error": 1.4,
+          "grey_signed_l_diff": -1.4
+        },
+        "d50": {
+          "de00_mean": 2.795,
+          "de00_median": 2.134,
+          "de00_p90": 5.507,
+          "de00_max": 6.092,
+          "de00_worst_patch": "neutral 5",
+          "de00_colour_18_mean": 2.384,
+          "de00_grey_6_mean": 4.025,
+          "de76_mean": 4.7,
+          "de76_median": 4.26,
+          "de76_max": 8.54,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.9,
+          "de76_grey_6_mean": 4.09,
+          "grey_abs_l_error": 1.41,
+          "grey_signed_l_diff": -1.41
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.99998,
+            -0.0001,
+            0.02538
+          ],
+          [
+            3e-05,
+            0.99993,
+            0.01178
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 10375,
+            "mean": 3.319,
+            "median": 3.35,
+            "p95": 5.285,
+            "max": 8.088
+          },
+          "flat_blocks": {
+            "blocks": 2382,
+            "mean": 3.263,
+            "median": 3.25,
+            "p95": 5.319,
+            "max": 6.779
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 537,
+            "mean": 3.336,
+            "median": 3.352,
+            "p95": 5.182,
+            "max": 6.093
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 977,
+            "mean": 3.741,
+            "median": 3.604,
+            "p95": 5.636,
+            "max": 6.779
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 868,
+            "mean": 2.682,
+            "median": 2.638,
+            "p95": 4.196,
+            "max": 5.09
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -1.281,
+          "median": -0.843
+        },
+        "flat_pixels": {
+          "pixels": 609792,
+          "mean": 3.719,
+          "median": 3.275,
+          "p90": 6.716,
+          "p95": 7.788
+        }
+      }
+    },
+    "q7-fw-landscape-lens": {
+      "input_key": "q7",
+      "requested_profile": "Landscape (풍경) · FCS Chart Q7 Landscape LensCtrl",
+      "dcp_sha256": "cbc75967146d7e50cd3766eeba929aa1691e7b5d28af08973e766e32f98d6957",
+      "lens_correction": true,
+      "tiff_audit": {
+        "width": 4000,
+        "height": 2664,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "5fc70cb5c39821f7b59fa885f725df50341498cecbe59a405ed38db34afec1c9",
+        "xmp_crs": {
+          "CameraProfile": "Landscape (풍경) · FCS Chart Q7 Landscape LensCtrl",
+          "CameraProfileDigest": "192D2B5387021E587DC50859EFBC6982",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4550",
+          "Tint": "+8",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "1",
+          "EnableLensCorrections": null,
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Landscape (풍경) · FCS Chart Q7 Landscape LensCtrl",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4550",
+        "Tint": "8"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1077.9,
+          870.4
+        ],
+        [
+          2846.3,
+          869.8
+        ],
+        [
+          2848.8,
+          1913.2
+        ],
+        [
+          1127.1,
+          1932.0
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 2.635,
+          "de00_median": 2.099,
+          "de00_p90": 4.858,
+          "de00_max": 5.461,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 2.325,
+          "de00_grey_6_mean": 3.563,
+          "de76_mean": 4.45,
+          "de76_median": 4.24,
+          "de76_max": 10.23,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.68,
+          "de76_grey_6_mean": 3.77,
+          "grey_abs_l_error": 1.69,
+          "grey_signed_l_diff": -0.11
+        },
+        "d50": {
+          "de00_mean": 2.613,
+          "de00_median": 2.058,
+          "de00_p90": 4.709,
+          "de00_max": 5.344,
+          "de00_worst_patch": "bluish green",
+          "de00_colour_18_mean": 2.327,
+          "de00_grey_6_mean": 3.471,
+          "de76_mean": 4.4,
+          "de76_median": 4.22,
+          "de76_max": 10.42,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.65,
+          "de76_grey_6_mean": 3.65,
+          "grey_abs_l_error": 1.68,
+          "grey_signed_l_diff": -0.12
+        },
+        "per_patch_srgb_255": [
+          [
+            160,
+            103,
+            85
+          ],
+          [
+            227,
+            183,
+            171
+          ],
+          [
+            127,
+            149,
+            206
+          ],
+          [
+            122,
+            145,
+            82
+          ],
+          [
+            178,
+            159,
+            221
+          ],
+          [
+            156,
+            219,
+            223
+          ],
+          [
+            241,
+            156,
+            17
+          ],
+          [
+            90,
+            93,
+            213
+          ],
+          [
+            231,
+            79,
+            107
+          ],
+          [
+            132,
+            38,
+            150
+          ],
+          [
+            198,
+            224,
+            90
+          ],
+          [
+            244,
+            202,
+            30
+          ],
+          [
+            38,
+            41,
+            195
+          ],
+          [
+            103,
+            191,
+            105
+          ],
+          [
+            220,
+            36,
+            41
+          ],
+          [
+            238,
+            221,
+            50
+          ],
+          [
+            224,
+            88,
+            190
+          ],
+          [
+            64,
+            172,
+            221
+          ],
+          [
+            238,
+            238,
+            238
+          ],
+          [
+            220,
+            219,
+            224
+          ],
+          [
+            198,
+            194,
+            207
+          ],
+          [
+            159,
+            155,
+            169
+          ],
+          [
+            104,
+            102,
+            120
+          ],
+          [
+            50,
+            47,
+            58
+          ]
+        ],
+        "per_patch_de00_d65": [
+          4.92,
+          4.664,
+          2.948,
+          1.688,
+          1.174,
+          5.461,
+          0.604,
+          1.607,
+          3.148,
+          1.31,
+          1.895,
+          0.507,
+          1.746,
+          2.119,
+          2.079,
+          2.283,
+          1.237,
+          2.466,
+          1.696,
+          1.182,
+          4.758,
+          4.901,
+          4.668,
+          4.174
+        ],
+        "per_patch_de76_d50": [
+          5.77,
+          7.65,
+          3.97,
+          4.32,
+          1.58,
+          10.42,
+          0.93,
+          2.85,
+          5.88,
+          4.71,
+          7.4,
+          1.08,
+          3.98,
+          7.13,
+          4.02,
+          4.14,
+          3.57,
+          4.3,
+          2.81,
+          1.66,
+          3.94,
+          4.33,
+          4.75,
+          4.39
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 2.943,
+          "de00_median": 2.201,
+          "de00_p90": 5.68,
+          "de00_max": 5.904,
+          "de00_worst_patch": "neutral 3.5",
+          "de00_colour_18_mean": 2.577,
+          "de00_grey_6_mean": 4.04,
+          "de76_mean": 4.73,
+          "de76_median": 4.45,
+          "de76_max": 10.66,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.99,
+          "de76_grey_6_mean": 3.94,
+          "grey_abs_l_error": 1.45,
+          "grey_signed_l_diff": 0.79
+        },
+        "d50": {
+          "de00_mean": 2.907,
+          "de00_median": 2.282,
+          "de00_p90": 5.563,
+          "de00_max": 5.812,
+          "de00_worst_patch": "neutral 3.5",
+          "de00_colour_18_mean": 2.569,
+          "de00_grey_6_mean": 3.921,
+          "de76_mean": 4.65,
+          "de76_median": 4.44,
+          "de76_max": 10.83,
+          "de76_worst_patch": "bluish green",
+          "de76_colour_18_mean": 4.94,
+          "de76_grey_6_mean": 3.79,
+          "grey_abs_l_error": 1.44,
+          "grey_signed_l_diff": 0.78
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            0.98975,
+            0.00202,
+            8.44899
+          ],
+          [
+            -8e-05,
+            0.98538,
+            9.64254
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 10375,
+            "mean": 6.499,
+            "median": 5.856,
+            "p95": 13.227,
+            "max": 33.236
+          },
+          "flat_blocks": {
+            "blocks": 2382,
+            "mean": 5.97,
+            "median": 5.57,
+            "p95": 12.196,
+            "max": 19.627
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 537,
+            "mean": 4.422,
+            "median": 4.644,
+            "p95": 7.066,
+            "max": 12.261
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 977,
+            "mean": 8.341,
+            "median": 7.891,
+            "p95": 13.921,
+            "max": 19.627
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 868,
+            "mean": 4.259,
+            "median": 3.067,
+            "p95": 9.862,
+            "max": 15.49
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": 2.093,
+          "median": 1.912
+        },
+        "flat_pixels": {
+          "pixels": 609792,
+          "mean": 6.616,
+          "median": 6.12,
+          "p90": 11.959,
+          "p95": 13.828
+        }
+      }
+    },
+    "q7-adobe-standard": {
+      "input_key": "q7",
+      "requested_profile": "Adobe Standard",
+      "dcp_sha256": null,
+      "lens_correction": false,
+      "tiff_audit": {
+        "width": 4000,
+        "height": 2664,
+        "bits_per_sample": [
+          16,
+          16,
+          16
+        ],
+        "compression": 1,
+        "software": "Adobe Photoshop Lightroom Classic 16.0.1 (Windows)",
+        "creator_tool": null,
+        "icc_sha256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "pixel_data_sha256": "29e7a8b6caa6ef5f5290e6b6b62a91a4eea9c590d0a4435c4c3e50ea6ffd523e",
+        "xmp_crs": {
+          "CameraProfile": "Adobe Standard",
+          "CameraProfileDigest": "503F097A9FA804AB87B5D648EB1F36D0",
+          "ProcessVersion": "15.4",
+          "WhiteBalance": "As Shot",
+          "Temperature": "4550",
+          "Tint": "+8",
+          "Exposure2012": "0.00",
+          "Contrast2012": "0",
+          "Highlights2012": "0",
+          "Shadows2012": "0",
+          "Whites2012": "0",
+          "Blacks2012": "0",
+          "Saturation": "0",
+          "Sharpness": "0",
+          "LensProfileEnable": "0",
+          "EnableLensCorrections": "False",
+          "HasSettings": "True"
+        }
+      },
+      "sdk_develop": {
+        "CameraProfile": "Adobe Standard",
+        "CameraProfileDigest": "nil",
+        "Temperature": "4550",
+        "Tint": "8"
+      },
+      "tiff_corners_1_6_24_19": [
+        [
+          1067.1,
+          861.5
+        ],
+        [
+          2846.6,
+          873.7
+        ],
+        [
+          2888.4,
+          1931.1
+        ],
+        [
+          1101.7,
+          1944.2
+        ]
+      ],
+      "patches_vs_camera_jpeg": {
+        "d65": {
+          "de00_mean": 5.222,
+          "de00_median": 4.835,
+          "de00_p90": 9.198,
+          "de00_max": 10.957,
+          "de00_worst_patch": "red",
+          "de00_colour_18_mean": 6.195,
+          "de00_grey_6_mean": 2.304,
+          "de76_mean": 11.23,
+          "de76_median": 9.09,
+          "de76_max": 30.23,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 14.12,
+          "de76_grey_6_mean": 2.56,
+          "grey_abs_l_error": 1.79,
+          "grey_signed_l_diff": -1.79
+        },
+        "d50": {
+          "de00_mean": 5.185,
+          "de00_median": 4.774,
+          "de00_p90": 8.997,
+          "de00_max": 10.857,
+          "de00_worst_patch": "blue",
+          "de00_colour_18_mean": 6.174,
+          "de00_grey_6_mean": 2.217,
+          "de76_mean": 11.0,
+          "de76_median": 8.95,
+          "de76_max": 30.4,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 13.84,
+          "de76_grey_6_mean": 2.51,
+          "grey_abs_l_error": 1.78,
+          "grey_signed_l_diff": -1.78
+        },
+        "per_patch_srgb_255": [
+          [
+            136,
+            95,
+            82
+          ],
+          [
+            234,
+            184,
+            174
+          ],
+          [
+            114,
+            157,
+            199
+          ],
+          [
+            115,
+            134,
+            85
+          ],
+          [
+            163,
+            165,
+            215
+          ],
+          [
+            144,
+            220,
+            214
+          ],
+          [
+            255,
+            153,
+            72
+          ],
+          [
+            54,
+            111,
+            207
+          ],
+          [
+            254,
+            106,
+            126
+          ],
+          [
+            119,
+            66,
+            132
+          ],
+          [
+            209,
+            222,
+            113
+          ],
+          [
+            255,
+            194,
+            77
+          ],
+          [
+            0,
+            71,
+            174
+          ],
+          [
+            103,
+            183,
+            106
+          ],
+          [
+            239,
+            62,
+            83
+          ],
+          [
+            255,
+            224,
+            90
+          ],
+          [
+            241,
+            106,
+            191
+          ],
+          [
+            0,
+            173,
+            210
+          ],
+          [
+            238,
+            238,
+            238
+          ],
+          [
+            220,
+            222,
+            225
+          ],
+          [
+            192,
+            195,
+            200
+          ],
+          [
+            146,
+            149,
+            153
+          ],
+          [
+            89,
+            93,
+            99
+          ],
+          [
+            42,
+            43,
+            47
+          ]
+        ],
+        "per_patch_de00_d65": [
+          5.452,
+          5.608,
+          3.924,
+          5.773,
+          4.669,
+          3.166,
+          9.452,
+          8.606,
+          6.475,
+          5.851,
+          5.002,
+          8.165,
+          10.292,
+          4.098,
+          10.957,
+          5.99,
+          4.51,
+          3.52,
+          1.6,
+          1.817,
+          1.706,
+          2.901,
+          4.408,
+          1.394
+        ],
+        "per_patch_de76_d50": [
+          10.66,
+          7.67,
+          7.93,
+          12.23,
+          9.24,
+          6.56,
+          18.3,
+          20.4,
+          8.66,
+          19.02,
+          18.34,
+          18.29,
+          30.4,
+          12.51,
+          20.14,
+          15.46,
+          6.96,
+          6.28,
+          2.69,
+          1.56,
+          1.92,
+          3.18,
+          4.33,
+          1.35
+        ]
+      },
+      "patches_vs_offline_dcp": {
+        "d65": {
+          "de00_mean": 5.154,
+          "de00_median": 5.152,
+          "de00_p90": 9.811,
+          "de00_max": 11.136,
+          "de00_worst_patch": "red",
+          "de00_colour_18_mean": 6.399,
+          "de00_grey_6_mean": 1.418,
+          "de76_mean": 10.97,
+          "de76_median": 9.29,
+          "de76_max": 29.76,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 14.1,
+          "de76_grey_6_mean": 1.58,
+          "grey_abs_l_error": 1.0,
+          "grey_signed_l_diff": -0.88
+        },
+        "d50": {
+          "de00_mean": 5.119,
+          "de00_median": 5.134,
+          "de00_p90": 9.596,
+          "de00_max": 11.034,
+          "de00_worst_patch": "red",
+          "de00_colour_18_mean": 6.371,
+          "de00_grey_6_mean": 1.365,
+          "de76_mean": 10.74,
+          "de76_median": 9.15,
+          "de76_max": 29.98,
+          "de76_worst_patch": "blue",
+          "de76_colour_18_mean": 13.8,
+          "de76_grey_6_mean": 1.55,
+          "grey_abs_l_error": 1.0,
+          "grey_signed_l_diff": -0.88
+        }
+      },
+      "blocks_vs_camera_jpeg": {
+        "alignment_affine": [
+          [
+            1.00008,
+            -2e-05,
+            -0.13521
+          ],
+          [
+            0.0,
+            1.00013,
+            -0.12704
+          ]
+        ],
+        "delta_e_2000_blocks": {
+          "all_blocks": {
+            "blocks": 10375,
+            "mean": 3.759,
+            "median": 4.081,
+            "p95": 6.707,
+            "max": 10.906
+          },
+          "flat_blocks": {
+            "blocks": 2382,
+            "mean": 4.216,
+            "median": 4.699,
+            "p95": 8.696,
+            "max": 10.845
+          },
+          "flat_neutral_chroma_below_5": {
+            "blocks": 537,
+            "mean": 1.309,
+            "median": 1.202,
+            "p95": 2.758,
+            "max": 3.62
+          },
+          "flat_chroma_5_to_30": {
+            "blocks": 977,
+            "mean": 4.133,
+            "median": 4.674,
+            "p95": 5.517,
+            "max": 6.907
+          },
+          "flat_chroma_30_and_above": {
+            "blocks": 868,
+            "mean": 6.109,
+            "median": 5.719,
+            "p95": 10.444,
+            "max": 10.845
+          }
+        },
+        "lightness_minus_camera_flat_neutral_blocks": {
+          "mean": -1.008,
+          "median": -0.79
+        },
+        "flat_pixels": {
+          "pixels": 609792,
+          "mean": 4.804,
+          "median": 4.808,
+          "p90": 7.529,
+          "p95": 8.858
+        }
+      }
+    }
+  }
+}

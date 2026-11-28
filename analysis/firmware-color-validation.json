@@ -910,11 +910,41 @@
     "Three scenes, all ISO 100, taken with camera firmware 1.01, 1.10 and 2.12; the analysed firmware is 2.20.",
     "With the block method only Natural (all settings 0), Bright (contrast +1) and Landscape (saturation -1, contrast +1) were compared. Thirteen Custom Images were compared on the 24 chart patches of one DNG that the camera developed once per Custom Image (camera_developments); HARUBENI, KATEN, KYUSHU and FUYUNO were not compared at all.",
     "In flat neutral areas the model is 0.2 L* (Bright sample) and 0.5 L* (Natural and Landscape samples) darker than the camera JPEG. The first two shots had Shadow Correction on Auto and the third had it off, so Shadow Correction does not explain the difference. The emulated tone-control table is the identity.",
-    "The profile rendering is the DNG SDK reference pipeline, not Lightroom. Lightroom was not run.",
+    "Actual Adobe Lightroom Classic 16.0.1 (Process Version 15.4, As Shot WB, 0 EV, 16-bit sRGB TIFF) was subsequently measured on ColorChecker Classic DNGs across K-3 Mark III, K-3 II (fw 1.12) and Q7 (fw 1.01); see analysis/lightroom-firmware-dcp-validation.json. PV 15.4 highlight compression lowers white/neutral 8 by 3.7 to 5.9 L* across all tested profiles (including Adobe Camera Matching).",
     "With a negative total exposure (#4678) the reference pipeline folds the exposure into the tone curve after the LookTable; saturated colours then differ more (1.00 against 0.42 for the model).",
     "Toning (Muted, Bleach Bypass, HARUBENI) is in the model but cannot be put into a profile; neither sample uses it.",
     "In the chart comparison the camera JPEG is darker and more saturated than the model in bright, saturated yellows and oranges (orange yellow is the worst patch in nine of thirteen Custom Images, Delta E76 3 to 12). The cause was not found."
   ],
+  "lightroom_classic_validation": {
+    "date": "2026-11-29",
+    "source": "analysis/lightroom-firmware-dcp-validation.json",
+    "application": "Adobe Photoshop Lightroom Classic 16.0.1 (Process Version 15.4)",
+    "k3iii_imgp9361_landscape_sat_minus_1_24p_de00": {
+      "firmware_dcp_shot": 1.735,
+      "firmware_dcp_factory": 1.78,
+      "adobe_camera_landscape": 3.383,
+      "adobe_standard": 4.201
+    },
+    "k3iii_imgp9361_flat_blocks_de00": {
+      "firmware_dcp_shot": 1.483,
+      "firmware_dcp_factory": 2.045,
+      "adobe_camera_landscape": 3.89,
+      "adobe_standard": 3.943
+    },
+    "k3ii_imgp5342_fw112_natural_24p_de00": {
+      "offline_dcp": 0.44,
+      "firmware_dcp": 1.989,
+      "adobe_camera_natural": 1.794,
+      "old_composed_tone_dcp": 2.591,
+      "adobe_standard": 3.118
+    },
+    "q7_imgp1138_fw101_landscape_24p_de00": {
+      "offline_dcp": 0.866,
+      "firmware_dcp": 2.857,
+      "firmware_dcp_lens_corr": 2.635,
+      "adobe_standard": 5.222
+    }
+  },
   "settings_control": {
     "description": "Bright sample rendered with all settings 0 instead of the settings recorded in the file (contrast +1); flat blocks, mean CIEDE2000",
     "recorded_settings": {

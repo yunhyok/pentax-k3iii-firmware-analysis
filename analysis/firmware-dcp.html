@@ -31,8 +31,8 @@
 <li><a href="../tools/make_k3iii_profile.py">tools/make_k3iii_profile.py</a>는 펌웨어 없이 공개된 색 표만으로 같은 프로파일을 만듭니다. 펌웨어 에뮬레이터로 만든 16개 파일과 바이트 단위로 같습니다.</li>
 <li>ForwardMatrix에는 모든 Custom Image가 공유하는 센서 <strong>공통 행렬</strong>만 넣습니다. 모드 행렬, 채널별 곡선, 카메라 색역 끝의 자르기는 ProfileLookTable이 맡습니다. 이전 설계는 채도를 올리는 모드에서 채도 높은 파란색을 검정으로 그렸습니다.</li>
 <li>16개 프로파일은 각자의 색 모델을 색역 안쪽 무작위 색에서 평균 ΔE00 <strong>0.02~0.11</strong>로 따라갑니다. LookTable 계산은 Adobe DNG SDK의 해당 루틴과 대조했고 평균 차이는 8비트 코드 0.017~0.062였습니다.</li>
-<li>카메라 JPEG와 비교하면 평탄한 블록의 평균 ΔE00이 Natural 표본에서 <strong>0.90</strong>, Bright 표본에서 <strong>0.91</strong>, Landscape 표본에서 <strong>1.01</strong>이었습니다. Bright와 Landscape 값은 RAW에 기록된 설정(대비 +1, 채도 −1과 대비 +1)으로 계산한 것입니다. 색이나 톤을 맞추려고 조정한 값은 없습니다.</li>
-<li><strong>Lightroom은 실행하지 않았습니다.</strong> 모든 수치는 PC에서 DNG SDK의 기준 처리 방식으로 계산했습니다. 카메라 JPEG와 비교한 것은 두 모드, 두 장면(둘 다 ISO 100, 이전 펌웨어로 촬영)뿐입니다. 나머지 14개 프로파일은 카메라 출력과 비교하지 않았습니다.</li>
+<li>카메라 JPEG와 비교하면 DNG 기준 처리의 평탄 블록 평균 ΔE00이 Natural <strong>0.90</strong>, Bright <strong>0.91</strong>, Landscape(채도 −1) <strong>1.01</strong>이었습니다. Bright와 Landscape 값은 RAW에 기록된 설정(대비 +1, 채도 −1과 대비 +1)으로 계산한 것입니다. 색이나 톤을 맞추려고 조정한 값은 없습니다.</li>
+<li><strong>실제 Adobe Lightroom Classic 16.0.1</strong>(Process Version 15.4, As Shot, 0 EV, 16비트 sRGB TIFF)에서도 세 기종의 ColorChecker DNG를 비교했습니다(<a href="lightroom-firmware-dcp-validation.json">실측 기록</a>). K-3 Mark III 펌웨어 Landscape(채도 −1) DCP는 24패치 ΔE00 <strong>1.735</strong>(평탄 블록 <strong>1.483</strong>, 픽셀 중앙값 <strong>1.590</strong>)로 Adobe Camera Landscape(<strong>3.383</strong> · 3.890)와 Adobe Standard(<strong>4.201</strong> · 3.943)보다 두 배 넘게 가깝습니다. K-3 II(펌웨어 1.12 Natural)는 <strong>1.989</strong> 대 Camera Natural 1.794 · Adobe Standard 3.118, Q7(1.01 Landscape)은 <strong>2.857</strong>(렌즈 보정 켜짐 2.635) 대 Adobe Standard 5.222입니다.</li>
 </ul>
 </section>
 
@@ -41,7 +41,7 @@
 <ul>
 <li>펌웨어의 색 조정 루틴 전체를 19개 모드에서 에뮬레이터로 실행해 색 행렬·감마 곡선·YC 변환·채도 억제 값을 얻음</li>
 <li>펌웨어 없는 색 엔진이 에뮬레이터와 10,087개 경우에서 모두 일치하고 두 경로로 만든 16개 DCP가 바이트 단위로 같음</li>
-<li>16개 프로파일 대 색 모델, Adobe SDK 루틴 대조, 카메라 JPEG 두 장과의 색차를 PC에서 계산</li>
+<li>16개 프로파일 대 색 모델, Adobe SDK 루틴 대조, 카메라 JPEG 세 장(PC DNG 기준 경로)과 세 기종 ColorChecker DNG의 실제 Lightroom Classic 16.0.1 내보내기 실측</li>
 </ul></div>
 <div class="static"><h3><span class="badge static">정적 분석</span> 코드를 읽어 판단</h3>
 <ul>
@@ -57,9 +57,8 @@
 </ul></div>
 <div class="open"><h3><span class="badge open">미확인</span> 하지 않은 것</h3>
 <ul>
-<li>Lightroom·Camera Raw에서의 실제 결과</li>
-<li>다른 ISO와 조명, JPEG와 비교하지 않은 14개 프로파일, 키·하이라이트 대비·섀도 대비 설정</li>
-<li>다축 색 보정 블록의 식, 화이트밸런스 단계, 그림자 보정 때문으로 보이는 밝기 차이</li>
+<li>Lightroom에서의 복수 조명·고감도 조건, Lightroom으로 비교하지 않은 15개 Custom Image, 키·하이라이트 대비·섀도 대비 설정</li>
+<li>다축 색 보정 블록의 식, 화이트밸런스 단계, Lightroom PV 15.4의 하이라이트(3.7~5.9 L*) 감쇠와 모델 밝기(0.2~0.5 L*) 차이 원인</li>
 </ul></div>
 </div>
 
@@ -512,8 +511,38 @@
 <li><strong>남은 차이</strong>: 무채색 평탄 블록에서 모델이 카메라 JPEG보다 L* 0.2~0.5 어둡습니다(8비트 한 단계 안팎). Natural 표본은 모델 −0.47, 프로파일 −0.16이고 Bright 표본은 둘 다 −0.19입니다. 두 장 모두 그림자 보정이 Auto로 촬영되었는데 에뮬레이션의 톤 조정 표는 항등입니다. 원인은 확정하지 못했습니다.</li>
 <li><strong>프로파일과 모델의 차이</strong>: #4678의 채도 30 이상 블록에서만 크게 벌어집니다(1.007 대 0.418). 총 노출이 음수일 때 생기는 일입니다(<a href="#tone-exposure">톤 곡선과 노출 기준</a>).</li>
 </ul>
-<div class="callout"><strong class="label">이전 실측값과 나란히 놓지 않는 이유</strong>
-<p>이 사이트의 이전 측정은 실제 Lightroom 출력의 픽셀 중앙값이었습니다. 값은 K-3 Mark III 행렬 시험 프로파일 2.028, Camera Bright 1.421, Adobe Standard 1.944입니다(<a href="lightroom-studio-reference.html">K-3 III·Q7 참조 프로파일 비교</a>). 이 문서의 값은 DNG 기준 경로와 블록 평균으로 계산했습니다. 측정 방법이 달라서 순위를 매기는 데 쓸 수 없습니다.</p></div>
+<div class="callout"><strong class="label">이전 실측값과 이번 Lightroom Classic 16.0.1 실측값</strong>
+<p>이 사이트의 이전 스튜디오 측정(K-3 Mark III 행렬 시험 프로파일 2.028, Camera Bright 1.421, Adobe Standard 1.944, <a href="lightroom-studio-reference.html">참조 프로파일 비교</a>)은 스튜디오 PEF 한 장의 픽셀 중앙값이었습니다. 이번에 같은 3대 카메라 ColorChecker DNG에서 24패치 ΔE00·ΔE76·16×16 평탄 블록·평탄 픽셀 중앙값을 같은 기준으로 잰 결과, 펌웨어 DCP는 실제 Lightroom Classic 16.0.1에서도 동작하며 K-3 III에서는 Adobe Camera Landscape(3.383)보다 1.735로 크게 가까웠습니다.</p></div>
+
+<h3>실제 Adobe Lightroom Classic 16.0.1 비교 (세 기종 ColorChecker DNG)</h3>
+<p>K-3 Mark III(<code>IMGP9361</code>, 펌웨어 2.12, Landscape 채도 −1·대비 +1), K-3 II(<code>IMGP5342</code>, 펌웨어 1.12, Natural 모두 0), Q7(<code>IMGP1138</code>, 펌웨어 1.01, Landscape 대비 +1)을 실제 Adobe Lightroom Classic 16.0.1(Process Version 15.4, As Shot WB, 0 EV, 대비·톤·샤프닝·노이즈 감소·렌즈 보정 모두 0)에서 16비트 비압축 sRGB TIFF로 내보내 내장 카메라 JPEG과 비교했습니다. 각 TIFF의 XMP <code>crs:CameraProfile</code>과 지문이 적용한 프로파일과 일치함을 함께 확인했습니다(<a href="lightroom-firmware-dcp-validation.json">실측 기록</a>).</p>
+<div class="table-wrap"><table class="compact">
+<caption>실제 Lightroom Classic 16.0.1 대 카메라 내장 JPEG · 오프라인 DNG 경로 비교 (모두 ΔE00, ΔE76만 표기)</caption>
+<thead><tr><th>기종 · 표본</th><th>프로파일 · 렌더러</th><th class="n">24패치 ΔE00<br>(평균 / 중앙값)</th><th class="n">24패치 ΔE76<br>(유채 18 / 회색 6)</th><th class="n">16×16 평탄 블록 ΔE00<br>(평균 / 픽셀 중앙값)</th><th class="n">오프라인 DCP 대비<br>24패치 ΔE00</th></tr></thead>
+<tbody>
+<tr><th scope="row" rowspan="6">K-3 Mark III (fw 2.12)<br><code>IMGP9361</code> · Landscape 채도 −1</th><td>오프라인 펌웨어 모델</td><td class="n">1.061 / 0.870</td><td class="n">1.88 (2.30 / 0.63)</td><td class="n">0.948 / 1.005</td><td class="n">–</td></tr>
+<tr><td>오프라인 펌웨어 DCP</td><td class="n">1.236 / 0.903</td><td class="n">2.25 (2.80 / 0.61)</td><td class="n">1.014 / 1.076</td><td class="n">0.000</td></tr>
+<tr><td><strong>Lightroom · 펌웨어 DCP (촬영 설정)</strong></td><td class="n"><strong>1.735 / 1.863</strong></td><td class="n"><strong>3.29 (3.44 / 2.81)</strong></td><td class="n"><strong>1.483 / 1.590</strong></td><td class="n">1.770</td></tr>
+<tr><td>Lightroom · 펌웨어 DCP (출고 설정)</td><td class="n">1.780 / 1.778</td><td class="n">4.02 (4.35 / 3.04)</td><td class="n">2.045 / 2.215</td><td class="n">1.944</td></tr>
+<tr><td>Lightroom · Adobe Camera Landscape</td><td class="n">3.383 / 3.214</td><td class="n">6.47 (7.49 / 3.41)</td><td class="n">3.890 / 4.405</td><td class="n">4.148</td></tr>
+<tr><td>Lightroom · Adobe Standard</td><td class="n">4.201 / 4.185</td><td class="n">9.28 (11.27 / 3.31)</td><td class="n">3.943 / 4.634</td><td class="n">4.553</td></tr>
+<tr><th scope="row" rowspan="6">K-3 II (fw 1.12)<br><code>IMGP5342</code> · Natural 모두 0</th><td>오프라인 펌웨어 모델</td><td class="n">0.433 / 0.371</td><td class="n">0.61 (0.65 / 0.49)</td><td class="n">0.438 / 0.453</td><td class="n">–</td></tr>
+<tr><td>오프라인 펌웨어 DCP</td><td class="n">0.440 / 0.391</td><td class="n">0.61 (0.65 / 0.49)</td><td class="n">0.440 / 0.465</td><td class="n">0.000</td></tr>
+<tr><td><strong>Lightroom · 펌웨어 DCP (Natural)</strong></td><td class="n"><strong>1.989 / 2.030</strong></td><td class="n">3.51 (3.85 / 2.51)</td><td class="n">2.006 / 2.068</td><td class="n">1.981</td></tr>
+<tr><td>Lightroom · Adobe Camera Natural</td><td class="n">1.794 / 1.470</td><td class="n">3.19 (3.73 / 1.56)</td><td class="n">1.251 / 1.356</td><td class="n">1.671</td></tr>
+<tr><td>Lightroom · 기존 #1376 합성 톤 DCP</td><td class="n">2.591 / 2.222</td><td class="n">3.86 (4.35 / 2.41)</td><td class="n">2.286 / 2.235</td><td class="n">2.803</td></tr>
+<tr><td>Lightroom · Adobe Standard</td><td class="n">3.118 / 2.776</td><td class="n">6.55 (7.74 / 2.97)</td><td class="n">2.481 / 2.509</td><td class="n">2.949</td></tr>
+<tr><th scope="row" rowspan="5">Q7 (fw 1.01)<br><code>IMGP1138</code> · Landscape 대비 +1</th><td>오프라인 펌웨어 모델</td><td class="n">0.907 / 0.915</td><td class="n">1.25 (1.26 / 1.21)</td><td class="n">0.801 / 0.873</td><td class="n">–</td></tr>
+<tr><td>오프라인 펌웨어 DCP</td><td class="n">0.866 / 0.858</td><td class="n">1.22 (1.22 / 1.22)</td><td class="n">0.820 / 0.872</td><td class="n">0.000</td></tr>
+<tr><td><strong>Lightroom · 펌웨어 DCP (Landscape)</strong></td><td class="n"><strong>2.857 / 2.151</strong></td><td class="n"><strong>4.76 (4.86 / 4.46)</strong></td><td class="n"><strong>3.263 / 3.275</strong></td><td class="n">2.840</td></tr>
+<tr><td>Lightroom · 펌웨어 DCP (렌즈 보정 켜짐)</td><td class="n">2.635 / 2.099</td><td class="n">4.40 (4.54 / 3.98)</td><td class="n">5.970 / 6.120</td><td class="n">2.943</td></tr>
+<tr><td>Lightroom · Adobe Standard</td><td class="n">5.222 / 4.835</td><td class="n">11.00 (13.38 / 3.85)</td><td class="n">4.216 / 4.808</td><td class="n">5.154</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Lightroom PV 15.4의 하이라이트 감쇠</strong>: 오프라인 DNG 기준 경로는 K-3 III·K-3 II의 회색 여섯 패치를 0.0~0.4 L* 안에서 재현하지만, 실제 Lightroom Classic 16.0.1 출력은 시험한 모든 프로파일(Adobe <code>Camera Matching</code>과 <code>Adobe Standard</code> 포함)에서 밝은 무채색 패치(<code>white</code> L* −3.7~−5.9, <code>neutral 8</code> L* −4.6~−7.4)를 카메라 JPEG보다 어둡게 압축합니다. 중간·어두운 회색 패치(<code>neutral 5</code>·<code>3.5</code>·<code>black</code>)는 펌웨어 DCP가 세 기종 모두 0.1~1.5 L* 안에서 맞습니다.</li>
+<li><strong>기종별 <code>ColorMatrix</code> 대조</strong>: 촬영 파일의 DNG <code>ColorMatrix1·2</code>를 그대로 넣은 변형 프로파일도 함께 내보냈습니다. Q7은 패키지에 이미 <code>IMGP1138</code>의 행렬이 들어가 있어 두 TIFF의 픽셀 SHA-256이 바이트까지 같았고, K-3 III(1.735 대 1.843)와 K-3 II(1.989 대 2.096)는 0.1 ΔE00 안팎의 미세한 차이만 났습니다.</li>
+<li><strong>Q7 렌즈 보정의 24패치 vs 16×16 블록 차이</strong>: Q7에서 Lightroom 내장 렌즈 보정을 켜면 24패치 오차(2.857→2.635)는 줄지만 화면 크롭·스케일이 카메라 JPEG과 달라져 아핀 정합 기반 16×16 블록 오차(3.263→5.970)는 커집니다.</li>
+</ul>
 
 <details class="evidence"><summary>비교 방법과 표본 정보</summary>
 <dl class="kv">
@@ -588,8 +617,8 @@ python tools/build_firmware_dcp.py .private/my-decode/decoded.bin --all --output
 <h3>Lightroom에 넣기</h3>
 <p>Adobe 도움말은 Lightroom Classic의 가져오기 경로를 이렇게 적습니다. 현상(Develop) 모듈의 프로파일 브라우저에서 <code>+</code> 메뉴의 “프로파일 가져오기(Import Profiles)”를 고릅니다. Adobe의 프로파일 설치 FAQ는 카메라 프로파일 폴더를 Windows <code>C:\ProgramData\Adobe\CameraRaw\CameraProfiles</code>, macOS <code>~/Library/Application Support/Adobe/CameraRaw/CameraProfiles</code>로 적고 있습니다. 폴더에 직접 복사했다면 Lightroom을 다시 시작해야 목록에 나타납니다.</p>
 <p>K-3 Mark III의 RAW를 열고 프로파일 브라우저에서 촬영 때의 Custom Image와 같은 이름을 고릅니다. 예를 들면 “K-3 III Firmware Natural”입니다. 카메라를 AdobeRGB로 설정했다면 <code>--color-space adobergb</code>로 만든 프로파일을 씁니다. 촬영 때 설정을 출고 값에서 바꿨다면 <code>--from-raw</code>로 그 사진에 맞는 프로파일을 만듭니다. 조색, 그림자 보정, 디지털 필터, 렌즈 보정 같은 카메라 기능은 프로파일에 들어 있지 않습니다.</p>
-<div class="callout warn"><strong class="label">주의</strong>
-<p>이 절차와 폴더는 Adobe 문서에서 옮긴 것이고 이 연구에서 실행해 보지 않았습니다. 공개한 16개 프로파일이 Lightroom에서 어떻게 보이는지도 확인하지 않았습니다. 파일 형식 작성기 <a href="../tools/profile_bridge.py">tools/profile_bridge.py</a>로 만든 이전 시험 DCP는 Lightroom Classic이 받아들였습니다(<a href="lightroom-bridge.html#exporter">DCP 구조와 생성 도구</a>). BaselineExposureOffset과 DefaultBlackRender 태그를 넣은 파일은 Lightroom에 넣어 보지 않았습니다.</p></div>
+<div class="callout"><strong class="label">Lightroom Classic 16.0.1 적용 확인</strong>
+<p>이 절차대로 스테이징한 K-3 Mark III·K-3 II·Q7 펌웨어 DCP가 실제 Lightroom Classic 16.0.1 프로파일 메뉴에서 선택되고, 내보낸 16비트 sRGB TIFF XMP에 프로파일 이름과 지문이 그대로 기록됨을 확인했습니다(<a href="#validation">Lightroom 실측 표</a>).</p></div>
 
 <h3>직접 확인하는 방법</h3>
 <p>펌웨어 2.20의 카메라로 RAW+JPEG를 찍으면 자기 사진으로 같은 비교를 할 수 있습니다. 아래 명령은 RAW와 카메라 JPEG를 받아 모델과 프로파일의 색차를 계산합니다. <code>--jpeg</code>를 빼면 RAW 안의 미리보기를 씁니다. 모드는 메이커노트에서 읽고 읽지 못하면 <code>--mode</code>로 정합니다. 설정은 메이커노트 태그 0x0247에서 읽고 <code>--contrast</code> 같은 옵션으로 바꿀 수 있습니다. 직접 만든 DCP는 <code>--profile</code>로 넘깁니다. 이 도구는 펌웨어 이미지가 필요하고 추가로 <code>rawpy</code>와 <code>opencv-python-headless</code>가 필요합니다.</p>
@@ -601,7 +630,7 @@ python tools/build_firmware_dcp.py .private/my-decode/decoded.bin --all --output
 <h2>한계와 남은 과제</h2>
 <ul>
 <li><strong>표본 세 장</strong>: 세 장면 모두 ISO 100이고 카메라 펌웨어 1.01, 1.10, 2.12로 찍혔습니다. 분석한 펌웨어는 2.20입니다. 높은 ISO는 없습니다. 블록 방식으로 비교한 것은 Natural(설정 모두 0), Bright(대비 +1), Landscape(채도 −1, 대비 +1)뿐입니다. 차트 24패치로는 카메라가 현상한 13개 모드를 비교했고, HARUBENI, KATEN, KYUSHU, FUYUNO는 어느 쪽으로도 비교하지 않았습니다. 일부 모드의 출고 설정에 들어 있는 키, 하이라이트 대비, 섀도 대비도 카메라 출력과 비교하지 않았습니다.</li>
-<li><strong>Lightroom 미실행</strong>: 프로파일은 DNG SDK 기준 경로(Python 모델, SDK 루틴과 대조)로만 평가했습니다. 실제 Lightroom은 처리 버전(Process Version)과 노출 처리 등 자기 방식을 씁니다. Lightroom에서 얼마나 가까운지는 Lightroom에서 재야 합니다.</li>
+<li><strong>Lightroom 실측 범위</strong>: 세 기종 ColorChecker DNG(각 1장, ISO 100 · 주광 · As Shot · PV 15.4)로 실제 Lightroom Classic 16.0.1 출력을 비교했습니다(<a href="lightroom-firmware-dcp-validation.json">lightroom-firmware-dcp-validation.json</a>). K-3 Mark III의 나머지 15개 Custom Image, 복수 조명, 다른 ISO와 PV 15.4의 하이라이트(3.7~5.9 L*) 내부 처리는 아직 측정·규명하지 않았습니다.</li>
 <li><strong>출고 설정 표의 대응</strong>: 표의 행을 Custom Image에 대응시키는 코드는 찾지 못했습니다. 이 표는 분석 범위 밖의 메뉴 쪽 코드가 읽습니다. 대응은 행 순서와 세 가지 정황으로 정했습니다.</li>
 <li><strong>프로파일 밖의 기능</strong>: 조색, 그림자·하이라이트 보정, 선명도(Clarity), 디지털 필터, HDR, 렌즈 보정, 노이즈 감소, 샤프닝은 프로파일에 없습니다. 프로파일은 고정된 색 변환 하나입니다.</li>
 <li><strong>프로파일이 없는 모드</strong>: Auto Select는 장면에 따라 모드가 바뀌고 Cross Processing과 Gold는 채널마다 다른 곡선을 씁니다.</li>
@@ -659,6 +688,7 @@ python tools/check_dcp_against_sdk.py --sdk-source dng_sdk_1_7_1/dng_sdk/source 
 <li><a href="../tools/check_firmware_color.py">tools/check_firmware_color.py</a> · <a href="../tools/compare_camera_jpeg.py">tools/compare_camera_jpeg.py</a> · <a href="../tools/check_dcp_against_sdk.py">tools/check_dcp_against_sdk.py</a> · <a href="../tools/dng_sdk_harness.cpp">tools/dng_sdk_harness.cpp</a> — 검사·비교 도구</li>
 <li><a href="../tools/profile_bridge.py">tools/profile_bridge.py</a> — DCP 파일 형식 작성기 · <a href="../tests/test_firmware_color_model.py">tests/test_firmware_color_model.py</a> · <a href="../tests/test_color_engine.py">tests/test_color_engine.py</a> — 단위 테스트</li>
 <li><a href="firmware-color-validation.json">firmware-color-validation.json</a> — 카메라 JPEG 비교, 설정 대조, 프로파일 정확도 요약, SDK 대조, 버린 가설, 한계</li>
+<li><a href="lightroom-firmware-dcp-validation.json">lightroom-firmware-dcp-validation.json</a> · <a href="../tools/check_lightroom_firmware_dcp.py">tools/check_lightroom_firmware_dcp.py</a> — 세 기종 ColorChecker DNG의 실제 Lightroom Classic 16.0.1 · 오프라인 검증 기록</li>
 <li><a href="firmware-color-pipeline.json">firmware-color-pipeline.json</a> — 모드별 해시와 구조 정보</li>
 <li>관련 문서: <a href="firmware-color-pipeline.html">펌웨어 색 처리 경로</a> · <a href="color-profiles.html">K-3 Mark III 색 프로파일 모음</a> · <a href="profile-maker-feasibility.html">프로파일 생성 프로그램 타당성 검토</a> · <a href="lightroom-bridge.html">DCP 구조와 생성 도구</a> · <a href="guide-lightroom.html">Lightroom 색 프로파일 안내</a> · <a href="lightroom-studio-reference.html">K-3 III·Q7 참조 프로파일 비교</a> · <a href="color-algorithms.html">색 처리 알고리즘</a></li>
 <li>공개 레지스터 정의: <a href="https://github.com/killsmm/m10v_mono">killsmm/m10v_mono</a>의 Milbeaut SDK 헤더 <code>im_r2y.h</code>, <code>__fr2y6a.h</code> (커밋 cebff0686425)</li>
