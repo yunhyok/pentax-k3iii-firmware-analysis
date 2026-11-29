@@ -11,6 +11,8 @@ class TestLightroomFirmwareDcpValidation(unittest.TestCase):
         summary = check_validation_file()
         self.assertEqual(summary["cameras"], 3)
         self.assertEqual(summary["cases"], 14)
+        self.assertEqual(summary["in_camera_developments_jpegs"], 25)
+        self.assertEqual(summary["in_camera_developments_cases"], 31)
 
 
 if __name__ == "__main__":

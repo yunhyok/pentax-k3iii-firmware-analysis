@@ -80,7 +80,25 @@ def check_validation_file(path: Path = DEFAULT_JSON) -> dict:
     assert np.isclose(s["k3ii"]["lr_adobe_camera_natural"]["24p_de00_d65"], cases["k3ii-camera-natural"]["patches_vs_camera_jpeg"]["d65"]["de00_mean"])
     assert np.isclose(s["q7"]["lr_firmware_landscape_dcp"]["24p_de00_d65"], cases["q7-fw-landscape"]["patches_vs_camera_jpeg"]["d65"]["de00_mean"])
     assert np.isclose(s["q7"]["lr_adobe_standard"]["24p_de00_d65"], cases["q7-adobe-standard"]["patches_vs_camera_jpeg"]["d65"]["de00_mean"])
-    return {"cameras": len(cameras), "cases": len(cases), "unique_pixel_renders": len(pixel_hashes)}
+
+    incam = data.get("in_camera_developments") or {}
+    devs = incam.get("developments", {})
+    mm_cases = incam.get("lightroom_cases", {})
+    if len(devs) != 25 or len(mm_cases) != 31:
+        raise ValueError(f"expected 25 developments and 31 multimode LR cases, got {len(devs)} and {len(mm_cases)}")
+    for cid, case in mm_cases.items():
+        if cid.startswith(("k3iii-dev-", "q7-dev-")):
+            lr_de = case["patches_vs_camera_jpeg"]["d65"]["de00_mean"]
+            astd_de = case["adobe_standard_vs_camera_jpeg_d65_de00"]
+            if lr_de >= astd_de:
+                raise ValueError(f"{cid}: expected Lightroom firmware profile ({lr_de}) closer than Adobe Standard ({astd_de})")
+    return {
+        "cameras": len(cameras),
+        "cases": len(cases),
+        "unique_pixel_renders": len(pixel_hashes),
+        "in_camera_developments_jpegs": len(devs),
+        "in_camera_developments_cases": len(mm_cases),
+    }
 
 
 def main() -> int:
