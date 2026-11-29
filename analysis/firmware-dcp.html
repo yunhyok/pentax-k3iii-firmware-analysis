@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>펌웨어 값으로 만드는 Lightroom 색 프로파일 — PENTAX K-3 Mark III 펌웨어 연구</title>
-<meta name="description" content="K-3 Mark III 펌웨어 2.20의 색 값으로 Custom Image 16종의 카메라 프로파일(DCP)을 만드는 방법을 설명합니다. 공개한 16개 파일과 펌웨어 없이 만드는 도구, 각 태그의 출처, 색 모델·Adobe SDK·카메라 JPEG와의 비교, Lightroom처럼 확인하지 않은 것을 정리했습니다.">
+<meta name="description" content="K-3 Mark III 펌웨어 2.20의 색 값으로 Custom Image 16종의 카메라 프로파일(DCP)을 만드는 방법을 설명합니다. 공개한 16개 파일과 펌웨어 없이 만드는 도구, 각 태그의 출처, 색 모델·Adobe SDK·카메라 JPEG 및 실제 Lightroom Classic 16.0.1 실측 결과와 남은 한계를 정리했습니다.">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body data-camera="k3iii">
@@ -16,7 +16,7 @@
 <header class="page-head">
 <p class="eyebrow">Lightroom 색 프로파일 · 펌웨어에서 만든 프로파일</p>
 <h1>펌웨어 값으로 만드는 Lightroom 색 프로파일</h1>
-<p class="lead">이 저장소는 펌웨어 2.20의 색 값으로 만든 Custom Image 16종의 카메라 프로파일(DCP)과 그 바탕이 된 색 표를 공개합니다. 이 문서는 프로파일의 각 태그를 펌웨어 값에서 어떻게 얻는지 설명합니다. DNG 기준 처리 경로로 계산했을 때 카메라 JPEG와 얼마나 가까운지, 그리고 Lightroom 자체처럼 확인하지 않은 것이 무엇인지도 함께 적었습니다.</p>
+<p class="lead">이 저장소는 펌웨어 2.20의 색 값으로 만든 Custom Image 16종의 카메라 프로파일(DCP)과 그 바탕이 된 색 표를 공개합니다. 프로파일의 각 태그를 펌웨어 값에서 어떻게 얻는지, PC 기준 경로와 실제 Adobe Lightroom Classic 16.0.1에서 카메라 JPEG와 얼마나 가까운지, 그리고 아직 확인하지 않은 범위가 어디까지인지 정리했습니다.</p>
 </header>
 <div class="layout">
 <!-- chrome:toc -->
@@ -57,7 +57,7 @@
 </ul></div>
 <div class="open"><h3><span class="badge open">미확인</span> 하지 않은 것</h3>
 <ul>
-<li>Lightroom에서의 복수 조명·고감도 조건, Lightroom으로 비교하지 않은 15개 Custom Image, 키·하이라이트 대비·섀도 대비 설정</li>
+<li>Lightroom에서의 복수 조명·고감도 조건, 펌웨어 2.20 실사 촬영본, 카메라 JPEG 표본이 없는 계절 모드 4종(HARUBENI·KATEN·KYUSHU·FUYUNO)과 Cross Processing</li>
 <li>다축 색 보정 블록의 식, 화이트밸런스 단계, Lightroom PV 15.4의 하이라이트(3.7~5.9 L*) 감쇠와 모델 밝기(0.2~0.5 L*) 차이 원인</li>
 </ul></div>
 </div>
@@ -542,8 +542,43 @@
 <li><strong>Lightroom PV 15.4의 하이라이트 감쇠</strong>: 오프라인 DNG 기준 경로는 K-3 III·K-3 II의 회색 여섯 패치를 0.0~0.4 L* 안에서 재현하지만, 실제 Lightroom Classic 16.0.1 출력은 시험한 모든 프로파일(Adobe <code>Camera Matching</code>과 <code>Adobe Standard</code> 포함)에서 밝은 무채색 패치(<code>white</code> L* −3.7~−5.9, <code>neutral 8</code> L* −4.6~−7.4)를 카메라 JPEG보다 어둡게 압축합니다. 중간·어두운 회색 패치(<code>neutral 5</code>·<code>3.5</code>·<code>black</code>)는 펌웨어 DCP가 세 기종 모두 0.1~1.5 L* 안에서 맞습니다.</li>
 <li><strong>기종별 <code>ColorMatrix</code> 대조</strong>: 촬영 파일의 DNG <code>ColorMatrix1·2</code>를 그대로 넣은 변형 프로파일도 함께 내보냈습니다. Q7은 패키지에 이미 <code>IMGP1138</code>의 행렬이 들어가 있어 두 TIFF의 픽셀 SHA-256이 바이트까지 같았고, K-3 III(1.735 대 1.843)와 K-3 II(1.989 대 2.096)는 0.1 ΔE00 안팎의 미세한 차이만 났습니다.</li>
 <li><strong>Q7 렌즈 보정의 24패치 vs 16×16 블록 차이</strong>: Q7에서 Lightroom 내장 렌즈 보정을 켜면 24패치 오차(2.857→2.635)는 줄지만 화면 크롭·스케일이 카메라 JPEG과 달라져 아핀 정합 기반 16×16 블록 오차(3.263→5.970)는 커집니다.</li>
-<li><strong>바디 직접 현상 23모드 전체 실측 (K-3 Mark III 13종 · Q7 10종)</strong>: 같은 DNG를 바디에서 직접 현상한 JPEG 전부에 대해 오프라인 모델·DCP/Enhanced 및 실제 Lightroom Classic 16.0.1 출력을 비교했습니다. K-3 Mark III 13종은 <code>Monochrome</code> <strong>1.01</strong> · <code>MUTED</code> <strong>1.15</strong> · <code>SATOBI</code> <strong>1.35</strong> · <code>Bright</code> <strong>1.53</strong> · <code>Bleach Bypass Green(DCP+XMP)</code> <strong>1.71</strong> · <code>Reversal Film</code> <strong>1.74</strong> · <code>Gold(DCP+XMP)</code> <strong>1.76</strong> · <code>Vibrant</code> <strong>1.72</strong> · <code>Portrait</code> <strong>1.76</strong> · <code>Landscape</code> <strong>1.84</strong> · <code>Flat</code> <strong>2.02</strong> · <code>Natural</code> <strong>2.14</strong> · <code>Radiant</code> <strong>2.47</strong>(동일 설정 Adobe Standard 4.21~17.39 · Camera Matching 5종 3.42~8.18)을 기록했고, Q7 10종은 <code>Monochrome</code> <strong>1.13</strong> · <code>Muted</code> <strong>1.68</strong> · <code>Bleach Bypass Green(DCP+XMP)</code> <strong>1.96</strong> · <code>Natural</code> <strong>2.63</strong> · <code>Portrait</code> <strong>2.94</strong> · <code>Bright</code> <strong>2.96</strong> · <code>Radiant</code> <strong>2.98</strong> · <code>Landscape</code> <strong>3.07</strong> · <code>Vibrant</code> <strong>3.26</strong> · <code>Reversal Film</code> <strong>3.77</strong>(Adobe Standard 3.80~18.20)으로 전 모드에서 우세했습니다.</li>
+<li><strong>바디 직접 현상 23모드 전체 실측 (K-3 Mark III 13종 · Q7 10종)</strong>: 같은 ColorChecker DNG를 카메라 안에서 Custom Image별로 다시 현상한 JPEG 전부를 실제 Lightroom Classic 16.0.1 출력과 비교했습니다. 아래 두 표처럼 K-3 Mark III 13종은 평균 ΔE00 <strong>1.71</strong>(1.01~2.47, Adobe Standard 평균 <strong>8.41</strong>), Q7 10종은 평균 <strong>2.64</strong>(1.13~3.77, Adobe Standard 평균 <strong>8.43</strong>)로 23개 모드 모두에서 펌웨어 프로파일이 카메라 색을 훨씬 정확하게 따랐습니다.</li>
 </ul>
+
+<div class="table-wrap"><table class="compact">
+<caption>K-3 Mark III 바디 직접 현상 13종 대비 오프라인 · Lightroom Classic 16.0.1 색차 (24패치 평균 ΔE00)</caption>
+<thead><tr><th>Custom Image</th><th>바디 현상 설정 (0 이외)</th><th class="n">오프라인 프로파일</th><th class="n">Lightroom 16.0.1 펌웨어</th><th class="n">Lightroom Adobe Standard</th></tr></thead>
+<tbody>
+<tr><th scope="row">Monochrome</th><td>모두 0</td><td class="n">0.15</td><td class="n"><strong>1.01</strong></td><td class="n">17.39</td></tr>
+<tr><th scope="row">Muted</th><td>키 +4, 대비 −3 (조색 끔)</td><td class="n">0.71</td><td class="n"><strong>1.15</strong></td><td class="n">12.26</td></tr>
+<tr><th scope="row">SATOBI</th><td>대비 +2</td><td class="n">1.03</td><td class="n"><strong>1.35</strong></td><td class="n">6.72</td></tr>
+<tr><th scope="row">Bright</th><td>채도 −4, 대비 +1, 섀도 −2</td><td class="n">1.00</td><td class="n"><strong>1.53</strong></td><td class="n">4.84</td></tr>
+<tr><th scope="row">Bleach Bypass (Green)</th><td>키 −4, 대비 +4, 조색 Green (<code>DCP+XMP</code>)</td><td class="n">1.38</td><td class="n"><strong>1.71</strong></td><td class="n">14.01</td></tr>
+<tr><th scope="row">Vibrant</th><td>채도 −4</td><td class="n">1.12</td><td class="n"><strong>1.72</strong></td><td class="n">6.08</td></tr>
+<tr><th scope="row">Reversal Film</th><td>모두 0</td><td class="n">1.18</td><td class="n"><strong>1.74</strong></td><td class="n">5.72</td></tr>
+<tr><th scope="row">Portrait</th><td>채도 −1, 색상 +1, 키 +2, 대비 −1, 하이라이트 −3, 섀도 −1</td><td class="n">0.95</td><td class="n"><strong>1.76</strong></td><td class="n">6.88</td></tr>
+<tr><th scope="row">Gold</th><td>기준 상태 (<code>DCP+XMP</code>)</td><td class="n">1.52</td><td class="n"><strong>1.76</strong></td><td class="n">9.94</td></tr>
+<tr><th scope="row">Landscape</th><td>채도 −1, 대비 +1</td><td class="n">1.28</td><td class="n"><strong>1.84</strong></td><td class="n">4.21</td></tr>
+<tr><th scope="row">Flat</th><td>대비 −4</td><td class="n">1.17</td><td class="n"><strong>2.02</strong></td><td class="n">5.46</td></tr>
+<tr><th scope="row">Natural</th><td>채도 +4</td><td class="n">1.69</td><td class="n"><strong>2.14</strong></td><td class="n">5.92</td></tr>
+<tr><th scope="row">Radiant</th><td>키 +2, 대비 +3</td><td class="n">1.51</td><td class="n"><strong>2.47</strong></td><td class="n">9.86</td></tr>
+</tbody></table></div>
+
+<div class="table-wrap"><table class="compact">
+<caption>PENTAX Q7 바디 직접 현상 10종 대비 오프라인 · Lightroom Classic 16.0.1 색차 (24패치 평균 ΔE00)</caption>
+<thead><tr><th>Custom Image</th><th>바디 현상 설정 (0 이외)</th><th class="n">오프라인 프로파일</th><th class="n">Lightroom 16.0.1 펌웨어</th><th class="n">Lightroom Adobe Standard</th></tr></thead>
+<tbody>
+<tr><th scope="row">Monochrome</th><td>모두 0</td><td class="n">0.75</td><td class="n"><strong>1.13</strong></td><td class="n">18.20</td></tr>
+<tr><th scope="row">Muted</th><td>키 +4, 대비 −3 (조색 끔)</td><td class="n">0.72</td><td class="n"><strong>1.68</strong></td><td class="n">13.71</td></tr>
+<tr><th scope="row">Bleach Bypass (Green)</th><td>키 −4, 대비 +4, 조색 Green (<code>DCP+XMP</code>)</td><td class="n">1.15</td><td class="n"><strong>1.96</strong></td><td class="n">14.10</td></tr>
+<tr><th scope="row">Natural</th><td>채도 −1, 색상 −1, 키 −1, 대비 +1</td><td class="n">0.97</td><td class="n"><strong>2.63</strong></td><td class="n">3.80</td></tr>
+<tr><th scope="row">Portrait</th><td>모두 0</td><td class="n">0.84</td><td class="n"><strong>2.94</strong></td><td class="n">4.11</td></tr>
+<tr><th scope="row">Bright</th><td>모두 0</td><td class="n">0.84</td><td class="n"><strong>2.96</strong></td><td class="n">4.28</td></tr>
+<tr><th scope="row">Radiant</th><td>키 +2, 대비 +3</td><td class="n">0.84</td><td class="n"><strong>2.98</strong></td><td class="n">9.24</td></tr>
+<tr><th scope="row">Landscape</th><td>대비 +1</td><td class="n">0.83</td><td class="n"><strong>3.07</strong></td><td class="n">5.28</td></tr>
+<tr><th scope="row">Vibrant</th><td>모두 0</td><td class="n">0.84</td><td class="n"><strong>3.26</strong></td><td class="n">5.37</td></tr>
+<tr><th scope="row">Reversal Film</th><td>모두 0 (WB 태양광 전환)</td><td class="n">0.88</td><td class="n"><strong>3.77</strong></td><td class="n">6.18</td></tr>
+</tbody></table></div>
 
 <details class="evidence"><summary>비교 방법과 표본 정보</summary>
 <dl class="kv">
@@ -605,13 +640,14 @@ python tools/build_firmware_dcp.py .private/my-decode/decoded.bin --all --output
 <caption>Custom Image별 지원 여부</caption>
 <thead><tr><th>모드</th><th>지원</th><th>이유 · 비고</th></tr></thead>
 <tbody>
-<tr><th scope="row">Natural, Bright</th><td><span class="badge ok">지원</span></td><td>카메라 JPEG와 비교한 유일한 두 모드(Natural은 설정 모두 0, Bright는 대비 +1)</td></tr>
-<tr><th scope="row">Portrait, Landscape, Vibrant, Radiant, Flat, SATOBI, KATEN, KYUSHU, FUYUNO</th><td><span class="badge ok">지원</span></td><td>출고 설정으로 만듦. 설정이 모두 0이면 감마 곡선이 Natural과 같고 색 행렬만 다름. 출고 설정이 0이 아닌 모드는 곡선도 다름. JPEG 비교 없음</td></tr>
-<tr><th scope="row">Muted, Bleach Bypass, HARUBENI</th><td><span class="badge ok">지원</span></td><td>위와 같음. 이 세 모드에는 색상 대신 조색이 있음. 조색은 프로파일에 넣을 수 없어 빠짐. Bleach Bypass(출고 조색 녹색)와 HARUBENI(출고 조색 적색)의 프로파일은 조색을 끈 카메라 결과와 같음. Muted의 출고 조색은 꺼짐. JPEG 비교 없음</td></tr>
-<tr><th scope="row">Reversal Film</th><td><span class="badge ok">지원</span></td><td>자기 감마 곡선을 씀. 여섯 설정이 없음. JPEG 비교 없음</td></tr>
-<tr><th scope="row">Monochrome</th><td><span class="badge ok">지원</span></td><td>세 행이 같은 행렬과 색차 고정. 채도 배율 0인 LookTable로 표현. JPEG 비교 없음</td></tr>
-<tr><th scope="row">Auto Select</th><td><span class="badge open">미지원</span></td><td>카메라가 장면마다 모드를 고름</td></tr>
-<tr><th scope="row">Cross Processing, Gold</th><td><span class="badge open">미지원</span></td><td>채널마다 다른 곡선을 씀. 프로파일 톤 곡선은 하나뿐이라 담을 수 없음</td></tr>
+<tr><th scope="row">Natural, Bright, Landscape</th><td><span class="badge ok">지원</span></td><td>PC 평탄 블록 비교(0.90·0.91·1.01)와 바디 현상 ColorChecker Lightroom 16.0.1 실측(2.14·1.53·1.84) 모두 완료</td></tr>
+<tr><th scope="row">Portrait, Vibrant, Radiant, Flat, SATOBI</th><td><span class="badge ok">지원</span></td><td>출고 설정으로 만듦. 바디 현상 ColorChecker JPEG 대조 및 Lightroom 16.0.1 실측 완료(ΔE00 1.35~2.47)</td></tr>
+<tr><th scope="row">KATEN, KYUSHU, FUYUNO</th><td><span class="badge ok">지원</span></td><td>출고 설정으로 만듦. 카메라 바디 현상 ColorChecker JPEG 표본은 아직 없어 미실측</td></tr>
+<tr><th scope="row">Muted, Bleach Bypass, HARUBENI</th><td><span class="badge ok">지원</span></td><td>색상 대신 조색이 있음. 단독 <code>.dcp</code>는 조색 끔 기준이며, 조색까지 재현하려면 <a href="gold-enhanced-profile.html">DCP+XMP 확장 프로파일</a> 사용. Muted(1.15)와 Bleach Bypass Green(DCP+XMP 1.71)은 Lightroom 16.0.1 실측 완료, HARUBENI는 카메라 JPEG 미실측</td></tr>
+<tr><th scope="row">Reversal Film</th><td><span class="badge ok">지원</span></td><td>전용 감마 곡선을 쓰며 여섯 설정이 없음. Lightroom 16.0.1 실측 완료(1.74)</td></tr>
+<tr><th scope="row">Monochrome</th><td><span class="badge ok">지원</span></td><td>세 행이 같은 행렬과 채도 배율 0 LookTable로 표현. Lightroom 16.0.1 실측 완료(1.01)</td></tr>
+<tr><th scope="row">Gold</th><td><span class="badge ok">확장 지원</span></td><td>R·G·B 채널별 곡선이라 단독 <code>.dcp</code>에는 담지 못하며, <a href="gold-enhanced-profile.html">Gold 확장 프로파일(DCP+XMP)</a>로 구현해 Lightroom 16.0.1 실측 완료(1.76)</td></tr>
+<tr><th scope="row">Auto Select, Cross Processing</th><td><span class="badge open">미지원</span></td><td>Auto Select는 장면마다 모드가 바뀌고, Cross Processing은 채널별 개별 곡선이라 단일 곡선 DCP 대상 밖</td></tr>
 </tbody></table></div>
 <p>조색은 채도 억제 뒤 Cb와 Cr에 상수를 더하는 처리입니다. 상수를 더하므로 회색도 물듭니다. DCP의 색상·채도 표는 채도를 곱하는 방식이라 회색을 물들일 수 없습니다. 녹색 조색에서 중간 회색은 8비트로 R −5.6, G +3.5, B −3.5쯤 움직입니다. 색 모델과 색 엔진은 조색을 계산합니다.</p>
 
@@ -630,8 +666,8 @@ python tools/build_firmware_dcp.py .private/my-decode/decoded.bin --all --output
 <section id="limits">
 <h2>한계와 남은 과제</h2>
 <ul>
-<li><strong>표본 세 장</strong>: 세 장면 모두 ISO 100이고 카메라 펌웨어 1.01, 1.10, 2.12로 찍혔습니다. 분석한 펌웨어는 2.20입니다. 높은 ISO는 없습니다. 블록 방식으로 비교한 것은 Natural(설정 모두 0), Bright(대비 +1), Landscape(채도 −1, 대비 +1)뿐입니다. 차트 24패치로는 카메라가 현상한 13개 모드를 비교했고, HARUBENI, KATEN, KYUSHU, FUYUNO는 어느 쪽으로도 비교하지 않았습니다. 일부 모드의 출고 설정에 들어 있는 키, 하이라이트 대비, 섀도 대비도 카메라 출력과 비교하지 않았습니다.</li>
-<li><strong>Lightroom 실측 범위</strong>: 세 기종 ColorChecker DNG(각 1장, ISO 100 · 주광 · As Shot · PV 15.4)로 실제 Lightroom Classic 16.0.1 출력을 비교했습니다(<a href="lightroom-firmware-dcp-validation.json">lightroom-firmware-dcp-validation.json</a>). K-3 Mark III의 나머지 15개 Custom Image, 복수 조명, 다른 ISO와 PV 15.4의 하이라이트(3.7~5.9 L*) 내부 처리는 아직 측정·규명하지 않았습니다.</li>
+<li><strong>표본 세 장</strong>: 세 장면 모두 ISO 100이고 카메라 펌웨어 1.01, 1.10, 2.12로 찍혔습니다. 분석한 펌웨어는 2.20입니다. 높은 ISO는 없습니다. 평탄 블록 방식으로 비교한 것은 Natural(설정 모두 0), Bright(대비 +1), Landscape(채도 −1, 대비 +1) 세 장면이며, ColorChecker 24패치로는 바디에서 직접 현상한 13개 모드(Portrait의 키 +2·하이라이트 −3·섀도 −1 및 Bright의 섀도 −2 포함)를 오프라인과 Lightroom 16.0.1 모두에서 비교했습니다. 계절 모드 4종(HARUBENI, KATEN, KYUSHU, FUYUNO)은 카메라 JPEG 표본이 없어 비교하지 않았습니다.</li>
+<li><strong>Lightroom 실측 범위</strong>: 세 기종 ColorChecker DNG(각 1장, ISO 100 · 주광 · As Shot · PV 15.4)와 바디 현상 23모드(K-3 Mark III 13종·Q7 10종)를 실제 Lightroom Classic 16.0.1 출력과 비교했습니다(<a href="lightroom-firmware-dcp-validation.json">lightroom-firmware-dcp-validation.json</a>). K-3 Mark III 계절 모드 4종·K-3 II 나머지 9개 모드, 복수 조명, 다른 ISO, 그리고 PV 15.4가 밝은 흰색 구간을 3.7~5.9 L* 눌러 그리는 내부 처리는 아직 미측정·미규명 상태입니다.</li>
 <li><strong>출고 설정 표의 대응</strong>: 표의 행을 Custom Image에 대응시키는 코드는 찾지 못했습니다. 이 표는 분석 범위 밖의 메뉴 쪽 코드가 읽습니다. 대응은 행 순서와 세 가지 정황으로 정했습니다.</li>
 <li><strong>프로파일 밖의 기능</strong>: 조색, 그림자·하이라이트 보정, 선명도(Clarity), 디지털 필터, HDR, 렌즈 보정, 노이즈 감소, 샤프닝은 프로파일에 없습니다. 프로파일은 고정된 색 변환 하나입니다.</li>
 <li><strong>프로파일이 없는 모드</strong>: Auto Select는 장면에 따라 모드가 바뀌고 Cross Processing과 Gold는 채널마다 다른 곡선을 씁니다.</li>

@@ -48,6 +48,7 @@ from site_chrome import Site                   # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "analysis" / "k3iii-profile-notes.json"
 VALIDATION = ROOT / "analysis" / "firmware-color-validation.json"
+LR_VALIDATION = ROOT / "analysis" / "lightroom-firmware-dcp-validation.json"
 ACCURACY = ROOT / "analysis" / "k3iii-profile-accuracy.json"
 DATA = "analysis/k3iii-profile-data.json"
 OVERVIEW = "analysis/color-profiles.html"
@@ -299,20 +300,65 @@ def factory_phrase(profile: dict, with_sharpness: bool = True) -> str:
     return ", ".join(parts)
 
 
-def validation_text(mode: str, validation: dict) -> tuple:
+def lr_mode_record(mode: str, lr_validation: dict | None) -> dict | None:
+    """Return Lightroom Classic 16.0.1 in-camera development metrics for one K-3 III mode, if measured."""
+    if not lr_validation:
+        return None
+    incam = lr_validation.get("in_camera_developments") or {}
+    case = (incam.get("lightroom_cases") or {}).get(f"k3iii-dev-{mode}")
+    if not case:
+        return None
+    dev = (incam.get("developments") or {}).get(case["jpeg"]) or {}
+    return {
+        "kind": case["kind"],
+        "lr_de00": case["patches_vs_camera_jpeg"]["d65"]["de00_mean"],
+        "adobe_std_de00": case["adobe_standard_vs_camera_jpeg_d65_de00"],
+        "offline_de00": ((dev.get("offline_profile") or {}).get("d65") or {}).get("de00_mean"),
+        "toning": dev.get("toning"),
+    }
+
+
+def validation_text(mode: str, validation: dict, lr_validation: dict | None = None) -> tuple:
+    parts = []
+    lr = lr_mode_record(mode, lr_validation)
     for sample in validation["samples"]:
         result = sample["result"]
         if result["custom_image"] == mode:
             stats = result["delta_e_2000"]
-            return (True, f'카메라가 기록한 JPEG 한 장과 PC에서 비교했습니다({esc(sample["id"])}, 카메라 펌웨어 {esc(sample["camera_firmware"])}, ISO {sample["iso"]}). '
-                          f'평탄 영역의 평균 ΔE00은 프로파일이 {stats["profile"]["flat_blocks"]["mean"]:.2f}, 펌웨어 모델이 {stats["model"]["flat_blocks"]["mean"]:.2f}입니다. '
-                          '색이나 톤을 맞추려고 조정한 값은 없습니다.' + (" " + esc(sample["note_ko"]) if sample.get("note_ko") else ""))
-    return (False, f"이 프로파일은 카메라 JPEG과 비교하지 않았습니다. 값은 {'·'.join(compared_modes(validation))}와 같은 계산 경로에서 나왔지만 이 모드의 결과가 카메라와 맞는지 따로 잰 적은 없습니다.")
+            parts.append(
+                f'카메라가 기록한 JPEG 한 장과 PC 기준 경로로 비교했습니다({esc(sample["id"])}, 카메라 펌웨어 {esc(sample["camera_firmware"])}, ISO {sample["iso"]}). '
+                f'평탄 영역 평균 ΔE00은 프로파일 {stats["profile"]["flat_blocks"]["mean"]:.2f}, 펌웨어 모델 {stats["model"]["flat_blocks"]["mean"]:.2f}입니다.'
+                + (" " + esc(sample["note_ko"]) if sample.get("note_ko") else "")
+            )
+            break
+    if lr is not None:
+        if lr["kind"] == "enhanced":
+            parts.append(
+                f'같은 ColorChecker DNG를 카메라에서 직접 현상한 JPEG과 실제 Adobe Lightroom Classic 16.0.1(Process Version 15.4, ISO 100 주광)에서 비교했습니다. '
+                f'조색까지 담은 확장 프로파일(DCP+XMP)은 24패치 평균 ΔE00 {lr["lr_de00"]:.2f}(오프라인 {lr["offline_de00"]:.2f})로 '
+                f'같은 사진의 Adobe Standard({lr["adobe_std_de00"]:.2f})보다 훨씬 가깝습니다(이 페이지의 단독 .dcp는 조색 끔 기준).'
+            )
+        else:
+            parts.append(
+                f'ColorChecker DNG를 카메라에서 직접 현상한 JPEG과 실제 Adobe Lightroom Classic 16.0.1(Process Version 15.4, ISO 100 주광)에서 비교한 결과, '
+                f'펌웨어 프로파일은 24패치 평균 ΔE00 {lr["lr_de00"]:.2f}(오프라인 {lr["offline_de00"]:.2f})로 '
+                f'같은 사진의 Adobe Standard({lr["adobe_std_de00"]:.2f})보다 카메라 색에 크게 가까웠습니다.'
+            )
+    if parts:
+        return True, " ".join(parts)
+    if mode in ("harubeni", "fuyuno"):
+        return (False, "이 모드는 카메라 바디 현상 ColorChecker JPEG 표본이 없어 카메라 JPEG과의 직접 색차는 재지 않았습니다. "
+                       '다만 같은 펌웨어 2.20 색 표로 만들었고, <a href="gold-enhanced-profile.html#lut-v4">Lightroom Classic 16.0 확장 프로파일 검증</a>에서 앱 오프라인 미리보기와 Lightroom 출력의 일치를 확인했습니다.')
+    return (False, f"이 모드는 카메라 바디 현상 ColorChecker JPEG 표본이 없어 카메라 JPEG과 직접 비교하지 않았습니다. 값은 다른 12개 실측 모드와 같은 펌웨어 2.20 색 표와 계산 경로에서 나왔습니다.")
 
 
-def compared_modes(validation: dict) -> list:
-    """Names of the Custom Images that have a camera JPEG sample, in the order of the record."""
-    return [LABELS[sample["result"]["custom_image"]] for sample in validation["samples"]]
+def compared_modes(validation: dict, lr_validation: dict | None = None) -> list:
+    """Names of the single-curve Custom Images verified against camera JPEGs."""
+    seen = []
+    for mode in ORDER:
+        if any(s["result"]["custom_image"] == mode for s in validation["samples"]) or lr_mode_record(mode, lr_validation):
+            seen.append(LABELS[mode])
+    return seen
 
 
 def settings_table(profile: dict) -> str:
@@ -377,7 +423,7 @@ def official_text(mode: str, notes: dict) -> tuple:
     return note["description_ko"], out
 
 
-def profile_page(mode: str, data: dict, notes: dict, validation: dict, dcp: bytes, accuracy: dict) -> str:
+def profile_page(mode: str, data: dict, notes: dict, validation: dict, dcp: bytes, accuracy: dict, lr_validation: dict | None = None) -> str:
     profile = data["profiles"][mode]
     fit = accuracy["profiles"][mode]
     label = profile["label"]
@@ -386,7 +432,8 @@ def profile_page(mode: str, data: dict, notes: dict, validation: dict, dcp: byte
     natural = data["profiles"]["natural"]
     is_natural = mode == "natural"
     reference_label = "기준 색(색상표 측정값)" if is_natural else "Natural"
-    compared, validation_sentence = validation_text(mode, validation)
+    compared, validation_sentence = validation_text(mode, validation, lr_validation)
+    lr = lr_mode_record(mode, lr_validation)
     ratio = profile["mean_chroma_ratio"]
     patches = profile["patches"]
     hue_changes = strongest(patches["hue_shift_degrees"], names, 3, 2.0)
@@ -548,8 +595,8 @@ def profile_page(mode: str, data: dict, notes: dict, validation: dict, dcp: byte
 <h2>한계</h2>
 <ul>
 <li>{validation_sentence}</li>
-<li>Lightroom에서 이 프로파일을 적용한 결과는 아직 재지 않았습니다. 수치는 Adobe DNG SDK의 기준 처리 순서로 계산한 것입니다.</li>
-{"<li>출고 설정의 조색은 프로파일에 없습니다.</li>" if toning else ""}
+<li>{"실제 Lightroom Classic 16.0.1 비교는 ISO 100·단일 주광 ColorChecker 한 장면에 한정됩니다. 복수 조명과 고감도, 그리고 Lightroom PV 15.4가 밝은 흰색 구간을 카메라 JPEG보다 살짝 어둡게 눌러 그리는 특성은 남아 있습니다." if lr is not None else "카메라 JPEG과의 실제 Lightroom 비교는 아직 없으며, 위 수치는 Adobe DNG SDK의 기준 처리 순서로 계산한 값입니다."}</li>
+{"<li>출고 설정의 조색은 단독 <code>.dcp</code>에는 담지 못합니다. 조색까지 재현하려면 <a href=\"gold-enhanced-profile.html\">확장 프로파일(DCP + XMP)</a>을 사용합니다.</li>" if toning else ""}
 <li>그림자 보정, 하이라이트 보정, 명료도, 디지털 필터, 렌즈 보정, 노이즈 감소, 샤프니스는 프로파일에 들어 있지 않습니다.</li>
 <li>색 견본은 색상표의 측정값을 넣어 계산한 것입니다. 센서가 실제 장면에서 내는 값과는 다를 수 있습니다.</li>
 </ul>
@@ -558,7 +605,7 @@ def profile_page(mode: str, data: dict, notes: dict, validation: dict, dcp: byte
 <section id="refs">
 <h2>근거 파일과 참고 자료</h2>
 <ul class="refs">
-<li><a href="k3iii-color-tables.json">k3iii-color-tables.json</a> — 펌웨어에서 꺼낸 색 표와 출고 설정. <a href="k3iii-profile-data.json">k3iii-profile-data.json</a> — 이 문서의 수치. <a href="k3iii-profile-notes.json">k3iii-profile-notes.json</a> — 리코 자료 조사 기록.</li>
+<li><a href="k3iii-color-tables.json">k3iii-color-tables.json</a> — 펌웨어에서 꺼낸 색 표와 출고 설정. <a href="k3iii-profile-data.json">k3iii-profile-data.json</a> — 이 문서의 수치. <a href="lightroom-firmware-dcp-validation.json">lightroom-firmware-dcp-validation.json</a> — Lightroom Classic 16.0.1 실측 기록. <a href="k3iii-profile-notes.json">k3iii-profile-notes.json</a> — 리코 자료 조사 기록.</li>
 <li><a href="../tools/k3iii_color_engine.py">tools/k3iii_color_engine.py</a> · <a href="../tools/make_k3iii_profile.py">tools/make_k3iii_profile.py</a> · <a href="../tools/build_profile_pages.py">tools/build_profile_pages.py</a></li>
 <li><a href="firmware-color-pipeline.html">펌웨어로 확정한 색 처리 경로</a> — 계산 순서와 근거.</li>
 <li>기준 색: X-Rite ColorChecker Classic 참조 데이터(2014년 11월 이후 제조분), <a href="https://www.xrite.com/service-support/new_color_specifications_for_colorchecker_sg_and_classic_charts">X-Rite 안내</a>.</li>
@@ -572,7 +619,7 @@ def profile_page(mode: str, data: dict, notes: dict, validation: dict, dcp: byte
                       "색 프로파일 · Custom Image별", lead, body)
 
 
-def overview_page(data: dict, notes: dict, validation: dict, dcps: dict, tables: dict, accuracy: dict) -> str:
+def overview_page(data: dict, notes: dict, validation: dict, dcps: dict, tables: dict, accuracy: dict, lr_validation: dict | None = None) -> str:
     profiles = data["profiles"]
     fits = accuracy["profiles"].values()
     fit_low, fit_high = min(f["inside"]["mean"] for f in fits), max(f["inside"]["mean"] for f in fits)
@@ -592,16 +639,21 @@ def overview_page(data: dict, notes: dict, validation: dict, dcps: dict, tables:
     table_rows = []
     for mode in ORDER:
         p = profiles[mode]
-        compared, _ = validation_text(mode, validation)
+        lr = lr_mode_record(mode, lr_validation)
         chroma = "흑백" if p["chroma_fixed"] else ("기준" if mode == "natural" else minus(f'{(p["mean_chroma_ratio"] - 1) * 100:+.0f}%'))
         dcp_name = f"k3iii-firmware-{mode}.dcp"
+        if lr is not None:
+            cmp_cell = f'LR ΔE00 {lr["lr_de00"]:.2f}' + (' (XMP)' if lr["kind"] == "enhanced" else '')
+        else:
+            cmp_cell = "미실측"
         table_rows.append(f'<tr><th scope="row"><a href="profile-{mode}.html">{esc(p["label"])}</a></th><td>{esc(factory_phrase(p)) or "모두 0"}</td>'
-                          f'<td class="n">{chroma}</td><td class="n">{p["tone"]["mid_grey_code"]:.0f}</td><td>{"비교함" if compared else "비교 안 함"}</td>'
+                          f'<td class="n">{chroma}</td><td class="n">{p["tone"]["mid_grey_code"]:.0f}</td><td class="nowrap">{cmp_cell}</td>'
                           f'<td class="nowrap"><a href="../{PROFILE_DIR}/{dcp_name}">내려받기</a></td></tr>')
     cards = "\n".join(
         f'<li><a href="profile-{mode}.html"><strong>{esc(profiles[mode]["label"])}</strong></a>'
         f'<span>{esc(official_text(mode, notes)[0] or "리코의 설명을 확인하지 못했습니다.")}</span></li>' for mode in ORDER)
-    compared = compared_modes(validation)
+    compared = compared_modes(validation, lr_validation)
+    block_compared = [LABELS[s["result"]["custom_image"]] for s in validation["samples"]]
     means = ", ".join(f'{s["result"]["delta_e_2000"]["profile"]["flat_blocks"]["mean"]:.2f}' for s in validation["samples"])
     total = sum(len(d) for d in dcps.values()) / 1024 / 1024
     offsets = tables["toning"]["chroma_offsets"]["srgb"]
@@ -613,8 +665,8 @@ def overview_page(data: dict, notes: dict, validation: dict, dcps: dict, tables:
         for i, scene in enumerate(tables["auto_select_scenes"]))
     missing = notes.get("modes_without_profiles", {}) if notes else {}
     missing_text = {"auto": "장면을 분석해 아래 표의 열 가지 설정 가운데 하나를 고릅니다. 사진마다 결과가 달라 프로파일 하나로 대신할 수 없습니다.",
-                    "cross-processing": "R, G, B 채널마다 다른 곡선을 씁니다. 프로파일의 톤 곡선은 하나뿐이어서 담지 못합니다.",
-                    "gold": "R, G, B 채널마다 다른 곡선을 씁니다. 프로파일의 톤 곡선은 하나뿐이어서 담지 못합니다."}
+                    "cross-processing": "R, G, B 채널마다 다른 곡선을 씁니다. 단일 톤 곡선 DCP에는 담지 못합니다.",
+                    "gold": 'R, G, B 채널마다 다른 곡선을 씁니다. 단일 DCP 대신 32³ 3D LUT를 쓰는 <a href="gold-enhanced-profile.html">Gold 확장 프로파일(DCP + XMP)</a>로 따로 구현해 Lightroom 16.0.1(ΔE00 1.76)까지 검증했습니다.'}
     missing_names = {"auto": "Auto Select", "cross-processing": "Cross Processing", "gold": "Gold"}
     missing_rows = "".join(
         f'<tr><th scope="row">{missing_names[key]}</th><td>{esc((missing.get(key) or {}).get("description_ko") or "리코의 설명을 확인하지 못했습니다.")}</td><td>{missing_text[key]}</td></tr>'
@@ -625,9 +677,9 @@ def overview_page(data: dict, notes: dict, validation: dict, dcps: dict, tables:
 <ul>
 <li>K-3 Mark III의 Custom Image 16종에 맞춘 Lightroom 카메라 프로파일(DCP)을 <a href="https://github.com/yunhyok/pentax-k3iii-firmware-analysis/tree/main/{PROFILE_DIR}">profiles/k3iii</a>에 두었습니다. 값은 펌웨어 2.20의 색 표에서 계산했습니다.</li>
 <li>프로파일은 Custom Image마다 카메라의 출고 설정으로 만들었습니다. 출고 설정은 모드마다 다릅니다. Bright는 대비 +1, Flat은 대비 −4, Radiant는 키 +2와 대비 +3입니다.</li>
-<li>카메라가 기록한 JPEG과 PC에서 비교한 모드는 {", ".join(compared)}의 {len(compared)}개입니다. 평탄 영역의 평균 ΔE00은 차례로 {means}입니다. 나머지 {len(ORDER) - len(compared)}개는 비교하지 않았습니다.</li>
-<li><strong>Lightroom에서는 아직 확인하지 않았습니다.</strong> 수치는 Adobe DNG SDK의 기준 처리 순서로 계산한 것입니다.</li>
-<li>Bleach Bypass와 HARUBENI의 출고 설정에 든 조색은 프로파일에 담지 못했습니다. 두 프로파일은 카메라에서 조색을 끈 결과와 같습니다.</li>
+<li>카메라가 기록한 JPEG과 PC 기준 경로로 비교한 3개 모드({", ".join(block_compared)})의 평탄 영역 평균 ΔE00은 차례로 {means}입니다.</li>
+<li><strong>실제 Adobe Lightroom Classic 16.0.1에서도 16종 가운데 12종과 Gold(DCP+XMP)까지 총 13개 모드를 실측했습니다.</strong> 바디에서 직접 현상한 ColorChecker JPEG 대비 24패치 평균 ΔE00은 <strong>1.01~2.47</strong>(평균 1.71)로, 같은 사진의 Adobe Standard(4.21~17.39)보다 전 모드에서 훨씬 가깝습니다(<a href="firmware-dcp.html#validation">상세 표</a>). 계절 모드 4종(HARUBENI·KATEN·KYUSHU·FUYUNO)은 카메라 JPEG 표본이 없어 미실측입니다.</li>
+<li>Bleach Bypass와 HARUBENI의 출고 조색은 단독 <code>.dcp</code>에는 담을 수 없어 조색을 끈 상태로 만들었습니다. 조색까지 재현하려면 <a href="gold-enhanced-profile.html">DCP + XMP 확장 프로파일</a>을 사용합니다(Bleach Bypass 녹색 조색 Lightroom ΔE00 1.71).</li>
 <li>펌웨어에서 꺼낸 색 표는 <a href="k3iii-color-tables.json">k3iii-color-tables.json</a>으로 공개합니다. 이 표만 있으면 펌웨어 없이 같은 프로파일을 만들 수 있습니다.</li>
 </ul>
 </section>
@@ -674,7 +726,7 @@ def overview_page(data: dict, notes: dict, validation: dict, dcps: dict, tables:
 <thead><tr><th>설정값</th><th>색</th><th>Cb에 더하는 값</th><th>Cr에 더하는 값</th></tr></thead>
 <tbody>{toning_rows}</tbody></table></div>
 <p>펌웨어는 채도 억제를 마친 뒤 Cb와 Cr에 이 상수를 더합니다. 밝기와 채도에 상관없이 같은 값을 더하므로 회색도 물듭니다. 색 이름은 오프셋의 방향에서 읽은 것입니다. Bleach Bypass의 출고값 1이 그린이라는 점은 리코의 안내와 맞습니다. 카메라를 AdobeRGB로 설정하면 펌웨어는 다른 오프셋 표를 씁니다. 그 값도 색 표 파일에 있습니다.</p>
-<p>출고 설정은 Muted가 끔, Bleach Bypass가 그린, HARUBENI가 레드입니다. 카메라 프로파일의 색조·채도 표는 색을 색상, 채도, 명도로 나눠 채도에 배율을 곱합니다. 채도가 0인 회색은 배율을 곱해도 0이어서 물들일 수 없습니다. 그래서 두 프로파일은 조색을 끈 상태로 만들었습니다. Lightroom에서 조색을 흉내 내려면 색 보정 패널에서 따로 넣어야 하고 그 값은 이 연구에서 정하지 않았습니다.</p>
+<p>출고 설정은 Muted가 끔, Bleach Bypass가 그린, HARUBENI가 레드입니다. 단독 카메라 프로파일(<code>.dcp</code>)의 색조·채도 표는 채도에 배율을 곱하는 방식이라 채도가 0인 회색을 물들일 수 없습니다. 그래서 이 페이지의 단독 <code>.dcp</code>는 조색을 끈 상태로 만들었습니다. 펌웨어의 조색 오프셋까지 그대로 재현하려면 32³ 3D LUT를 함께 쓰는 <a href="gold-enhanced-profile.html">확장 프로파일(DCP + XMP)</a>을 사용합니다(Bleach Bypass 녹색 조색 Lightroom 16.0.1 실측 ΔE00 1.71).</p>
 </section>
 
 <section id="contents">
@@ -700,8 +752,8 @@ def overview_page(data: dict, notes: dict, validation: dict, dcps: dict, tables:
 <li>Lightroom Classic의 현상 모듈에서 프로파일 브라우저를 열고 + 메뉴의 “프로파일 가져오기”로 파일을 고릅니다. Adobe의 안내는 카메라 프로파일 폴더(Windows <code>C:\\ProgramData\\Adobe\\CameraRaw\\CameraProfiles</code>, macOS <code>~/Library/Application Support/Adobe/CameraRaw/CameraProfiles</code>)에 복사하는 방법도 적고 있습니다.</li>
 <li>K-3 Mark III의 RAW를 열고 찍을 때 쓴 Custom Image와 같은 이름(“K-3 III Firmware Natural” 등)을 고릅니다.</li>
 </ol>
-<div class="callout warn"><strong class="label">주의</strong>
-<p>이 절차는 Adobe 문서에서 옮긴 것이고 이 연구에서 실행해 보지 않았습니다. 카메라를 AdobeRGB로 설정해 찍는다면 <code>--color-space adobergb</code>로 다시 만든 프로파일이 카메라의 처리에 더 가깝습니다.</p></div>
+<div class="callout"><strong class="label">Lightroom Classic 16.0.1 적용 확인</strong>
+<p>위 절차대로 설치한 K-3 Mark III 프로파일이 실제 Adobe Lightroom Classic 16.0.1 프로파일 브라우저에서 선택되고, 내보낸 16비트 sRGB TIFF XMP에 프로파일 이름과 지문이 그대로 기록됨을 확인했습니다(<a href="lightroom-firmware-dcp-validation.json">실측 기록</a>). 카메라를 AdobeRGB로 설정해 찍는다면 <code>--color-space adobergb</code>로 다시 만든 프로파일이 카메라의 처리에 더 가깝습니다.</p></div>
 </section>
 
 <section id="custom">
@@ -729,17 +781,17 @@ python tools/make_k3iii_profile.py --mode natural --look-matrix my-look.json --n
 <section id="limits">
 <h2>검증 상태와 한계</h2>
 <ul>
-<li>카메라 JPEG과 비교한 것은 {", ".join(compared)}뿐이고 장면도 {len(compared)}개뿐입니다(모두 ISO 100, 카메라 펌웨어 {"·".join(s["camera_firmware"] for s in validation["samples"])}).</li>
-<li>Lightroom에서 적용한 결과는 재지 않았습니다. Lightroom의 실제 처리는 SDK의 기준 처리와 다를 수 있습니다.</li>
+<li>카메라 JPEG과 직접 비교한 모드는 16종 가운데 {len(compared)}종({", ".join(compared)})과 확장 프로파일 Gold입니다. 계절 모드 4종(HARUBENI·KATEN·KYUSHU·FUYUNO)은 카메라 바디 현상 ColorChecker JPEG 표본이 없어 미실측입니다.</li>
+<li>실제 Adobe Lightroom Classic 16.0.1 비교는 ISO 100·주광 ColorChecker 한 장면(펌웨어 2.12 촬영본)에 한정되며, 복수 조명과 고감도 조건·펌웨어 2.20 실사 촬영본은 아직 검증하지 않았습니다.</li>
 <li>출고 설정 표의 각 줄을 Custom Image에 대응시킨 근거는 간접적입니다. <a href="#factory">출고 설정</a> 절에 적었습니다.</li>
-<li>조색, 그림자 보정, 하이라이트 보정, 명료도, 샤프니스 같은 처리는 프로파일에 없습니다.</li>
+<li>단독 <code>.dcp</code>에는 조색(확장 XMP 필요), 그림자 보정, 하이라이트 보정, 명료도, 샤프니스 같은 처리는 들어 있지 않습니다.</li>
 </ul>
 </section>
 
 <section id="refs">
 <h2>근거 파일과 참고 자료</h2>
 <ul class="refs">
-<li><a href="k3iii-color-tables.json">k3iii-color-tables.json</a> — 펌웨어 2.20의 색 표와 출고 설정 · <a href="k3iii-profile-data.json">k3iii-profile-data.json</a> — 이 문서와 프로파일별 문서의 수치 · <a href="k3iii-color-engine-checks.json">k3iii-color-engine-checks.json</a> — 계산 엔진 대조 기록 · <a href="firmware-color-validation.json">firmware-color-validation.json</a> — 카메라 JPEG 비교 · <a href="k3iii-profile-notes.json">k3iii-profile-notes.json</a> — 리코 자료 조사 기록</li>
+<li><a href="k3iii-color-tables.json">k3iii-color-tables.json</a> — 펌웨어 2.20의 색 표와 출고 설정 · <a href="k3iii-profile-data.json">k3iii-profile-data.json</a> — 이 문서와 프로파일별 문서의 수치 · <a href="k3iii-color-engine-checks.json">k3iii-color-engine-checks.json</a> — 계산 엔진 대조 기록 · <a href="firmware-color-validation.json">firmware-color-validation.json</a> — PC 카메라 JPEG 비교 · <a href="lightroom-firmware-dcp-validation.json">lightroom-firmware-dcp-validation.json</a> — Lightroom Classic 16.0.1 실측 기록 · <a href="k3iii-profile-notes.json">k3iii-profile-notes.json</a> — 리코 자료 조사 기록</li>
 <li><a href="../tools/k3iii_color_engine.py">tools/k3iii_color_engine.py</a> · <a href="../tools/make_k3iii_profile.py">tools/make_k3iii_profile.py</a> · <a href="../tools/build_profile_pages.py">tools/build_profile_pages.py</a> · <a href="../tools/export_color_tables.py">tools/export_color_tables.py</a></li>
 <li>리코: <a href="https://www.ricoh-imaging.co.jp/english/products/custom_image/">Custom Image 안내</a>, <a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/firmup/">K-3 Mark III 기능 확장 펌웨어 안내</a>.</li>
 <li>기준 색: X-Rite ColorChecker Classic 참조 데이터(2014년 11월 이후 제조분), <a href="https://www.xrite.com/service-support/new_color_specifications_for_colorchecker_sg_and_classic_charts">X-Rite 안내</a>.</li>
@@ -775,11 +827,12 @@ def render(data: dict, dcps: dict) -> dict:
     """Text step: {repository path: page bytes} from the data record and the profile files."""
     notes = json.loads(NOTES.read_text(encoding="utf-8")) if NOTES.is_file() else {}
     validation = json.loads(VALIDATION.read_text(encoding="utf-8"))
+    lr_validation = json.loads(LR_VALIDATION.read_text(encoding="utf-8")) if LR_VALIDATION.is_file() else None
     accuracy = json.loads(ACCURACY.read_text(encoding="utf-8"))
     tables = Engine.load().tables
-    pages = {OVERVIEW: overview_page(data, notes, validation, dcps, tables, accuracy).encode("utf-8")}
+    pages = {OVERVIEW: overview_page(data, notes, validation, dcps, tables, accuracy, lr_validation).encode("utf-8")}
     for mode in ORDER:
-        pages[f"analysis/profile-{mode}.html"] = profile_page(mode, data, notes, validation, dcps[mode], accuracy).encode("utf-8")
+        pages[f"analysis/profile-{mode}.html"] = profile_page(mode, data, notes, validation, dcps[mode], accuracy, lr_validation).encode("utf-8")
     return pages
 
 

@@ -912,7 +912,7 @@
     "In flat neutral areas the model is 0.2 L* (Bright sample) and 0.5 L* (Natural and Landscape samples) darker than the camera JPEG. The first two shots had Shadow Correction on Auto and the third had it off, so Shadow Correction does not explain the difference. The emulated tone-control table is the identity.",
     "Actual Adobe Lightroom Classic 16.0.1 (Process Version 15.4, As Shot WB, 0 EV, 16-bit sRGB TIFF) was subsequently measured on ColorChecker Classic DNGs across K-3 Mark III, K-3 II (fw 1.12) and Q7 (fw 1.01); see analysis/lightroom-firmware-dcp-validation.json. PV 15.4 highlight compression lowers white/neutral 8 by 3.7 to 5.9 L* across all tested profiles (including Adobe Camera Matching).",
     "With a negative total exposure (#4678) the reference pipeline folds the exposure into the tone curve after the LookTable; saturated colours then differ more (1.00 against 0.42 for the model).",
-    "Toning (Muted, Bleach Bypass, HARUBENI) is in the model but cannot be put into a profile; neither sample uses it.",
+    "Toning (Muted, Bleach Bypass, HARUBENI) is in the model but cannot be put into a standalone DCP (it requires a paired XMP 32^3 RGBTable; green-toned Bleach Bypass was verified via DCP+XMP in analysis/lightroom-firmware-dcp-validation.json).",
     "In the chart comparison the camera JPEG is darker and more saturated than the model in bright, saturated yellows and oranges (orange yellow is the worst patch in nine of thirteen Custom Images, Delta E76 3 to 12). The cause was not found."
   ],
   "lightroom_classic_validation": {

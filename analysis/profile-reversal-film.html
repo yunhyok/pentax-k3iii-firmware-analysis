@@ -30,7 +30,7 @@
 <li>리코는 Reversal Film이 리버설 필름처럼 깊은 검정과 풍부한 색을 낸다고 설명합니다. 샤프니스 말고는 조절할 항목이 없습니다.</li>
 <li>출고 설정은 모든 항목이 0입니다. 프로파일도 이 설정으로 만들었습니다.</li>
 <li>색 패치 18개의 채도가 Natural보다 평균 27% 높습니다. Natural과의 평균 색차(ΔE00)는 5.7입니다.</li>
-<li>이 프로파일은 카메라 JPEG과 비교하지 않았습니다. 값은 Natural·Bright·Landscape와 같은 계산 경로에서 나왔지만 이 모드의 결과가 카메라와 맞는지 따로 잰 적은 없습니다.</li>
+<li>ColorChecker DNG를 카메라에서 직접 현상한 JPEG과 실제 Adobe Lightroom Classic 16.0.1(Process Version 15.4, ISO 100 주광)에서 비교한 결과, 펌웨어 프로파일은 24패치 평균 ΔE00 1.74(오프라인 1.18)로 같은 사진의 Adobe Standard(5.72)보다 카메라 색에 크게 가까웠습니다.</li>
 </ul>
 </section>
 
@@ -310,8 +310,8 @@
 <section id="limits">
 <h2>한계</h2>
 <ul>
-<li>이 프로파일은 카메라 JPEG과 비교하지 않았습니다. 값은 Natural·Bright·Landscape와 같은 계산 경로에서 나왔지만 이 모드의 결과가 카메라와 맞는지 따로 잰 적은 없습니다.</li>
-<li>Lightroom에서 이 프로파일을 적용한 결과는 아직 재지 않았습니다. 수치는 Adobe DNG SDK의 기준 처리 순서로 계산한 것입니다.</li>
+<li>ColorChecker DNG를 카메라에서 직접 현상한 JPEG과 실제 Adobe Lightroom Classic 16.0.1(Process Version 15.4, ISO 100 주광)에서 비교한 결과, 펌웨어 프로파일은 24패치 평균 ΔE00 1.74(오프라인 1.18)로 같은 사진의 Adobe Standard(5.72)보다 카메라 색에 크게 가까웠습니다.</li>
+<li>실제 Lightroom Classic 16.0.1 비교는 ISO 100·단일 주광 ColorChecker 한 장면에 한정됩니다. 복수 조명과 고감도, 그리고 Lightroom PV 15.4가 밝은 흰색 구간을 카메라 JPEG보다 살짝 어둡게 눌러 그리는 특성은 남아 있습니다.</li>
 
 <li>그림자 보정, 하이라이트 보정, 명료도, 디지털 필터, 렌즈 보정, 노이즈 감소, 샤프니스는 프로파일에 들어 있지 않습니다.</li>
 <li>색 견본은 색상표의 측정값을 넣어 계산한 것입니다. 센서가 실제 장면에서 내는 값과는 다를 수 있습니다.</li>
@@ -321,7 +321,7 @@
 <section id="refs">
 <h2>근거 파일과 참고 자료</h2>
 <ul class="refs">
-<li><a href="k3iii-color-tables.json">k3iii-color-tables.json</a> — 펌웨어에서 꺼낸 색 표와 출고 설정. <a href="k3iii-profile-data.json">k3iii-profile-data.json</a> — 이 문서의 수치. <a href="k3iii-profile-notes.json">k3iii-profile-notes.json</a> — 리코 자료 조사 기록.</li>
+<li><a href="k3iii-color-tables.json">k3iii-color-tables.json</a> — 펌웨어에서 꺼낸 색 표와 출고 설정. <a href="k3iii-profile-data.json">k3iii-profile-data.json</a> — 이 문서의 수치. <a href="lightroom-firmware-dcp-validation.json">lightroom-firmware-dcp-validation.json</a> — Lightroom Classic 16.0.1 실측 기록. <a href="k3iii-profile-notes.json">k3iii-profile-notes.json</a> — 리코 자료 조사 기록.</li>
 <li><a href="../tools/k3iii_color_engine.py">tools/k3iii_color_engine.py</a> · <a href="../tools/make_k3iii_profile.py">tools/make_k3iii_profile.py</a> · <a href="../tools/build_profile_pages.py">tools/build_profile_pages.py</a></li>
 <li><a href="firmware-color-pipeline.html">펌웨어로 확정한 색 처리 경로</a> — 계산 순서와 근거.</li>
 <li>기준 색: X-Rite ColorChecker Classic 참조 데이터(2014년 11월 이후 제조분), <a href="https://www.xrite.com/service-support/new_color_specifications_for_colorchecker_sg_and_classic_charts">X-Rite 안내</a>.</li>
