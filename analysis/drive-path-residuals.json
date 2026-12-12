@@ -7,6 +7,22 @@
     "I": {"format_templates": 4, "fixed_literals": 0, "format_specifiers": 4, "paths_with_interior_movw_movt_value": 1}
   },
   "paths_with_interior_movw_movt_value": 2,
+  "interior_tail_tokens": {
+    "C": {"path_literals": 1, "token_bytes": 4, "movw_movt_references": 4, "token_is_nul_terminated_path_tail": true, "bounded_length_calls": 3, "other_string_calls": 1},
+    "I": {"path_literals": 1, "token_bytes": 3, "movw_movt_references": 2, "token_is_nul_terminated_path_tail": true, "registration_calls": 1, "exact_comparison_calls": 1}
+  },
+  "interior_tail_token_compare_probe": {
+    "executed_cases": 4,
+    "exact_copy_zero": true,
+    "case_changed_nonzero": true,
+    "longer_positive": true,
+    "shorter_negative": true,
+    "scope": "Original Thumb comparison routine; token bytes are deliberately not reported."
+  },
+  "fixed_literal_reference_audit": {
+    "A": {"literal_count": 1, "unaligned_or_aligned_pointer_words": 0, "exact_a32_movw_movt": 0, "a32_pc_relative_add_sub": 0},
+    "C": {"literal_count": 1, "unaligned_or_aligned_pointer_words": 0, "exact_a32_movw_movt": 0, "a32_pc_relative_add_sub": 0}
+  },
   "single_extra_drive_transfer_probe": {
     "executed_basic_blocks": 1,
     "service_sequence": ["open", "transfer_vslot_0x2c", "close"],
@@ -16,5 +32,20 @@
     "close_uses_modeled_handle": true,
     "scope": "Original basic-block instructions with modeled services. Direct entry does not prove surrounding-handler reachability, mounting, file existence or camera behavior."
   },
-  "scope": "Counts and modeled argument flow only. No path text, file content, extracted resource or camera/storage operation is included."
+  "extra_drive_normal_gate_probe": {
+    "executed_gate_cases": 2,
+    "zero_gate_file_service_calls": 0,
+    "nonzero_gate_service_sequence": ["source_open", "source_size", "source_read", "source_close", "extra_open", "extra_transfer", "extra_close"],
+    "nonzero_gate_transfer_uses_modeled_handle_and_count": true,
+    "normal_continuation_rejoined_cases": 2,
+    "scope": "Original conditional branch and file-service blocks with modeled helpers. A nonzero modeled helper return selects the branch; its real producer condition, mounting, file existence and camera behavior remain unverified."
+  },
+  "extra_drive_gate_helper_probe": {
+    "executed_cases": 4,
+    "return_values": [0, 0, 0, 7],
+    "short_circuit_event_counts": [1, 2, 3, 3],
+    "nonzero_requires_upstream_predicate_probe_and_final_result": true,
+    "scope": "Original helper with modeled upstream selector and two virtual services. The fixed service key and its real state are not reported or interpreted."
+  },
+  "scope": "Counts, direct A32 reference forms and modeled argument flow only. Interior references are independently terminated tail tokens, not references to whole path templates. Absence from the fixed-literal audit does not exclude computed, table-relative, Thumb or indirect consumers. No path text, file content, extracted resource or camera/storage operation is included."
 }

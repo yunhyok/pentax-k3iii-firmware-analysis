@@ -45,6 +45,100 @@ def all_mov_pairs(rtos):
     return pairs
 
 
+def _next_call_target(rtos, address):
+    """Return the first direct call target after an address."""
+    from capstone import CS_ARCH_ARM, CS_GRP_CALL, CS_MODE_ARM, Cs
+    from capstone.arm import ARM_OP_IMM
+
+    offset = address + 4 - namespace.RTOS_BASE
+    machine = Cs(CS_ARCH_ARM, CS_MODE_ARM)
+    machine.detail = True
+    for instruction in machine.disasm(rtos[offset:offset + 48], address + 4):
+        if instruction.group(CS_GRP_CALL):
+            require(instruction.operands and instruction.operands[0].type == ARM_OP_IMM,
+                    "direct interior-token call")
+            return instruction.operands[0].imm & ~1
+    raise ValueError("drive path residuals: missing interior-token call")
+
+
+def _pc_relative_reference_counts(rtos, targets):
+    """Count A32 ADD/SUB addresses formed directly from the program counter."""
+    from capstone import CS_ARCH_ARM, CS_MODE_ARM, Cs
+    from capstone.arm import ARM_OP_IMM, ARM_OP_REG, ARM_REG_PC
+
+    counts = Counter()
+    machine = Cs(CS_ARCH_ARM, CS_MODE_ARM)
+    machine.detail = True
+    for instruction in machine.disasm(rtos, namespace.RTOS_BASE):
+        if not instruction.mnemonic.startswith(("add", "sub")):
+            continue
+        operands = instruction.operands
+        if (len(operands) < 3 or operands[1].type != ARM_OP_REG
+                or operands[1].reg != ARM_REG_PC or operands[2].type != ARM_OP_IMM):
+            continue
+        delta = operands[2].imm if instruction.mnemonic.startswith("add") else -operands[2].imm
+        value = (instruction.address + 8 + delta) & 0xFFFFFFFF
+        if value in targets:
+            counts[value] += 1
+    return counts
+
+
+def _probe_tail_token_compare(rtos, token_address, token_bytes):
+    """Execute the original Thumb string comparison on four synthetic variants."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_THUMB, Uc
+    from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
+                                   UC_ARM_REG_R1, UC_ARM_REG_SP,
+                                   UC_CPU_ARM_CORTEX_A15)
+
+    token_offset = token_address - namespace.RTOS_BASE
+    token = bytes(rtos[token_offset:token_offset + token_bytes])
+    require(len(token) == token_bytes and rtos[token_offset + token_bytes] == 0,
+            "tail token boundary")
+    require(token and 65 <= token[0] <= 90, "case-change token input")
+    cases = {
+        "exact_copy_zero": token + b"\0",
+        "case_changed_nonzero": bytes([token[0] + 32]) + token[1:] + b"\0",
+        "longer_positive": token + b"X\0",
+        "shorter_negative": token[:-1] + b"\0",
+    }
+    results = {}
+    for label, candidate in cases.items():
+        machine = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x10000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(0x10000000, candidate)
+        machine.reg_write(UC_ARM_REG_R0, 0x10000000)
+        machine.reg_write(UC_ARM_REG_R1, token_address)
+        machine.reg_write(UC_ARM_REG_SP, 0x1000F000)
+        machine.reg_write(UC_ARM_REG_LR, 0x1000FF01)
+
+        def stop_at_return(uc, address, size, data):
+            if address == 0x1000FF00:
+                uc.emu_stop()
+
+        machine.hook_add(UC_HOOK_CODE, stop_at_return)
+        machine.emu_start(0x526AC5E9, 0x1000FF00, count=1000)
+        require(machine.reg_read(UC_ARM_REG_PC) == 0x1000FF00,
+                "tail token comparison return")
+        value = machine.reg_read(UC_ARM_REG_R0)
+        results[label] = value - (1 << 32) if value & 0x80000000 else value
+
+    require(results["exact_copy_zero"] == 0, "exact tail token comparison")
+    require(results["case_changed_nonzero"] != 0, "case-sensitive tail token comparison")
+    require(results["longer_positive"] > 0 and results["shorter_negative"] < 0,
+            "tail token length comparisons")
+    return {
+        "executed_cases": len(results),
+        "exact_copy_zero": True,
+        "case_changed_nonzero": True,
+        "longer_positive": True,
+        "shorter_negative": True,
+        "scope": "Original Thumb comparison routine; token bytes are deliberately not reported.",
+    }
+
+
 def probe_extra_drive_transfer(rtos, path_address):
     """Run one original basic block with modeled file services."""
     from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
@@ -126,6 +220,219 @@ def probe_extra_drive_transfer(rtos, path_address):
     }
 
 
+def probe_extra_drive_normal_gate(rtos, path_address):
+    """Execute the normal conditional branch that surrounds the transfer block."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC,
+                                   UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+                                   UC_ARM_REG_R3, UC_ARM_REG_R8, UC_ARM_REG_R10,
+                                   UC_ARM_REG_R11, UC_ARM_REG_SP,
+                                   UC_CPU_ARM_CORTEX_A15)
+
+    frame, holder, file_object, vtable = 0x10020000, 0x10020100, 0x10020200, 0x10020300
+    source, input_object, stack, stop = 0x10021000, 0x10023000, 0x1004E000, 0x52551AB0
+    services = {
+        "open": 0x10022000,
+        "close": 0x10022004,
+        "read": 0x10022008,
+        "transfer": 0x1002200C,
+        "size": 0x10022010,
+    }
+    byte_count = 37
+    case_rows = []
+
+    for gate_result in (0, 1):
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x60000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(holder + 0x14, pack("<I", file_object))
+        machine.mem_write(file_object, pack("<I", vtable))
+        machine.mem_write(vtable + 0x20, pack("<I", services["open"]))
+        machine.mem_write(vtable + 0x24, pack("<I", services["close"]))
+        machine.mem_write(vtable + 0x28, pack("<I", services["read"]))
+        machine.mem_write(vtable + 0x2C, pack("<I", services["transfer"]))
+        machine.mem_write(vtable + 0x34, pack("<I", services["size"]))
+        events = []
+
+        def return_from_service(uc, value=0):
+            uc.reg_write(UC_ARM_REG_R0, value)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+        def hook(uc, address, size, data):
+            if address == stop:
+                uc.emu_stop()
+            elif address == 0x52F394EC:
+                return_from_service(uc, input_object)
+            elif address == 0x52F450E0:
+                events.append(("gate", gate_result))
+                return_from_service(uc, gate_result)
+            elif address in (0x530FCED4, 0x52F4FD28, 0x52F4FD40, 0x530FFA40):
+                return_from_service(uc)
+            elif address == 0x52F3F764:
+                return_from_service(uc, holder)
+            elif address == 0x52F45218:
+                return_from_service(uc, 0x10024000)
+            elif address == 0x52F4F224:
+                uc.mem_write(frame - 0x88, pack("<I", 1))
+                uc.mem_write(frame - 0x80, pack("<I", byte_count))
+                return_from_service(uc)
+            elif address == 0x52F39624:
+                events.append(("release_input", uc.reg_read(UC_ARM_REG_R0)))
+                return_from_service(uc)
+            elif address == 0x530F2668:
+                return_from_service(uc, source)
+            elif address == 0x530F26A4:
+                events.append(("release_source", uc.reg_read(UC_ARM_REG_R0)))
+                return_from_service(uc)
+            elif address == services["open"]:
+                path = uc.reg_read(UC_ARM_REG_R1)
+                handle = 0x3333 if path == path_address else 0x2222
+                events.append(("extra_open" if path == path_address else "source_open",
+                               uc.reg_read(UC_ARM_REG_R2)))
+                uc.mem_write(uc.reg_read(UC_ARM_REG_R3), pack("<I", handle))
+                return_from_service(uc, 1)
+            elif address == services["size"]:
+                events.append(("source_size", uc.reg_read(UC_ARM_REG_R1)))
+                uc.mem_write(uc.reg_read(UC_ARM_REG_R2), pack("<I", byte_count))
+                return_from_service(uc, 1)
+            elif address == services["read"]:
+                count = uc.reg_read(UC_ARM_REG_R3)
+                events.append(("source_read", uc.reg_read(UC_ARM_REG_R1), count))
+                uc.mem_write(uc.reg_read(UC_ARM_REG_R2), b"R" * count)
+                return_from_service(uc, 1)
+            elif address == services["transfer"]:
+                events.append(("extra_transfer", uc.reg_read(UC_ARM_REG_R1),
+                               uc.reg_read(UC_ARM_REG_R3)))
+                return_from_service(uc, 1)
+            elif address == services["close"]:
+                handle = uc.reg_read(UC_ARM_REG_R1)
+                events.append(("extra_close" if handle == 0x3333 else "source_close", handle))
+                return_from_service(uc, 1)
+
+        machine.hook_add(UC_HOOK_CODE, hook)
+        machine.reg_write(UC_ARM_REG_CPSR, 0x10)
+        machine.reg_write(UC_ARM_REG_SP, stack)
+        machine.reg_write(UC_ARM_REG_LR, 0x1004F000)
+        machine.reg_write(UC_ARM_REG_R8, 0)
+        machine.reg_write(UC_ARM_REG_R10, 0)
+        machine.reg_write(UC_ARM_REG_R11, frame)
+        machine.emu_start(0x52551A30, stop, count=2000)
+        require(machine.reg_read(UC_ARM_REG_PC) == stop, "normal gate continuation")
+        case_rows.append((gate_result, events))
+
+    zero_events = [event[0] for event in case_rows[0][1]]
+    nonzero_events = [event[0] for event in case_rows[1][1]]
+    file_sequence = [name for name in nonzero_events
+                     if name not in ("gate", "release_source", "release_input")]
+    require(zero_events == ["gate", "release_input"], "zero gate skips file services")
+    require(file_sequence == ["source_open", "source_size", "source_read", "source_close",
+                              "extra_open", "extra_transfer", "extra_close"],
+            "nonzero gate file-service sequence")
+    transfer = next(event for event in case_rows[1][1] if event[0] == "extra_transfer")
+    require(transfer[1:] == (0x3333, byte_count), "normal gate transfer arguments")
+    return {
+        "executed_gate_cases": 2,
+        "zero_gate_file_service_calls": 0,
+        "nonzero_gate_service_sequence": file_sequence,
+        "nonzero_gate_transfer_uses_modeled_handle_and_count": True,
+        "normal_continuation_rejoined_cases": 2,
+        "scope": (
+            "Original conditional branch and file-service blocks with modeled helpers. A nonzero "
+            "modeled helper return selects the branch; its real producer condition, mounting, file "
+            "existence and camera behavior remain unverified."
+        ),
+    }
+
+
+def probe_extra_drive_gate_helper(rtos):
+    """Execute the helper that supplies the normal transfer-branch condition."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC,
+                                   UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+                                   UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_A15)
+
+    holder, file_object, vtable = 0x10010000, 0x10010100, 0x10010200
+    probe_service, result_service = 0x10012000, 0x10012004
+    stack, stop = 0x1004E000, 0x1004F000
+    cases = [(0, 1, 7), (1, 0, 7), (1, 1, 0), (1, 1, 7)]
+    rows = []
+
+    for predicate, probe_result, final_result in cases:
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x60000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(holder + 0x14, pack("<I", file_object))
+        machine.mem_write(file_object, pack("<I", vtable))
+        machine.mem_write(vtable + 0x84, pack("<I", probe_service))
+        machine.mem_write(vtable + 0x14, pack("<I", result_service))
+        events = []
+
+        def return_from_service(uc, value):
+            uc.reg_write(UC_ARM_REG_R0, value)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+        def hook(uc, address, size, data):
+            if address == stop:
+                uc.emu_stop()
+            elif address == 0x5327F6B0:
+                return_from_service(uc, 0x10020000)
+            elif address == 0x5327F710:
+                require(uc.reg_read(UC_ARM_REG_R1) == 5, "gate helper selector")
+                return_from_service(uc, 0x10020100)
+            elif address == 0x53298400:
+                events.append("upstream_predicate")
+                return_from_service(uc, predicate)
+            elif address == 0x52F3F764:
+                return_from_service(uc, holder)
+            elif address == probe_service:
+                events.append("service_probe")
+                require(uc.reg_read(UC_ARM_REG_R2) == 0, "gate probe argument")
+                return_from_service(uc, probe_result)
+            elif address == result_service:
+                events.append("service_result")
+                require(uc.reg_read(UC_ARM_REG_R2) == 0, "gate result argument")
+                return_from_service(uc, final_result)
+
+        machine.hook_add(UC_HOOK_CODE, hook)
+        machine.reg_write(UC_ARM_REG_CPSR, 0x10)
+        machine.reg_write(UC_ARM_REG_SP, stack)
+        machine.reg_write(UC_ARM_REG_LR, stop)
+        machine.reg_write(UC_ARM_REG_R0, 0x10030000)
+        machine.reg_write(UC_ARM_REG_R1, 0x10030100)
+        machine.reg_write(UC_ARM_REG_R2, 0)
+        machine.emu_start(0x52F450E0, stop, count=200)
+        require(machine.reg_read(UC_ARM_REG_PC) == stop, "gate helper return")
+        rows.append({
+            "predicate": predicate,
+            "probe": probe_result,
+            "final_input": final_result,
+            "return": machine.reg_read(UC_ARM_REG_R0),
+            "events": events,
+        })
+
+    require([row["return"] for row in rows] == [0, 0, 0, 7], "gate helper returns")
+    require([row["events"] for row in rows] == [
+        ["upstream_predicate"],
+        ["upstream_predicate", "service_probe"],
+        ["upstream_predicate", "service_probe", "service_result"],
+        ["upstream_predicate", "service_probe", "service_result"],
+    ], "gate helper short circuit")
+    return {
+        "executed_cases": len(rows),
+        "return_values": [row["return"] for row in rows],
+        "short_circuit_event_counts": [len(row["events"]) for row in rows],
+        "nonzero_requires_upstream_predicate_probe_and_final_result": True,
+        "scope": (
+            "Original helper with modeled upstream selector and two virtual services. The fixed "
+            "service key and its real state are not reported or interpreted."
+        ),
+    }
+
+
 def verify(decoded):
     rtos = namespace._rtos(decoded)
     rows = namespace._path_rows(rtos)
@@ -155,16 +462,74 @@ def verify(decoded):
         }
         for drive in sorted({chr(paths[address][0]) for address in residual})
     }
+    interior_rows = {}
+    interior_addresses = {}
+    for address in residual:
+        path = paths[address]
+        references = [(low, high, value) for low, high, value in all_pairs
+                      if address < value < address + len(path)]
+        if not references:
+            continue
+        drive = chr(path[0])
+        values = {value for _, _, value in references}
+        require(len(values) == 1, "one interior token per residual path")
+        token_address = values.pop()
+        token_bytes = address + len(path) - token_address
+        require(rtos[token_address - namespace.RTOS_BASE + token_bytes] == 0,
+                "interior token terminator")
+        targets = Counter(_next_call_target(rtos, high) for _, high, _ in references)
+        if drive == "C":
+            require(targets == {0x533C105C: 3, 0x526AC3CC: 1},
+                    "C tail-token calls")
+            roles = {"bounded_length_calls": 3, "other_string_calls": 1}
+        elif drive == "I":
+            require(targets == {0x52F5972C: 1, 0x526AC5E8: 1},
+                    "I tail-token calls")
+            roles = {"registration_calls": 1, "exact_comparison_calls": 1}
+        else:
+            raise ValueError("drive path residuals: unexpected interior-token drive")
+        interior_rows[drive] = {
+            "path_literals": 1,
+            "token_bytes": token_bytes,
+            "movw_movt_references": len(references),
+            "token_is_nul_terminated_path_tail": True,
+            **roles,
+        }
+        interior_addresses[drive] = token_address
+
+    fixed = {address for address in residual if not FORMAT_RE.findall(paths[address])}
+    pc_relative = _pc_relative_reference_counts(rtos, fixed)
+    fixed_audit = {}
+    for address in sorted(fixed):
+        drive = chr(paths[address][0])
+        pointer = pack("<I", address)
+        fixed_audit[drive] = {
+            "literal_count": 1,
+            "unaligned_or_aligned_pointer_words": sum(
+                rtos[offset:offset + 4] == pointer for offset in range(len(rtos) - 3)),
+            "exact_a32_movw_movt": sum(value == address for _, _, value in all_pairs),
+            "a32_pc_relative_add_sub": pc_relative[address],
+        }
+
     extra_path = next(address for address, path in rows if path[0] == ord("W"))
     result = {
         "source": "verified K-3 Mark III 2.20 decoded image; firmware bytes are not distributed",
         "paths_outside_two_direct_reference_censuses": len(residual),
         "by_drive_and_literal_shape": shape,
         "paths_with_interior_movw_movt_value": sum(interior.values()),
+        "interior_tail_tokens": interior_rows,
+        "interior_tail_token_compare_probe": _probe_tail_token_compare(
+            rtos, interior_addresses["I"], interior_rows["I"]["token_bytes"]),
+        "fixed_literal_reference_audit": fixed_audit,
         "single_extra_drive_transfer_probe": probe_extra_drive_transfer(rtos, extra_path),
+        "extra_drive_normal_gate_probe": probe_extra_drive_normal_gate(rtos, extra_path),
+        "extra_drive_gate_helper_probe": probe_extra_drive_gate_helper(rtos),
         "scope": (
-            "Counts and modeled argument flow only. No path text, file content, extracted resource "
-            "or camera/storage operation is included."
+            "Counts, direct A32 reference forms and modeled argument flow only. Interior references "
+            "are independently terminated tail tokens, not references to whole path templates. "
+            "Absence from the fixed-literal audit does not exclude computed, table-relative, Thumb "
+            "or indirect consumers. No path text, file content, extracted resource or camera/storage "
+            "operation is included."
         ),
     }
     require(len(residual) == 22, "residual path count")
@@ -176,6 +541,26 @@ def verify(decoded):
         "I": {"format_templates": 4, "fixed_literals": 0, "format_specifiers": 4,
               "paths_with_interior_movw_movt_value": 1},
     }, "literal shapes")
+    require(interior_rows == {
+        "C": {"path_literals": 1, "token_bytes": 4, "movw_movt_references": 4,
+              "token_is_nul_terminated_path_tail": True, "bounded_length_calls": 3,
+              "other_string_calls": 1},
+        "I": {"path_literals": 1, "token_bytes": 3, "movw_movt_references": 2,
+              "token_is_nul_terminated_path_tail": True, "registration_calls": 1,
+              "exact_comparison_calls": 1},
+    }, "interior tail token roles")
+    require(fixed_audit == {
+        "A": {"literal_count": 1, "unaligned_or_aligned_pointer_words": 0,
+              "exact_a32_movw_movt": 0, "a32_pc_relative_add_sub": 0},
+        "C": {"literal_count": 1, "unaligned_or_aligned_pointer_words": 0,
+              "exact_a32_movw_movt": 0, "a32_pc_relative_add_sub": 0},
+    }, "fixed literal direct references")
+    require(result["extra_drive_normal_gate_probe"]["nonzero_gate_service_sequence"] == [
+        "source_open", "source_size", "source_read", "source_close",
+        "extra_open", "extra_transfer", "extra_close",
+    ], "normal extra-drive branch")
+    require(result["extra_drive_gate_helper_probe"]["return_values"] == [0, 0, 0, 7],
+            "extra-drive gate helper")
     return result
 
 
