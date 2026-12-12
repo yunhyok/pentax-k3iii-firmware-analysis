@@ -565,6 +565,25 @@ class ProgressTests(unittest.TestCase):
                           for row in consumers["boundary_cases"]],
                          [(0, 0, False), (16, 16, True), (32, 16, True)])
 
+        census = result["special_reference_census"]
+        self.assertEqual((census["special_objects"],
+                          census["object_address_constructions"],
+                          census["constructions_per_object"]), (16, 32, 2))
+        self.assertEqual(census["aligned_object_pointer_words"], 0)
+        self.assertEqual((census["primary_key_pointer_words"],
+                          census["primary_key_pointer_words_per_key"],
+                          census["primary_key_immediate_constructions"],
+                          census["primary_key_literal_bytes_each"],
+                          census["nul_terminated_key_literal_occurrences_per_key"]),
+                         (16, 1, 0, 15, 1))
+        self.assertEqual(census["direct_dispatcher_branches"], ["0x52eacf4c"])
+        self.assertEqual(census["direct_leaf_branches"], [])
+        self.assertEqual(census["leaf_pointer_words"], 16)
+        self.assertEqual([(row["role"], row["count"], row["first"], row["last"])
+                          for row in census["construction_regions"]],
+                         [("registry table stores", 16, "0x52eaf7f0", "0x52eaf940"),
+                          ("lazy constructor tail", 16, "0x52eb1444", "0x52eb1754")])
+
         salvage = result["invalid_payload_salvage"]
         self.assertEqual((salvage["local_index"], salvage["records_scanned"],
                           salvage["backup_key_objects"], salvage["records_installed"],

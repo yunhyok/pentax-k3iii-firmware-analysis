@@ -5539,6 +5539,39 @@
       ],
       "route": "primary-key size query, then min(reported bytes, 16) copy"
     },
+    "special_reference_census": {
+      "scan": "all 4-byte-aligned RTOS words",
+      "special_objects": 16,
+      "object_address_constructions": 32,
+      "constructions_per_object": 2,
+      "construction_regions": [
+        {
+          "role": "registry table stores",
+          "count": 16,
+          "first": "0x52eaf7f0",
+          "last": "0x52eaf940"
+        },
+        {
+          "role": "lazy constructor tail",
+          "count": 16,
+          "first": "0x52eb1444",
+          "last": "0x52eb1754"
+        }
+      ],
+      "aligned_object_pointer_words": 0,
+      "primary_key_pointer_words": 16,
+      "primary_key_pointer_words_per_key": 1,
+      "primary_key_immediate_constructions": 0,
+      "primary_key_literal_bytes_each": 15,
+      "nul_terminated_key_literal_occurrences_per_key": 1,
+      "direct_dispatcher_branches": [
+        "0x52eacf4c"
+      ],
+      "direct_leaf_branches": [],
+      "leaf_pointer_words": 16,
+      "leaf_pointer_role": "one +0x38 vtable entry per special object",
+      "interpretation": "No direct singleton or primary-key consumer was found outside registry metadata and construction. The shared leaf remains reachable through virtual dispatch; enumeration or derived-key consumers are not excluded by this census."
+    },
     "invalid_payload_salvage": {
       "entry": "0x52eaccdc",
       "local_index": 3,
@@ -5553,6 +5586,6 @@
       "special_records_installed": 0,
       "header_status_required": "0xa55a5aa5"
     },
-    "scope": "Original RTOS initialized-data copy, lazy adjustment-object constructors, three registry-table stores, per-object size methods, 32-byte record-header writer, manager table walker, parser, backup-collection dispatcher, special 16-byte leaf loader and invalid-payload salvage are executed. Guard/atexit, keyed size/copy and install services are modeled. Counts, payload-size returns, record boundaries and the special records' separate consumer are verified; actual adjustment values and effects, media contents, persistence, reset and camera behavior are not observed."
+    "scope": "Original RTOS initialized-data copy, lazy adjustment-object constructors, three registry-table stores, per-object size methods, 32-byte record-header writer, manager table walker, parser, backup-collection dispatcher, special 16-byte leaf loader and invalid-payload salvage are executed. A separate aligned-word decoder censuses direct object, dispatcher and leaf references. Guard/atexit, keyed size/copy and install services are modeled. Counts, payload-size returns, record boundaries and the special records' separate consumer are verified; actual adjustment values and effects, media contents, persistence, reset and camera behavior are not observed."
   }
 }

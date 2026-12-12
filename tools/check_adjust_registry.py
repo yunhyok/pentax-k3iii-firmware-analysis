@@ -407,6 +407,133 @@ def _special_record_consumers(u, objects, service_events):
     }
 
 
+def _special_reference_census(u, rtos, objects):
+    """Count static references without publishing object addresses or keys.
+
+    This deliberately uses a small independent ARM decoder rather than the
+    Unicorn execution above.  MOVW/MOVT pairs are accepted only when they use
+    the same register and are at most 0x80 bytes apart.  Scanning aligned words
+    over the complete RTOS is conservative: instruction-shaped data would be
+    counted too, not silently discarded.
+    """
+    special = [row for row in objects if 0x82 <= row["identifier"] <= 0x91]
+    addresses = {row["address"] for row in special}
+    primary_keys = {
+        unpack("<I", bytes(u.mem_read(row["address"] + 0x14, 4)))[0]
+        for row in special
+    }
+    require(len(primary_keys) == 16 and all(primary_keys),
+            "16 unique nonzero special primary keys")
+    leaf = 0x52EB776C
+    dispatcher = 0x52EABDC4
+    last_movw = {}
+    constructions = []
+    key_constructions = []
+    direct_branches = []
+    object_pointer_words = []
+    leaf_pointer_words = []
+
+    for offset in range(0, len(rtos) - 3, 4):
+        word = unpack_from("<I", rtos, offset)[0]
+        address = RTOS_BASE + offset
+        opcode = word & 0x0FF00000
+        register = (word >> 12) & 0xF
+        immediate = ((word >> 4) & 0xF000) | (word & 0xFFF)
+        if opcode == 0x03000000:  # MOVW
+            last_movw[register] = (address, immediate)
+        elif opcode == 0x03400000 and register in last_movw:  # MOVT
+            low_address, low = last_movw[register]
+            value = (immediate << 16) | low
+            if address - low_address <= 0x80 and value in addresses:
+                constructions.append((low_address, address, value))
+            if address - low_address <= 0x80 and value in primary_keys:
+                key_constructions.append((low_address, address, value))
+
+        # ARM B/BL immediate.  BL is the only direct transfer found here, but
+        # retain B as well so a future tail call cannot evade this census.
+        branch_opcode = (word >> 24) & 0xF
+        condition = word >> 28
+        if branch_opcode in (0xA, 0xB) and condition != 0xF:
+            displacement = word & 0xFFFFFF
+            if displacement & 0x800000:
+                displacement -= 1 << 24
+            target = (address + 8 + displacement * 4) & 0xFFFFFFFF
+            if target in (dispatcher, leaf):
+                direct_branches.append((address, target))
+
+        if word in addresses:
+            object_pointer_words.append(address)
+        if word == leaf:
+            leaf_pointer_words.append(address)
+
+    require(len(constructions) == 32, "two static constructions per special object")
+    per_object = Counter(value for _, _, value in constructions)
+    require(set(per_object.values()) == {2} and len(per_object) == 16,
+            "special object construction multiplicity")
+    require(not object_pointer_words, "no aligned special-object pointer words")
+    require(direct_branches == [(0x52EACF4C, dispatcher)],
+            "single direct branch reaches the special collection dispatcher")
+    require(len(leaf_pointer_words) == 16,
+            "shared special leaf occurs once in each special vtable")
+
+    key_pointer_counts = Counter(
+        word for offset in range(0, len(rtos) - 3, 4)
+        if (word := unpack_from("<I", rtos, offset)[0]) in primary_keys
+    )
+    require(not key_constructions and len(key_pointer_counts) == 16 and
+            set(key_pointer_counts.values()) == {1},
+            "each special primary-key pointer occurs once and is never constructed")
+    key_literal_occurrences = []
+    key_lengths = []
+    for pointer in primary_keys:
+        offset = pointer - RTOS_BASE
+        require(0 <= offset < len(rtos), "special primary key points inside RTOS")
+        end = rtos.find(b"\0", offset, offset + 0x40)
+        require(end != -1, "special primary key is NUL terminated")
+        literal = rtos[offset:end + 1]
+        key_lengths.append(len(literal) - 1)
+        key_literal_occurrences.append(rtos.count(literal))
+    require(set(key_lengths) == {15} and set(key_literal_occurrences) == {1},
+            "each private key literal is 15 bytes and occurs once")
+
+    store = [(start, end) for start, end, _ in constructions
+             if 0x52EAF000 <= start < 0x52EB0000]
+    constructors = [(start, end) for start, end, _ in constructions
+                    if 0x52EB0000 <= start < 0x52EB2000]
+    require(len(store) == len(constructors) == 16,
+            "special references split between table stores and constructors")
+    return {
+        "scan": "all 4-byte-aligned RTOS words",
+        "special_objects": 16,
+        "object_address_constructions": len(constructions),
+        "constructions_per_object": 2,
+        "construction_regions": [
+            {"role": "registry table stores", "count": len(store),
+             "first": hex(min(start for start, _ in store)),
+             "last": hex(max(end for _, end in store))},
+            {"role": "lazy constructor tail", "count": len(constructors),
+             "first": hex(min(start for start, _ in constructors)),
+             "last": hex(max(end for _, end in constructors))},
+        ],
+        "aligned_object_pointer_words": len(object_pointer_words),
+        "primary_key_pointer_words": sum(key_pointer_counts.values()),
+        "primary_key_pointer_words_per_key": 1,
+        "primary_key_immediate_constructions": len(key_constructions),
+        "primary_key_literal_bytes_each": 15,
+        "nul_terminated_key_literal_occurrences_per_key": 1,
+        "direct_dispatcher_branches": [hex(site) for site, target in direct_branches
+                                       if target == dispatcher],
+        "direct_leaf_branches": [hex(site) for site, target in direct_branches
+                                 if target == leaf],
+        "leaf_pointer_words": len(leaf_pointer_words),
+        "leaf_pointer_role": "one +0x38 vtable entry per special object",
+        "interpretation": "No direct singleton or primary-key consumer was found "
+                          "outside registry metadata and construction. The shared leaf "
+                          "remains reachable through virtual dispatch; enumeration or "
+                          "derived-key consumers are not excluded by this census.",
+    }
+
+
 def _parser_routes(u, objects, service_events):
     magic = 0xA55A5AA5
     service = BACKING + 0x800
@@ -525,6 +652,7 @@ def verify(decoded):
 
     objects = _metadata(u, tables)
     special_consumers = _special_record_consumers(u, objects, service_events)
+    special_references = _special_reference_census(u, rtos, objects)
     unique_tags, walker_records = _record_headers(u, objects, tables)
     parser = _parser_routes(u, objects, service_events)
     salvage = _salvage_route(u, objects, service_events)
@@ -576,11 +704,14 @@ def verify(decoded):
         },
         "record_parser": parser,
         "special_record_consumers": special_consumers,
+        "special_reference_census": special_references,
         "invalid_payload_salvage": salvage,
         "scope": "Original RTOS initialized-data copy, lazy adjustment-object constructors, "
                  "three registry-table stores, per-object size methods, 32-byte record-header "
                  "writer, manager table walker, parser, backup-collection dispatcher, special "
-                 "16-byte leaf loader and invalid-payload salvage are executed. Guard/atexit, "
+                 "16-byte leaf loader and invalid-payload salvage are executed. A separate "
+                 "aligned-word decoder censuses direct object, dispatcher and leaf references. "
+                 "Guard/atexit, "
                  "keyed size/copy and install services are modeled. Counts, payload-size "
                  "returns, record boundaries and the special records' separate consumer are "
                  "verified; actual adjustment values and effects, media contents, persistence, "
