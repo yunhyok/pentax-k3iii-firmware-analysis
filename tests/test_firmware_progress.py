@@ -888,6 +888,43 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(third["status_snapshot"]["read_offsets"], [0, 4])
         self.assertEqual(third["response_0x42"]["read_offsets"], [0, 4, 8])
 
+    def test_drive_path_namespace_aggregates(self):
+        paths = self.data["drive_path_namespace"]
+        order = paths["drives_in_fdrvpara_order"]
+        self.assertEqual(order, [row["drive"] for row in self.data["parameters"]["FDRVPARA"]["volumes"]])
+        self.assertEqual(paths["drive_letters_not_in_fdrvpara"], ["C", "I", "W"])
+        report_order = order + paths["drive_letters_not_in_fdrvpara"]
+        self.assertEqual(sorted(drive for drive in report_order
+                                if paths["by_drive"][drive]["path_literals"]),
+                         paths["observed_drive_letters"])
+        self.assertEqual(sum(paths["by_drive"][drive]["path_literals"] for drive in report_order),
+                         paths["path_literals"])
+        for drive in report_order:
+            row = paths["by_drive"][drive]
+            self.assertEqual(row["root"] + row["nested"], row["path_literals"])
+            self.assertEqual(sum(row["extensions"].values()), row["path_literals"])
+
+        aligned = paths["aligned_pointer_words"]
+        immediate = paths["movw_movt"]
+        union = paths["direct_reference_union"]
+        self.assertEqual(sum(aligned["location_group_sizes"]), aligned["references"])
+        self.assertEqual(aligned["references"], aligned["unique_paths"])
+        self.assertEqual(sum(aligned["by_drive"].values()), aligned["unique_paths"])
+        self.assertEqual(sum(immediate["by_drive_references"].values()), immediate["references"])
+        self.assertEqual(sum(immediate["by_drive_unique_paths"].values()), immediate["unique_paths"])
+        self.assertEqual(sum(union["by_drive"].values()), union["unique_paths"])
+        self.assertEqual(union["unique_paths"],
+                         aligned["unique_paths"] + immediate["unique_paths"])
+        self.assertEqual(union["unique_paths"] + union["not_in_two_censuses"],
+                         paths["path_literals"])
+        probe = paths["paired_reader_probe"]
+        self.assertEqual(probe["matched_casefolded_suffix_pairs"], 12)
+        self.assertEqual(probe["executed_cases"], probe["successful_returns"])
+        self.assertEqual(probe["open_uses_first_path_argument"], probe["executed_cases"])
+        self.assertEqual(probe["second_path_argument_not_forwarded_to_open"],
+                         probe["executed_cases"])
+        self.assertEqual(probe["service_sequence"], ["open", "read", "close"])
+
     def test_auxiliary_startup(self):
         p = self.data["peripherals"]
         self.assertEqual(p["decoded_sha256"], work.SHA)
