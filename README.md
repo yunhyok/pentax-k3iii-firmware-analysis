@@ -23,6 +23,8 @@
 
 세 기종을 나란히 비교한 현황은 [세 기종 연구 본부](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/research-program.html)에 있습니다.
 
+**펌웨어 구조 정정** — 개요 그림 오른쪽의 미해석 구간 4,841,096바이트를 모두 분류했습니다. RES 헤더의 36은 파일 수입니다. 글꼴 12개, JPEG 15개, WAV 5개, 비프음 3개, 셸 스크립트 1개의 경계와 내용을 원본 ARM 읽기 코드로 대조했습니다. [구조와 검증 방법](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#res-files) · [파일별 측정 결과](analysis/res-files.json) · [검증 도구](tools/check_res_files.py)
+
 ## 문서 안내
 
 [Cross Processing 프리셋 세 기종 비교](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-presets)에서 RGB 표 선택 순서와 채널별 감마 계산을 확인할 수 있습니다. K-3 Mark III와 K-3 II는 프리셋 세 개에 대응하는 입력에서 R·G·B·Y 곡선 3,072개 값이 일치했습니다.

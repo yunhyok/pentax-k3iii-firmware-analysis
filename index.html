@@ -90,7 +90,7 @@
 <div class="dg-scroll">
 <svg class="dg" viewBox="0 0 800 250" role="img" aria-labelledby="dg-pack-title dg-pack-desc">
 <title id="dg-pack-title">압축을 푼 K-3 Mark III 펌웨어의 레코드 배치</title>
-<desc id="dg-pack-desc">78,683,892바이트를 가로 막대 하나로 나타냈습니다. 앞에서부터 설정 값과 초기 부팅 코드 M0·BOOT가 아주 작게 있고, 이어서 RTOS 약 25.5메가바이트, DSP 약 4.2메가바이트, LINUX 약 3.1메가바이트, INITFS 약 14.5메가바이트, 작은 레코드 SRIC·CPU·SHELLCMD, ICONBIN 약 26.2메가바이트, 마지막으로 용도를 해석하지 못한 약 4.8메가바이트가 있습니다.</desc>
+<desc id="dg-pack-desc">78,683,892바이트를 가로 막대 하나로 나타냈습니다. 앞에서부터 설정 값과 초기 부팅 코드 M0·BOOT가 아주 작게 있고, 이어서 RTOS 약 25.5메가바이트, DSP 약 4.2메가바이트, LINUX 약 3.1메가바이트, INITFS 약 14.5메가바이트, 작은 레코드 SRIC·CPU·SHELLCMD, ICONBIN 약 26.2메가바이트, FDRVPARA, 마지막으로 글꼴·화면 이미지·소리·스크립트 36개가 들어 있는 RES 약 4.8메가바이트가 있습니다.</desc>
 <rect class="b mute" x="8" y="60" width="2" height="74"/>
 <rect class="b key" x="10" y="60" width="254" height="74"/>
 <text class="t mid" x="137" y="92">RTOS</text>
@@ -104,7 +104,8 @@
 <rect class="b" x="483" y="60" width="261" height="74"/>
 <text class="t mid" x="613" y="92">ICONBIN</text>
 <text class="s mid" x="613" y="113">약 26.2MB · 화면 아이콘</text>
-<rect class="b open" x="744" y="60" width="48" height="74"/>
+<rect class="b" x="744" y="60" width="48" height="74"/>
+<text class="t mid" x="768" y="102">RES</text>
 
 <path class="e" d="M9 60V40"/>
 <text class="n" x="8" y="30">설정 값 · M0 · BOOT (초기 부팅 코드, 합쳐서 약 0.1MB)</text>
@@ -120,11 +121,12 @@
 <path class="e" d="M408 134V160"/>
 <text class="n mid" x="424" y="176">Linux 초기 파일시스템</text>
 <path class="e" d="M768 134V160"/>
-<text class="n end" x="792" y="176">해석하지 못한 영역</text>
-<text class="n end" x="792" y="192">약 4.8MB</text>
+<text class="n end" x="792" y="176">글꼴·화면·소리 등</text>
+<text class="n end" x="792" y="192">36개 파일 · 약 4.8MB</text>
 </svg>
 </div>
-<ul class="dg-legend"><li><i class="key"></i>이 연구가 가장 많이 다룬 부분</li><li><i></i>구조를 확인한 레코드</li><li><i class="open"></i>용도를 확인하지 못한 영역</li></ul>
+<ul class="dg-legend"><li><i class="key"></i>이 연구가 가장 많이 다룬 부분</li><li><i></i>구조를 확인한 레코드</li></ul>
+<p>오른쪽 <a href="analysis/firmware-structure.html#res-files">RES에는 파일 36개</a>가 있습니다. 한국어를 포함한 글꼴 12개가 약 81%를 차지합니다. 나머지는 화면용 JPEG 15개, 효과음과 비프음 8개, 셸 스크립트 1개입니다.</p>
 </figure>
 
 <div class="two">
