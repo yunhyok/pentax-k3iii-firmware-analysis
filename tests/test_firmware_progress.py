@@ -550,6 +550,29 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(cases, {"flag_zero": 187, "status_magic": 187,
                                  "payload_magic": 187, "neither_magic": 0})
 
+        consumers = result["special_record_consumers"]
+        self.assertEqual((consumers["local_index"], consumers["objects_dispatched"],
+                          consumers["special_objects_dispatched"]), (3, 25, 16))
+        self.assertEqual((consumers["backup_collector_callsite"],
+                          consumers["collection_dispatcher"],
+                          consumers["vtable_slot"],
+                          consumers["special_load_method"]),
+                         ("0x52eacf4c", "0x52eabdc4", "+0x38", "0x52eb776c"))
+        self.assertEqual((consumers["unique_primary_keys"],
+                          consumers["zero_backup_keys"],
+                          consumers["modeled_nonzero_backing_destinations"]), (16, 16, 16))
+        self.assertEqual([(row["available_bytes"], row["copy_bytes"], row["return"])
+                          for row in consumers["boundary_cases"]],
+                         [(0, 0, False), (16, 16, True), (32, 16, True)])
+
+        salvage = result["invalid_payload_salvage"]
+        self.assertEqual((salvage["local_index"], salvage["records_scanned"],
+                          salvage["backup_key_objects"], salvage["records_installed"],
+                          salvage["special_records_installed"]), (3, 25, 3, 3, 0))
+        self.assertEqual(salvage["backup_key_identifiers"],
+                         ["0x14", "0x65", "0x69"])
+        self.assertEqual(salvage["header_status_required"], "0xa55a5aa5")
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]

@@ -1,11 +1,11 @@
 """Verify the K-3 III 2.20 adjustment-object registry and record layout.
 
 The original RTOS initialized-data copy, lazy object constructors, registry
-table stores, record-size methods, record-header writer and manager table
-walker and parser are executed.  Guard acquisition, atexit registration, the
-backing values read by object methods and tag-install services are modeled.
-No adjustment payload, firmware write, device access or camera operation is
-performed.
+table stores, record-size methods, record-header writer, manager table walker,
+parser and per-object load dispatcher are executed.  Guard acquisition, atexit
+registration, the backing values read by object methods and storage services
+are modeled.  No adjustment payload, firmware write, device access or camera
+operation is performed.
 """
 import argparse
 from collections import Counter
@@ -147,6 +147,10 @@ def _initialize(rtos):
             tag = bytes(uc.mem_read(pointer, 16)).split(b"\0", 1)[0]
             service_events.append(("lookup", tag))
             _return(uc)
+        elif address == 0x52FF83D0:  # backup-key lookup/prepare
+            from unicorn.arm_const import UC_ARM_REG_R1
+            service_events.append(("backup_probe", uc.reg_read(UC_ARM_REG_R1)))
+            _return(uc)
         elif address == 0x52FF8874:  # service record install
             from unicorn.arm_const import (UC_ARM_REG_R1, UC_ARM_REG_R2,
                                            UC_ARM_REG_R3)
@@ -264,6 +268,145 @@ def _record_headers(u, objects, tables):
     return len(tags), walker_records
 
 
+def _special_record_consumers(u, objects, service_events):
+    """Replay the backup collector's local-3 dispatch and special leaf loader."""
+    from unicorn import UC_HOOK_CODE
+    from unicorn.arm_const import (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+                                   UC_ARM_REG_R3)
+
+    local3 = [row for row in objects if row["local_index"] == 3]
+    special = [row for row in local3 if 0x82 <= row["identifier"] <= 0x91]
+    by_address = {row["address"]: row for row in local3}
+    load_methods = {
+        row["address"]: unpack(
+            "<I", bytes(u.mem_read(row["vtable"] + 0x38, 4)))[0]
+        for row in local3
+    }
+    require(len(local3) == 25 and len(special) == 16,
+            "local-3 and special object counts")
+    require({load_methods[row["address"]] for row in special} == {0x52EB776C},
+            "special objects share their load method")
+    require(sum(method == 0x52EB776C for method in load_methods.values()) == 16,
+            "special load method is exclusive to the 16-record window")
+    callsite = 0x52EACF4C
+    instruction = unpack("<I", bytes(u.mem_read(callsite, 4)))[0]
+    displacement = instruction & 0xFFFFFF
+    if displacement & 0x800000:
+        displacement -= 0x1000000
+    require((instruction >> 24) & 0xF == 0xB and
+            (callsite + 8 + displacement * 4) & 0xFFFFFFFF == 0x52EABDC4,
+            "backup collector direct call to per-object dispatcher")
+
+    # Replay the original dispatcher.  Its virtual leaves are intercepted so
+    # this pass cannot touch a resource or device service.
+    dispatch = []
+    method_entries = set(load_methods.values())
+
+    def dispatch_hook(uc, address, size, data):
+        if address not in method_entries:
+            return
+        object_address = uc.reg_read(UC_ARM_REG_R0)
+        row = by_address.get(object_address)
+        require(row is not None and load_methods[object_address] == address,
+                "dispatcher object/method pair")
+        dispatch.append(row["identifier"])
+        _return(uc, 1)
+
+    hook = u.hook_add(UC_HOOK_CODE, dispatch_hook,
+                      begin=min(method_entries), end=max(method_entries))
+    require(_call(u, 0x52EABDC4, MANAGER, 3, limit=200000) == 1,
+            "successful-load per-object dispatcher return")
+    u.hook_del(hook)
+    require(dispatch == [row["identifier"] for row in local3],
+            "successful-load dispatcher table order")
+
+    # Execute the shared special leaf with modeled size/copy services.  Keys
+    # and destinations remain private; only their counts and route are emitted.
+    holder = BACKING + 0x800
+    service = BACKING + 0x900
+    u.mem_write(holder + 4, pack("<I", service))
+    for number, row in enumerate(special):
+        u.mem_write(row["address"] + 0x1C,
+                    pack("<I", BACKING + 0xA00 + number * 0x20))
+    current_size = [16]
+    leaf_events = []
+
+    def leaf_hook(uc, address, size, data):
+        if address == 0x52FEE52C:  # adjustment service singleton
+            _return(uc, holder)
+        elif address == 0x52FF7D10:  # available bytes for key
+            leaf_events.append(("size", uc.reg_read(UC_ARM_REG_R1),
+                                uc.reg_read(UC_ARM_REG_R2)))
+            _return(uc, current_size[0])
+        elif address == 0x52FF6FA4:  # keyed copy into object backing
+            leaf_events.append(("copy", uc.reg_read(UC_ARM_REG_R1),
+                                uc.reg_read(UC_ARM_REG_R2),
+                                uc.reg_read(UC_ARM_REG_R3)))
+            _return(uc, 1)
+
+    hook = u.hook_add(UC_HOOK_CODE, leaf_hook)
+    first = special[0]
+    boundary_cases = []
+    for available in (0, 16, 32):
+        current_size[0] = available
+        leaf_events.clear()
+        result = _call(u, 0x52EB776C, first["address"], limit=2000)
+        copies = [event for event in leaf_events if event[0] == "copy"]
+        require(len([event for event in leaf_events if event[0] == "size"]) == 1,
+                "special leaf size query")
+        expected_copy = [] if available == 0 else [min(available, 16)]
+        require([event[3] for event in copies] == expected_copy,
+                "special leaf 16-byte cap")
+        require(bool(result) == bool(available), "special leaf boundary result")
+        boundary_cases.append({"available_bytes": available,
+                               "copy_bytes": expected_copy[0] if expected_copy else 0,
+                               "return": bool(result)})
+
+    current_size[0] = 16
+    keys = set()
+    destinations = set()
+    for row in special:
+        leaf_events.clear()
+        require(_call(u, 0x52EB776C, row["address"], limit=2000) == 1,
+                "special leaf return")
+        require(len(leaf_events) == 2, "special leaf service count")
+        size_event, copy_event = leaf_events
+        require(size_event[0] == "size" and copy_event[0] == "copy",
+                "special leaf service order")
+        key = size_event[1]
+        primary_key, backup_key, destination = unpack(
+            "<3I", bytes(u.mem_read(row["address"] + 0x14, 12)))
+        require(key == primary_key == copy_event[1] and key != 0,
+                "special leaf primary key")
+        require(backup_key == 0, "special leaf has no backup key")
+        require(destination == copy_event[2] and destination != 0,
+                "special leaf backing destination")
+        keys.add(key)
+        destinations.add(destination)
+    u.hook_del(hook)
+    require(len(keys) == 16 and len(destinations) == 16,
+            "special keys and backing destinations are unique")
+
+    service_events.clear()
+    return {
+        "backup_collector_callsite": "0x52eacf4c",
+        "collection_dispatcher": "0x52eabdc4",
+        "local_index": 3,
+        "objects_dispatched": len(dispatch),
+        "special_objects_dispatched": sum(0x82 <= value <= 0x91
+                                            for value in dispatch),
+        "vtable_slot": "+0x38",
+        "special_load_method": "0x52eb776c",
+        "unique_primary_keys": len(keys),
+        "zero_backup_keys": sum(
+            unpack("<I", bytes(u.mem_read(row["address"] + 0x18, 4)))[0] == 0
+            for row in special),
+        "modeled_nonzero_backing_destinations": len(destinations),
+        "boundary_cases": boundary_cases,
+        "route": "primary-key size query, then min(reported bytes, 16) copy",
+    }
+
+
 def _parser_routes(u, objects, service_events):
     magic = 0xA55A5AA5
     service = BACKING + 0x800
@@ -323,6 +466,48 @@ def _parser_routes(u, objects, service_events):
     }
 
 
+def _salvage_route(u, objects, service_events):
+    """Prove which local-3 records invalid-payload salvage can preserve."""
+    local3 = [row for row in objects if row["local_index"] == 3]
+    expected = []
+    for row in local3:
+        key = unpack("<I", bytes(u.mem_read(row["address"] + 0x18, 4)))[0]
+        if key:
+            expected.append((row, key))
+    require([row["identifier"] for row, _ in expected] == [0x14, 0x65, 0x69],
+            "three local-3 backup-key objects")
+
+    cursor = OUTPUT
+    u.mem_write(BACKING, pack("<I", 0xA55A5AA5) + bytes(0xFFC))
+    for row in local3:
+        u.mem_write(row["address"] + 0x1C, pack("<I", BACKING))
+    u.mem_write(MANAGER + 0x42C + 3 * 0x20, pack("<I", cursor))
+    _call(u, 0x52EAC6FC, MANAGER, 3, limit=200000)
+    length = sum(row["payload_bytes"] + 0x20 for row in local3)
+    u.mem_write(MANAGER + 0x428 + 3 * 0x20, pack("<I", length))
+    u.mem_write(MANAGER + 0x4A4, pack("<I", BACKING + 0x800))
+    service_events.clear()
+    _call(u, 0x52EACCDC, MANAGER, 3, limit=200000)
+    probes = [event for event in service_events if event[0] == "backup_probe"]
+    installs = [event for event in service_events if event[0] == "install"]
+    require([event[1] for event in probes] == [key for _, key in expected],
+            "salvage probes only backup-key objects")
+    require(len(installs) == 3, "salvage installs three backup-key records")
+    require(not any(0x82 <= row["identifier"] <= 0x91 for row, _ in expected),
+            "special window is not the backup salvage route")
+    service_events.clear()
+    return {
+        "entry": "0x52eaccdc",
+        "local_index": 3,
+        "records_scanned": len(local3),
+        "backup_key_objects": len(expected),
+        "backup_key_identifiers": [hex(row["identifier"]) for row, _ in expected],
+        "records_installed": len(installs),
+        "special_records_installed": 0,
+        "header_status_required": "0xa55a5aa5",
+    }
+
+
 def verify(decoded):
     rtos = _rtos(decoded)
     u, calls, service_events = _initialize(rtos)
@@ -339,8 +524,10 @@ def verify(decoded):
             "three registry table populations")
 
     objects = _metadata(u, tables)
+    special_consumers = _special_record_consumers(u, objects, service_events)
     unique_tags, walker_records = _record_headers(u, objects, tables)
     parser = _parser_routes(u, objects, service_events)
+    salvage = _salvage_route(u, objects, service_events)
     local_rows = []
     for local_index, capacity in enumerate(CAPACITIES):
         selected = [row for row in objects if row["local_index"] == local_index]
@@ -388,14 +575,16 @@ def verify(decoded):
             "manager_walker_boundary_match": True,
         },
         "record_parser": parser,
+        "special_record_consumers": special_consumers,
+        "invalid_payload_salvage": salvage,
         "scope": "Original RTOS initialized-data copy, lazy adjustment-object constructors, "
                  "three registry-table stores, per-object size methods, 32-byte record-header "
-                 "writer, manager table walker and record parser. Guard/atexit services, "
-                 "synthetic object backing values and tag-install services are modeled. "
-                 "Counts, payload-size returns, record headers, table order, boundaries and "
-                 "parser gates are verified; actual adjustment values and effects, the special "
-                 "records' later consumer, media contents, persistence, reset and camera "
-                 "behavior are not observed.",
+                 "writer, manager table walker, parser, backup-collection dispatcher, special "
+                 "16-byte leaf loader and invalid-payload salvage are executed. Guard/atexit, "
+                 "keyed size/copy and install services are modeled. Counts, payload-size "
+                 "returns, record boundaries and the special records' separate consumer are "
+                 "verified; actual adjustment values and effects, media contents, persistence, "
+                 "reset and camera behavior are not observed.",
     }
 
 

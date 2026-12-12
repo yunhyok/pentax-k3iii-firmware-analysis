@@ -5509,6 +5509,50 @@
       ],
       "ordinary_route": "tag lookup, then payload install"
     },
-    "scope": "Original RTOS initialized-data copy, lazy adjustment-object constructors, three registry-table stores, per-object size methods, 32-byte record-header writer, manager table walker and record parser. Guard/atexit services, synthetic object backing values and tag-install services are modeled. Counts, payload-size returns, record headers, table order, boundaries and parser gates are verified; actual adjustment values and effects, the special records' later consumer, media contents, persistence, reset and camera behavior are not observed."
+    "special_record_consumers": {
+      "backup_collector_callsite": "0x52eacf4c",
+      "collection_dispatcher": "0x52eabdc4",
+      "local_index": 3,
+      "objects_dispatched": 25,
+      "special_objects_dispatched": 16,
+      "vtable_slot": "+0x38",
+      "special_load_method": "0x52eb776c",
+      "unique_primary_keys": 16,
+      "zero_backup_keys": 16,
+      "modeled_nonzero_backing_destinations": 16,
+      "boundary_cases": [
+        {
+          "available_bytes": 0,
+          "copy_bytes": 0,
+          "return": false
+        },
+        {
+          "available_bytes": 16,
+          "copy_bytes": 16,
+          "return": true
+        },
+        {
+          "available_bytes": 32,
+          "copy_bytes": 16,
+          "return": true
+        }
+      ],
+      "route": "primary-key size query, then min(reported bytes, 16) copy"
+    },
+    "invalid_payload_salvage": {
+      "entry": "0x52eaccdc",
+      "local_index": 3,
+      "records_scanned": 25,
+      "backup_key_objects": 3,
+      "backup_key_identifiers": [
+        "0x14",
+        "0x65",
+        "0x69"
+      ],
+      "records_installed": 3,
+      "special_records_installed": 0,
+      "header_status_required": "0xa55a5aa5"
+    },
+    "scope": "Original RTOS initialized-data copy, lazy adjustment-object constructors, three registry-table stores, per-object size methods, 32-byte record-header writer, manager table walker, parser, backup-collection dispatcher, special 16-byte leaf loader and invalid-payload salvage are executed. Guard/atexit, keyed size/copy and install services are modeled. Counts, payload-size returns, record boundaries and the special records' separate consumer are verified; actual adjustment values and effects, media contents, persistence, reset and camera behavior are not observed."
   }
 }
