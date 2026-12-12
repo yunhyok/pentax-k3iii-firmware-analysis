@@ -531,6 +531,26 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(overlap["third_only"], [0, 0, 23, 1])
         self.assertEqual(overlap["all_zero"], overlap["before_restore"] + [0])
 
+    def test_sric_third_field_scope(self):
+        third = self.data["sric_third_field"]
+        self.assertEqual(third["startup_words"], [0, 0, 0])
+        self.assertEqual(len(third["direct_base_literal_offsets"]), 4)
+        producer = third["mean_producer"]
+        self.assertEqual(producer["result"], [34, -40, 0])
+        self.assertEqual([(e["offset"], e["bytes"]) for e in producer["write_events"]],
+                         [(0, 4), (4, 4)])
+        apply = third["staged_apply"]
+        self.assertEqual(apply["nonzero_write_offsets"], [0, 4])
+        self.assertEqual(apply["third_preserved_cases"], len(apply["cases"]))
+        for row in apply["cases"]:
+            self.assertEqual(row["result"][2], row["initial"][2])
+            if any(row["pending"]):
+                self.assertEqual(row["result"][:2], row["pending"][:2])
+            else:
+                self.assertEqual(row["result"], row["initial"])
+        self.assertEqual(third["status_snapshot"]["read_offsets"], [0, 4])
+        self.assertEqual(third["response_0x42"]["read_offsets"], [0, 4, 8])
+
     def test_auxiliary_startup(self):
         p = self.data["peripherals"]
         self.assertEqual(p["decoded_sha256"], work.SHA)

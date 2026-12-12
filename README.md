@@ -37,6 +37,8 @@
 
 **[SRIC 실행 이미지의 전환 조건](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-handoff)** — 첫 리셋부터 두 번째 프로그램 진입까지 실행하고 RAM 표지와 입력 비트의 영향을 구분했습니다. [자이로 필터 시험](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-samples)에서는 2,000번째 호출에 측정값과 보류값 중 무엇이 남는지 확인했습니다.
 
+**[SRIC 응답의 셋째 워드](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-third)** — 앞 두 워드는 4표본 평균 함수와 보류값 적용 경로가 갱신하지만, 셋째 워드는 초기화 후 조사한 경로에서 보존되고 0x42 응답에서만 읽혔습니다. 직접 주소 참조와 선택 실행 경로의 결론이며 물리적 의미와 간접 작성 가능성은 미확인입니다.
+
 **[SRIC RAM 초기화 경계](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-memory)** — 두 실행 이미지 모두 전개 구간 바로 뒤를 0으로 채우며, 그 끝이 각 초기 SP와 일치합니다. [공개 기록 전용 검증기](tools/check_sric_memory_layout.py)로 주소 관계를 재현할 수 있습니다.
 
 **DSP 4MiB 분석** — CEVA-CV 등록 항목 160개를 확인했습니다. 측광 센서와 라이브뷰의 딥러닝 요청, 합성 입력의 ARM 후처리, 개발용 화면의 Person·Bird 맵을 대조했습니다. DSP 자체의 추론과 실기 AF 반영 조건은 미확인입니다. [분석 결과와 한계](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#dsp) · [검증 기록](analysis/dsp.json) · [검증 도구](tools/check_dsp.py)

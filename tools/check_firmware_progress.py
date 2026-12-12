@@ -38,6 +38,7 @@ def analyze(decoded: bytes) -> dict:
     import check_sric_handoff
     import check_sric_link
     import check_sric_memory_layout
+    import check_sric_third_field
     import check_volume_layout
 
     maps = []
@@ -91,6 +92,8 @@ def analyze(decoded: bytes) -> dict:
     result["sric_handoff"] = check_sric_handoff.verify(decoded)
     gc.collect()
     result["sric_gyro_path"] = check_sric_gyro_path.verify(decoded)
+    gc.collect()
+    result["sric_third_field"] = check_sric_third_field.verify(decoded)
     gc.collect()
     result["paf_conversion"] = check_paf_conversion.verify(decoded)
     gc.collect()

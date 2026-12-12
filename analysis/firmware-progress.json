@@ -3937,5 +3937,135 @@
     ],
     "unique_after": 9,
     "scope": "Scale and two integer corrections, short type-3 path only. Grid of integer biases -25..25 and inputs 15, 25, 35."
+  },
+  "sric_third_field": {
+    "active_address": "0x20003930",
+    "startup_words": [
+      0,
+      0,
+      0
+    ],
+    "direct_base_literal_offsets": [
+      "0xcd44",
+      "0x12aac",
+      "0x12efc",
+      "0x16168"
+    ],
+    "mean_producer": {
+      "function": "0x12b62",
+      "histories": [
+        [
+          31,
+          33,
+          35,
+          37
+        ],
+        [
+          -43,
+          -41,
+          -39,
+          -37
+        ]
+      ],
+      "result": [
+        34,
+        -40,
+        0
+      ],
+      "write_events": [
+        {
+          "kind": "write",
+          "pc": "0x12b6e",
+          "offset": 0,
+          "bytes": 4
+        },
+        {
+          "kind": "write",
+          "pc": "0x12b7a",
+          "offset": 4,
+          "bytes": 4
+        }
+      ]
+    },
+    "staged_apply": {
+      "function": "0x12986",
+      "cases": [
+        {
+          "initial": [17, 19, 23],
+          "pending": [0, 0, 99],
+          "result": [0, 0, 23],
+          "status_low_two_bits": 3,
+          "write_offsets": [0, 4]
+        },
+        {
+          "initial": [1, 2, -17],
+          "pending": [0, 0, -1],
+          "result": [0, 0, -17],
+          "status_low_two_bits": 3,
+          "write_offsets": [0, 4]
+        },
+        {
+          "initial": [1, 2, 31],
+          "pending": [0, 0, 0],
+          "result": [1, 2, 31],
+          "status_low_two_bits": 0,
+          "write_offsets": []
+        },
+        {
+          "initial": [1, 2, 41],
+          "pending": [5, 0, 0],
+          "result": [5, 0, 41],
+          "status_low_two_bits": 3,
+          "write_offsets": [0, 4]
+        },
+        {
+          "initial": [1, 2, -51],
+          "pending": [0, -5, 0],
+          "result": [0, -5, -51],
+          "status_low_two_bits": 3,
+          "write_offsets": [0, 4]
+        },
+        {
+          "initial": [1, 2, 61],
+          "pending": [7, -9, 2147483647],
+          "result": [7, -9, 61],
+          "status_low_two_bits": 3,
+          "write_offsets": [0, 4]
+        },
+        {
+          "initial": [1, 2, -71],
+          "pending": [7, -9, -2147483648],
+          "result": [7, -9, -71],
+          "status_low_two_bits": 3,
+          "write_offsets": [0, 4]
+        }
+      ],
+      "nonzero_write_offsets": [
+        0,
+        4
+      ],
+      "third_preserved_cases": 7
+    },
+    "status_snapshot": {
+      "function": "0x15ddc",
+      "read_offsets": [
+        0,
+        4
+      ],
+      "output_offsets": [
+        52,
+        56
+      ]
+    },
+    "response_0x42": {
+      "function": "0xcaf8",
+      "read_offsets": [
+        0,
+        4,
+        8
+      ],
+      "third_payload_offset": 8
+    },
+    "scope": "Original second-image startup and selected producer, apply, status and response paths on synthetic RAM. Exact direct base-address literals audited. An address computed indirectly elsewhere, physical meaning, units and live values remain unverified."
   }
 }
