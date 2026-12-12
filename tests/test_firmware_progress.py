@@ -246,6 +246,34 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(val["boundary_pairs"], val["combinations"])
         self.assertEqual(val["values_off_on"], [[9, 12, -1], [-3, -1, -1]])
 
+    def test_public_storage_layout(self):
+        layout = self.data["storage_layout"]
+        self.assertTrue(layout["contiguous"])
+        self.assertEqual(layout["alignment_mib"], 1)
+        self.assertEqual(
+            [(r["drive"], r["start_mib"], r["size_mib"], r["end_mib"])
+             for r in layout["rows"]],
+            [
+                ("J", 0, 840, 840),
+                ("A", 840, 32, 872),
+                ("B", 872, 32, 904),
+                ("E", 904, 128, 1032),
+                ("F", 1032, 64, 1096),
+                ("G", 1096, 256, 1352),
+                ("H", 1352, 328, 1680),
+                ("R", 1680, 2048, 3728),
+            ],
+        )
+        self.assertEqual(
+            (layout["mapped_mib"], layout["trailing_mib_to_4gib"]),
+            (3728, 368),
+        )
+        self.assertEqual(
+            layout["partpara_prefix_sectors"]
+            + layout["partpara_payload_sectors"],
+            layout["partpara_end_sector"],
+        )
+
     def test_decision_boundaries(self):
         d = self.data["decision"]
         self.assertEqual(d["cases"], 818)
