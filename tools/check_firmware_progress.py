@@ -18,13 +18,18 @@ def analyze(decoded: bytes) -> dict:
     import check_dl_properties
     import check_paf_axes
     import check_paf_combine
+    import check_paf_conversion
     import check_paf_cost
+    import check_paf_dispatch
     import check_paf_fallback
     import check_paf_history
     import check_paf_points
     import check_paf_rank
     import check_paf_records
     import check_paf_refine
+    import check_paf_retry
+    import check_paf_service
+    import check_paf_temperature
     import check_parameter_records
     import check_peripheral_records
     import check_scene_context
@@ -85,6 +90,16 @@ def analyze(decoded: bytes) -> dict:
     result["sric_handoff"] = check_sric_handoff.verify(decoded)
     gc.collect()
     result["sric_gyro_path"] = check_sric_gyro_path.verify(decoded)
+    gc.collect()
+    result["paf_conversion"] = check_paf_conversion.verify(decoded)
+    gc.collect()
+    result["paf_dispatch"] = check_paf_dispatch.verify(decoded)
+    gc.collect()
+    result["paf_retry"] = check_paf_retry.verify(decoded)
+    gc.collect()
+    result["paf_service"] = check_paf_service.verify(decoded)
+    gc.collect()
+    result["paf_temperature"] = check_paf_temperature.verify(decoded)
     return json.loads(json.dumps(result, allow_nan=False))
 
 

@@ -23,6 +23,8 @@
 
 세 기종을 나란히 비교한 현황은 [세 기종 연구 본부](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/research-program.html)에 있습니다.
 
+**[위상차 AF 재계산부터 디포커스 저장까지](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-service)** — 후보 9개에서 선형 입력 108건은 새 값을 저장했고 평탄 입력 108건은 같은 반환값에도 이전 값을 유지했습니다. [207개 입력 창](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-windows)과 [두 보간 방식·온도 보정](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-conversion)을 함께 대조했습니다.
+
 **[위상차 AF 신호 탐색과 보간](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-correlation)** — 두 합성 신호에서 같은 오차 합 1,088이 신뢰도 입력 202와 1,088로 갈리는 원인을 확인했습니다. [F2.8 후보를 우선하는 조건](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-priority)도 원본 채점 함수와 900건의 비교 시험으로 대조했습니다.
 
 **[101개 AF 영역과 41개 선택점](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-points)** — 광학 뷰파인더의 8방향 입력 656건과 수평·수직 양쪽이 겹치는 25곳을 확인했습니다. [디포커스 이력과 배율](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-history), [렌즈 정보와 장면 판정의 관계](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#lens-context), [SRIC의 자이로 필터값 재사용](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-gyro)도 원본 코드에 합성 입력을 넣어 대조했습니다.

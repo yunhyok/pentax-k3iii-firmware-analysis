@@ -341,6 +341,117 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((v[1]["start_sector"] - drive["partpara_start_sector"]) * 512,
                          drive["partpara_total_capacity_bytes"])
 
+    def test_paf_signal_layout(self):
+        d = self.data["paf_dispatch"]
+        self.assertEqual(sorted(d["full_windows_in_address_order"]), list(range(180, 197)))
+        self.assertEqual(d["full_windows_in_address_order"][-4:], [195, 196, 193, 194])
+        lengths = {int(k): n for k, n in d["length_histogram"].items()}
+        self.assertEqual(sum(lengths.values()), self.data["paf_points"]["blocks"])
+        self.assertEqual(2 * sum(n * lengths[n] for n in (96, 44, 70)), d["samples_per_set"])
+        self.assertEqual((d["samples_per_set"], d["sets_tested"]), (2484, 2))
+        filters = self.data["paf_axes"]["filters"]
+        ordinary = filters["horizontal_without_f28"][1]
+        fast = filters["horizontalOnly"][1] - ordinary
+        vertical = filters["verticalOnly"][1]
+        self.assertEqual(d["candidates_by_pair_spacing"], {"96": ordinary, "44": fast, "70": vertical})
+        self.assertEqual(d["request_to_passes"], {"0": [0], "1": [1], "2": [0, 1],
+                                                  "3": [3], "7": [0, 1]})
+        self.assertEqual(d["service_calls"], 5 * len(d["test_ids"]))
+        self.assertEqual(d["output_samples_compared"], 5440)
+        self.assertEqual(d["retry_id_return"], [[12, 1], [135, 0]])
+
+    def test_paf_conversion(self):
+        p = self.data["paf_conversion"]
+        rows = p["spike_sad_fraction_ssd_center_position_correction_slot2"]
+        self.assertEqual(rows[1], [320, -76, 0, -84, 0, -84])
+        for _, _, _, position, correction, out in rows:
+            self.assertEqual(position + correction, out)
+        self.assertEqual([r[2] for r in rows[-2:]], [0, -1])
+        self.assertEqual(p["slot2_types_0_3"], [[-59, -64, -75], [-26, -32, -43]])
+        edge = p["spike_allowance_metric_sad_flag_slot2"]
+        self.assertEqual(edge[:2], [[4728, 750, 30, 0, -379], [4729, 750, 30, 1, -76]])
+        for _, allowance, value, flag, result in edge[2:]:
+            self.assertEqual(value, 64 * (4956 - allowance) // 8640)
+            self.assertEqual(flag, 1)
+            self.assertEqual(result, None if value > 32 else -76)
+        self.assertEqual(p["slot2_readbacks"], p["cases"] - sum(r[-1] is None for r in edge))
+
+    def test_paf_temperature_terms(self):
+        t = self.data["paf_temperature"]
+        self.assertEqual(t["counts"], {"horizontal": 75, "F2.8": 15, "vertical": 117})
+        self.assertEqual(t["distinct_rows"], 11)
+        base = sum(t["counts"].values()) * len(t["masks"])
+        extra = t["distinct_rows"] * (2**len(t["mask_order"]) - len(t["masks"]))
+        self.assertEqual(t["cases"], (base + extra) * len(t["operations"]) * len(t["inputs"]))
+        ranges = {(g, mask): values for g, mask, *values in t["type3_ranges"]}
+        self.assertEqual(len(ranges), 12)
+        for group in t["counts"]:
+            self.assertEqual(ranges[group, 17], [0] * 4)
+        self.assertEqual(ranges["F2.8", 0][2:], [-21, -20])
+        self.assertEqual(ranges["F2.8", 1][2:], [5, 5])
+
+    def test_paf_retry_decisions(self):
+        r = self.data["paf_retry"]
+        ids = r["ranked_ids"]
+        self.assertEqual(len(r["retries"]), 9)
+        for count, failed, chosen, updated in r["retries"]:
+            self.assertEqual(chosen, ids[failed] if failed < count else ids[0])
+            self.assertEqual(updated, failed < count)
+        self.assertEqual(r["second_check_edge"], [134, 135])
+        self.assertEqual(r["request_gate_cases"], 4 * 4 * 5)
+        self.assertEqual(r["pair_cases"], 4 * 4 * 5 * 3)
+        self.assertEqual(r["ratio_cases"], 208)
+        self.assertIn([30, 49, 0, 0], r["ratio_examples"])
+        self.assertIn([31, 113, 3, 31], r["ratio_examples"])
+
+    def test_paf_slot_replacement(self):
+        s = self.data["paf_service"]
+        d = self.data["paf_dispatch"]
+        self.assertEqual(s["entry"], self.data["paf_retry"]["checks"][0])
+        self.assertEqual(s["path"][:3], [d[key] for key in ("dispatch", "processing", "consumer")])
+        rows = s["candidates"]
+        self.assertEqual({str(r["length_per_input"]) for r in rows}, set(d["length_histogram"]))
+        self.assertEqual(s["temperature_inputs"], self.data["paf_conversion"]["temperature_inputs"])
+        self.assertEqual(s["replacements"], 4 * len(rows) * len(s["temperature_inputs"]))
+        self.assertEqual(s["flat_controls"], s["replacements"])
+        for r in rows:
+            self.assertEqual(r["return_code"], int(r["candidate"] < 135))
+            self.assertEqual([x[0] for x in r["bias_and_slot2"]], [-10, 0, 10, 25])
+            a, b, c, d25 = [x[2] for x in r["bias_and_slot2"]]
+            self.assertEqual((a, b), (-c, 0))
+            self.assertLess(d25, c)
+        readings = {r["candidate"]: r["bias_and_slot2"][2] for r in rows}
+        self.assertEqual(readings[12], [10, -50, -32, -19])
+        self.assertEqual(readings[26], [10, -19, -12, -11])
+        self.assertEqual(readings[28], [10, -39, -32, -24])
+
+    def test_paf_inverse_from_public_measurements(self):
+        # Search only scales observed in the previous independent bank run.
+        # Do not assume that rounded outputs identify a unique calibration.
+        history = self.data["af"]["history"]
+        scales = [int(key) for key in history["sf_histogram"]]
+        ranges = self.data["paf_temperature"]["type3_ranges"]
+        count = {}
+        for row in self.data["paf_service"]["candidates"]:
+            candidate = row["candidate"]
+            lo, hi, lo2, hi2 = next(r[2:] for r in ranges if r[:2] == [row["group"], 1])
+            fits = []
+            for sf in scales:
+                for low in range(lo, hi + 1):
+                    for high in range(lo2, hi2 + 1):
+                        results = []
+                        for bias, *_ in row["bias_and_slot2"]:
+                            position = math.trunc(-512 * bias / 100)
+                            raw = [(position + delta) * sf for delta in (low, 0, high)]
+                            results.append([bias] + [(1 if y >= 0 else -1) * ((abs(y) + 256) // 512)
+                                                     for y in raw])
+                        if results == row["bias_and_slot2"]:
+                            fits.append((sf, low, high))
+            count[candidate] = len(fits)
+            if str(candidate) in history["sf_examples"]:
+                self.assertEqual([fit[0] for fit in fits], [history["sf_examples"][str(candidate)]])
+        self.assertEqual(count, {0: 1, 12: 1, 26: 1, 28: 1, 135: 2, 153: 2, 180: 1, 185: 4, 188: 2})
+
     def test_sric_reset_and_polling(self):
         boot = self.data["sric_handoff"]["boot"]
         a, b = self.data["peripherals"]["sric"]["startup"]
