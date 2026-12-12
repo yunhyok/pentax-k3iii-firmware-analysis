@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import check_cross_processing as cp
+import check_cross_presets as presets
 
 
 class CrossProcessing(unittest.TestCase):
@@ -30,3 +31,12 @@ class CrossProcessing(unittest.TestCase):
         self.assertEqual(data["matched_srgb_base_values"], 31 * 1024)
         self.assertEqual([x["selected"] for x in data["negative_controls"]], [[0, 0, 0]] * 3)
 
+    def test_preset_comparison(self):
+        data = json.loads((ROOT / "analysis/cross-presets.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["k3ii_format_sha256"], presets.II_DIGEST)
+        self.assertEqual([r["rgb_indices"] for r in data["records"]], [[0, 1, 2], [2, 1, 0], [2, 0, 1]])
+        self.assertEqual(data["rgby_samples"], 3072)
+        import struct
+        packed = presets.ii_format([10, 5] + [7] * 254)
+        self.assertEqual(struct.unpack_from("<4H", packed, 512), (10, 8, 7, 6))
+        self.assertEqual(packed[-512:], struct.pack("<256H", *([7] * 256)))

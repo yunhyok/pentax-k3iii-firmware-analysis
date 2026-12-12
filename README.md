@@ -25,6 +25,8 @@
 
 ## 문서 안내
 
+[Cross Processing 프리셋 세 기종 비교](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-presets)에서 RGB 표 선택 순서와 채널별 감마 계산을 확인할 수 있습니다. K-3 Mark III와 K-3 II는 프리셋 세 개에 대응하는 입력에서 R·G·B·Y 곡선 3,072개 값이 일치했습니다. 실기 메뉴와 JPEG은 미검증입니다.
+
 **새 조사:** [펌웨어로 확정한 색 처리 경로](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html)와 [펌웨어 값으로 만드는 색 프로파일](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-dcp.html)을 정리했습니다. 실제 펌웨어 2.20으로 카메라의 색 설정 코드를 실행해 Lightroom용 프로파일을 만드는 방법과, 카메라 JPEG과 비교한 결과·한계를 담았습니다.
 
 **프로파일:** Custom Image 16종의 프로파일(DCP)을 [프로파일](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/color-profiles.html) 절에서 받을 수 있습니다. 모드마다 설명 문서가 있습니다. 프로파일은 각 모드의 출고 설정으로 만들었습니다. 펌웨어 없이 프로파일을 만드는 도구의 설계와 검사는 [프로파일 생성 프로그램 타당성 검토](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/profile-maker-feasibility.html)에 있습니다.

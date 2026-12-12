@@ -422,6 +422,19 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 <p>채널마다 공통 곡선값을 64로 나눠 몫을 표 인덱스로, 나머지를 보간 가중치로 씁니다. 두 점의 차이에 가중치를 곱하고 64로 나눈 뒤 소수부를 0 방향으로 버립니다. 인덱스 255 이상은 마지막 값을 씁니다. Y는 (77R + 150G + 29B)를 256으로 나눈 몫입니다. 예를 들어 sRGB 곡선의 32번 점에서 (0, 1, 2)는 RGB가 7023, 10292, 9370이고 Y는 9204입니다. (2, 1, 0)에서는 R과 B가 바뀌고 Y는 9644가 됩니다.</p>
 <p>두 색공간에서 0~2의 27개 조합씩, 기본 입력과 대조군까지 58회를 실행했습니다. 48회에서 RGB 곡선이 갈렸습니다. 네 곡선 59,392개 값이 원본과 같았습니다. 레지스터 기준값은 +0x4768, +0x4968, +0x4b68, +0x4d68 순서로 R, G, B, Y와 대응했습니다. sRGB에서 각 값을 오른쪽으로 4비트 옮겨 1023으로 제한한 결과가 31,744개 모두 일치했습니다. 이 순서를 적용하면 기본 입력 19종에서 Gold도 일치합니다.</p>
 <p>합성 입력을 사용한 PC 시험입니다. 실제 메뉴에서 가능한 조합, 무작위 선택 빈도, Adobe RGB의 레지스터 변환식과 최종 JPEG은 이 시험에서 확인하지 않았습니다. <a href="cross-processing.json">측정 기록</a> · <a href="../tools/check_cross_processing.py">재현 코드</a>를 내려받아 <code>python tools/check_cross_processing.py decoded.bin --compare analysis/cross-processing.json</code>으로 대조합니다.</p>
+<h3 id="cross-presets">세 기종의 Cross Processing 프리셋 비교</h3>
+<p>K-3 Mark III에서 위 시험과 같은 세 플래그를 켜고, <code>0x53126d64</code>에 진입할 때 촬영 정보 +0x3ab04에 코드 2, 3, 4를 각각 넣었습니다. 펌웨어가 고른 내장 레코드의 첫 값은 모두 7(Muted)이었습니다. 아래 번호는 <a href="https://yunhyok.github.io/pentax-q7-firmware-analysis/guide-color.html#cross-processing">Q7</a>과 <a href="https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-processing">K-3 II</a>의 표 선택 순서에 맞춰 비교한 것입니다. K-3 Mark III에서 실기 메뉴와 내부 코드의 연결은 아직 확인하지 못했습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>내장 레코드를 선택했을 때의 공통 감마 설정과 표 순서</caption>
+<thead><tr><th scope="col">Q7·K-3 II 프리셋</th><th scope="col">K-3 III 입력 코드</th><th scope="col">K-3 III 레코드 위치</th><th scope="col">세 기종의 R / G / B 표 번호</th><th scope="col">K-3 II·III 키 / 대비</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>2</td><td>+0x118</td><td>0 / 1 / 2</td><td>+2 / −4</td></tr>
+<tr><th scope="row">2</th><td>3</td><td>+0x138</td><td>2 / 1 / 0</td><td>+4 / −3</td></tr>
+<tr><th scope="row">3</th><td>4</td><td>+0x158</td><td>2 / 0 / 1</td><td>+1 / −1</td></tr>
+</tbody></table></div>
+<p>K-3 II와 III는 세 표 1,536바이트가 같고, 위 입력에서 공통 곡선 768개 값과 R·G·B·Y 곡선 3,072개 값도 일치했습니다. K-3 III의 256점 출력을 K-3 II의 비교 형식으로 확장하고 공통 곡선을 쓰는 대조군까지 넣었을 때 <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/28f1359e14fd17a1cffe9a3241d275417ab8cd03/analysis/cross-processing.json">K-3 II 원본 실행 기록</a>의 SHA-256과 같았습니다. 두 기종의 실제 레지스터 형식이나 최종 JPEG까지 같다는 뜻은 아닙니다. Q7은 각 채널에서 4,096점 표를 직접 조회합니다.</p>
+<p><a href="cross-presets.json">프리셋별 결과와 비교 해시</a> · <a href="../tools/check_cross_presets.py">검증 코드</a></p>
+<pre><code>python tools/check_cross_presets.py decoded.bin --compare analysis/cross-presets.json</code></pre>
 
 <p>Natural에서 슬라이더를 하나씩 +2만큼 움직이면 움직이는 레지스터 묶음은 아래와 같습니다.</p>
 <div class="table-wrap"><table class="fit compact">
