@@ -5336,5 +5336,179 @@
       }
     ],
     "scope": "Original RTOS row initializer, AdjustManager virtual startup, resource-load gate and payload-policy branches. Resource getters, locks, media load, per-record salvage and rebuild/store calls are modeled. This proves that normal manager startup measures all four work areas but activates only local 0 BootAdjustWork and local 3 ModifiableAdjustWork. It does not observe media bytes, registered adjustment-object effects, persistence, authentication, reset or camera behavior."
+  },
+  "adjust_registry": {
+    "decoded_sha256": "7ff301d585ef7adcd620a15575faa39b4227cc5a27eaa8d754efe50f667a30f9",
+    "rtos_sha256": "342d2f35405e8daf1797dfe431d2e4aa70f4b52a2c242a29df48206672f1dfb4",
+    "initializer": {
+      "entry": "0x52eae4c4",
+      "isolated_table_store_range": [
+        "0x52eaf4b4",
+        "0x52eafe38"
+      ],
+      "lazy_singletons": 203,
+      "isolated_stores_match_full_initialization": true
+    },
+    "tables": [
+      {
+        "table": 0,
+        "slots": 146,
+        "populated": 95,
+        "empty": 51
+      },
+      {
+        "table": 1,
+        "slots": 107,
+        "populated": 103,
+        "empty": 4
+      },
+      {
+        "table": 2,
+        "slots": 5,
+        "populated": 5,
+        "empty": 0
+      }
+    ],
+    "registered_objects": 203,
+    "empty_slots": 55,
+    "local_work_areas": [
+      {
+        "local_index": 0,
+        "objects": 168,
+        "payload_bytes": 118048,
+        "record_header_bytes": 5376,
+        "record_bytes": 123424,
+        "capacity_bytes": 131072,
+        "capacity_remaining_after_records": 7648,
+        "payload_size_histogram": {
+          "16": 16,
+          "32": 115,
+          "48": 1,
+          "64": 8,
+          "80": 1,
+          "96": 6,
+          "112": 1,
+          "128": 4,
+          "192": 2,
+          "208": 1,
+          "240": 1,
+          "256": 2,
+          "288": 1,
+          "816": 1,
+          "1280": 3,
+          "8192": 1,
+          "9984": 2,
+          "12288": 1,
+          "65536": 1
+        }
+      },
+      {
+        "local_index": 1,
+        "objects": 2,
+        "payload_bytes": 1966080,
+        "record_header_bytes": 64,
+        "record_bytes": 1966144,
+        "capacity_bytes": 2031616,
+        "capacity_remaining_after_records": 65472,
+        "payload_size_histogram": {
+          "983040": 2
+        }
+      },
+      {
+        "local_index": 2,
+        "objects": 8,
+        "payload_bytes": 18881288,
+        "record_header_bytes": 256,
+        "record_bytes": 18881544,
+        "capacity_bytes": 18939904,
+        "capacity_remaining_after_records": 58360,
+        "payload_size_histogram": {
+          "983040": 7,
+          "12000008": 1
+        }
+      },
+      {
+        "local_index": 3,
+        "objects": 25,
+        "payload_bytes": 1132744,
+        "record_header_bytes": 800,
+        "record_bytes": 1133544,
+        "capacity_bytes": 1179648,
+        "capacity_remaining_after_records": 46104,
+        "payload_size_histogram": {
+          "16": 17,
+          "32": 2,
+          "128": 1,
+          "176": 1,
+          "256": 1,
+          "17728": 1,
+          "196608": 1,
+          "917512": 1
+        }
+      }
+    ],
+    "record_header": {
+      "bytes": 32,
+      "fields": {
+        "record_type": "u16@+0",
+        "identifier": "u16@+2",
+        "payload_bytes": "u32@+4",
+        "tag": "16 bytes@+8",
+        "status": "u32@+0x18",
+        "reserved_zero": "u32@+0x1c"
+      },
+      "headers_replayed": 203,
+      "unique_nonempty_tags": 203,
+      "manager_walker_records": 203,
+      "manager_walker_boundary_match": true
+    },
+    "record_parser": {
+      "entry": "0x52eac8c8",
+      "special_identifier_range": [
+        "0x82",
+        "0x91"
+      ],
+      "special_records_skipped_before_gate": 16,
+      "special_records": {
+        "table": 0,
+        "slots_equal_identifiers": true,
+        "local_index": 3,
+        "record_type": "0x23",
+        "payload_bytes_each": 16
+      },
+      "ordinary_records": 187,
+      "cases": [
+        {
+          "case": "flag_zero",
+          "flag": 0,
+          "status_magic": false,
+          "payload_first_word_magic": false,
+          "installed_records": 187
+        },
+        {
+          "case": "status_magic",
+          "flag": 1,
+          "status_magic": true,
+          "payload_first_word_magic": false,
+          "installed_records": 187
+        },
+        {
+          "case": "payload_magic",
+          "flag": 1,
+          "status_magic": false,
+          "payload_first_word_magic": true,
+          "installed_records": 187
+        },
+        {
+          "case": "neither_magic",
+          "flag": 1,
+          "status_magic": false,
+          "payload_first_word_magic": false,
+          "installed_records": 0
+        }
+      ],
+      "ordinary_route": "tag lookup, then payload install"
+    },
+    "scope": "Original RTOS initialized-data copy, lazy adjustment-object constructors, three registry-table stores, per-object size methods, 32-byte record-header writer, manager table walker and record parser. Guard/atexit services, synthetic object backing values and tag-install services are modeled. Counts, payload-size returns, record headers, table order, boundaries and parser gates are verified; actual adjustment values and effects, the special records' later consumer, media contents, persistence, reset and camera behavior are not observed."
   }
 }

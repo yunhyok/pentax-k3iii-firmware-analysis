@@ -31,14 +31,14 @@
 <li>추적한 M0·BOOT 코드가 성공과 실패를 가르는 조건은 <strong>저장소 읽기 결과, 카드 응답 상태, 준비 표식, 진입 주소가 0인지 여부</strong>였습니다. 이미지의 해시나 서명을 비교하는 연산은 이 범위에서 찾지 못했습니다. 그 앞 단계(Boot ROM)는 자료가 없으므로 인증이 없다는 결론은 내리지 않습니다.</li>
 <li>bank를 고르는 값은 <strong>서로 다른 네 곳</strong>에 있습니다. RTOS가 기록할 때 쓰는 값과 BOOT가 읽을 때 쓰는 값이 다른 필드이고 둘을 맞춰 주는 코드와 0이 아닌 값을 만드는 코드는 아직 찾지 못했습니다. 의심했던 기록 후보들은 모두 다른 객체에 쓰는 코드였습니다.</li>
 <li>RTOS는 업데이트 마지막에 <strong>파티션 표 → 부트 헤더 → BOOT 이미지</strong> 순서로 기록합니다. 부트 영역에 쓴 뒤 일반 영역으로 되돌리는 호출이 실패해도 쓰기 성공으로 보고되는 조건을 확인했습니다.</li>
-<li>모든 결과는 PC에서 한 정적 분석과, 원본 코드를 조각 단위로 실행한 <strong>합성 검사 300건</strong>입니다. 카메라에서 실행한 것은 없습니다. M0가 모드 값을 쓰는 주소와 BOOT가 읽는 주소가 같은 메모리인지도 아직 확인하지 못했습니다.</li>
+<li>기존 부팅·저장소 결과는 PC에서 한 정적 분석과 원본 코드를 조각 단위로 실행한 <strong>합성 검사 300건</strong>이고, 조정 객체 203개는 별도 전수 실행으로 대조했습니다. 카메라에서 실행한 것은 없습니다. M0가 모드 값을 쓰는 주소와 BOOT가 읽는 주소가 같은 메모리인지도 아직 확인하지 못했습니다.</li>
 </ul>
 </section>
 
 <div class="scope">
 <div class="ok"><h3><span class="badge ok">확인</span> 원본 코드 실행·바이트 대조</h3>
 <ul>
-<li>M0 136건, BOOT 54건, RTOS 110건의 합성 검사에서 분기·인수·기록 주소가 분석과 일치</li>
+<li>기존 M0 136건, BOOT 54건, RTOS 110건의 합성 검사와 별도 조정 객체 203개 전수 실행에서 분기·인수·기록 주소와 레코드 경계가 분석과 일치</li>
 <li>헤더 직렬화, 기록 순서, 영역 복귀 실패가 가려지는 조건, 캐시 분기</li>
 <li>배포 DTB의 해시와 root 속성, 공식 소스 파일 6개의 해시와 행 번호</li>
 </ul></div>
@@ -649,6 +649,18 @@
 <h4>RTOS 정상 시작은 네 영역 중 BOOT와 MDBL만 자동 적재합니다</h4>
 <p>AdjustManager의 원본 행 초기화와 가상 시작 함수 <code>0x52ead0ec</code>를 이어 실행했습니다. local 0~3은 저장소 index 10~13과 각각 BootAdjustWork, CaptureAdjustWork, ImageAdjustWork, ModifiableAdjustWork에 대응하지만, 시작 활성 플래그는 local 0·3에만 설정됐습니다. 시작 함수는 네 영역의 크기를 모두 계산하면서 적재·검증 함수는 local 0·3에만 호출했습니다. 이로써 BOOT가 읽은 index 10·13이 RTOS 정상 시작에서 소비되는 조건을 확인했습니다.</p>
 <p>리소스 적재 실패 때는 payload 검증을 생략하고, 적재 성공 뒤 이미 해결됨 표식이 있으면 재검증하지 않았습니다. 새 payload가 유효하면 해결됨 표식을 세웠습니다. 손상된 경우에는 네 영역 모두 재구성·저장을 호출했지만 ModifiableAdjustWork만 앞서 레코드 단위 구제를 추가 호출했습니다. 외부 리소스·잠금·매체·구제·저장은 모델링했으며 실제 매체 내용, 등록된 객체별 적용 효과, 저장 지속성·리셋·인증·실기 동작은 확인하지 않았습니다. <a href="../tools/check_adjust_startup_policy.py">시작 정책 검증</a> · <a href="firmware-progress.json">실행 결과</a></p>
+<h4 id="adjust-registry">203개 조정 객체는 네 작업영역의 32바이트 레코드로 나뉩니다</h4>
+<p class="takeaway">원본의 지연 생성자 203개가 세 등록표를 채웁니다. 각 객체의 크기 함수와 원본 레코드 작성기·표 순회기를 실행하면 네 작업영역의 객체 수와 모든 레코드 경계가 작업영역 용량 안에 들어갑니다.</p>
+<p>세 표의 칸 수는 146·107·5개, 채워진 칸은 95·103·5개였습니다. 나머지 55칸은 0이었습니다. 전체 생성자를 실행해 얻은 표와 주소 저장 명령만 따로 실행해 얻은 표가 일치했습니다. 객체 주소, 식별자와 16바이트 태그의 실제 값은 공개하지 않습니다.</p>
+<div class="table-wrap"><table class="compact"><caption>작업영역별 등록 객체와 레코드열</caption><thead><tr><th>local</th><th>작업영역</th><th class="n">객체</th><th class="n">본문 합계</th><th class="n">32바이트 헤더 포함</th><th class="n">영역 용량</th><th class="n">차이</th></tr></thead><tbody>
+<tr><td>0</td><td>BootAdjustWork</td><td class="n">168</td><td class="n">118,048</td><td class="n">123,424</td><td class="n">131,072</td><td class="n">7,648</td></tr>
+<tr><td>1</td><td>CaptureAdjustWork</td><td class="n">2</td><td class="n">1,966,080</td><td class="n">1,966,144</td><td class="n">2,031,616</td><td class="n">65,472</td></tr>
+<tr><td>2</td><td>ImageAdjustWork</td><td class="n">8</td><td class="n">18,881,288</td><td class="n">18,881,544</td><td class="n">18,939,904</td><td class="n">58,360</td></tr>
+<tr><td>3</td><td>ModifiableAdjustWork</td><td class="n">25</td><td class="n">1,132,744</td><td class="n">1,133,544</td><td class="n">1,179,648</td><td class="n">46,104</td></tr>
+</tbody></table></div>
+<p>각 32바이트 헤더는 16비트 종류, 16비트 식별자, 32비트 본문 길이, 16바이트 태그, 상태 워드와 0인 예약 워드로 구성됐습니다. 203개를 개별 작성한 결과와 관리자가 세 표를 순서대로 순회한 결과가 모두 <code>32 + 본문 길이</code> 경계에서 일치했습니다. 표의 “차이”는 이 레코드열과 예약 용량의 산술 차이입니다. 바깥 16바이트 헤더와 끝 체크섬까지 포함한 실제 저장 길이 또는 매체의 빈 공간으로 해석하지 않습니다.</p>
+<p>일반 레코드 파서에는 별도 창이 있었습니다. 식별자 <code>0x82</code>~<code>0x91</code>인 16개는 모두 첫 표의 같은 번호 슬롯, local 3, 종류 <code>0x23</code>, 본문 16바이트였고 일반 적용 게이트 전에 건너뛰었습니다. 나머지 187개는 입력 플래그가 0이거나 헤더 상태 또는 본문 첫 워드가 <code>0xa55a5aa5</code>일 때 태그 조회 뒤 설치 서비스로 전달됐습니다. 플래그가 1이고 두 워드가 모두 다른 대조군에서는 설치 호출이 없었습니다.</p>
+<p>guard·종료 등록과 태그 설치 서비스, 객체가 읽는 본문 값은 모델링했습니다. 이 결과는 등록 수, 선언 길이, 헤더와 파서의 분기까지 확정합니다. 실제 조정값, 설치 뒤 객체의 기능 효과, 건너뛴 16개의 후속 소비자, 매체 내용·지속성·리셋·실기 동작은 확인하지 않았습니다. <a href="../tools/check_adjust_registry.py">등록표·레코드 검증</a> · <a href="firmware-progress.json">실행 결과</a></p>
 
 <h3 id="boot-auth">RTOS를 읽고 대기하던 코어를 깨운다</h3>
 <p class="takeaway">BOOT는 표의 레코드 index 1에서 고른 설명자로 RTOS를 읽고 성공하면 진입 주소와 공유 표식을 쓴 뒤 다른 코어를 깨웁니다. 기록한 범위에서 본 조건은 저장소 반환 상태, 설명자 유무, 진입 주소가 0이 아닌지였고 암호학적 검증으로 볼 연산은 찾지 못했습니다.</p>
@@ -1279,7 +1291,7 @@
 <tr><th scope="row">RTOS의 0이 아닌 bank 생산자</th><td>제외한 후보 밖에 남은 alias, 넓은 단위의 저장, 초기화 복사, 다른 CPU의 생산자. <code>FwPartition</code> 밖의 계산된 alias와 표를 공급하는 매체 내용의 생성 경로</td><td><a href="#bank-producers">bank 생산자</a></td></tr>
 <tr><th scope="row">표·bank의 영속 상태 전환</th><td>0이 아닌 선택값의 계산, 외부에서 읽은 레코드 <code>+4</code>의 실제 기록자와 전환 정책, 매체 flush와 전원 차단 복구, 오류 뒤 장치와 캐시의 재동기화</td><td><a href="#write-order">기록 순서</a>, <a href="#cache-resync">재초기화</a></td></tr>
 <tr><th scope="row">읽을 때의 eMMC 영역</th><td>M0와 BOOT가 부트 헤더와 표를 읽는 시점에 어느 eMMC 영역이 선택되어 있는지는 이 문서의 근거에 적혀 있지 않습니다.</td><td><a href="#slot2">슬롯 2</a></td></tr>
-<tr><th scope="row">조정 작업 데이터의 실제 상태</th><td>index 10·13을 BootAdjustWork·ModifiableAdjustWork와 연결하고 생산·적재, 정상 시작의 선택 적재·검증과 손상 복구 분기까지 확인했습니다. 실제 매체의 내용·저장 길이·bank, 등록 객체별 효과와 리셋 뒤 지속성은 미확인입니다.</td><td><a href="#boot-resource-sequence">리소스 순서</a></td></tr>
+<tr><th scope="row">조정 작업 데이터의 실제 상태</th><td>index 10·13을 BootAdjustWork·ModifiableAdjustWork와 연결하고 생산·적재, 정상 시작의 선택 적재·검증과 손상 복구 분기를 확인했습니다. 등록 객체 203개의 영역별 수·선언 길이·레코드 경계와 일반 파서 게이트도 재현했습니다. 실제 매체의 값·저장 길이·bank, 객체별 기능 효과, 특수 16개 레코드의 후속 소비자와 리셋 뒤 지속성은 미확인입니다.</td><td><a href="#adjust-registry">조정 객체</a></td></tr>
 <tr><th scope="row">실제 메시지 전달</th><td>이어 놓은 mailbox 뒤의 커널 SVC 내부, 실행 중 객체가 유지되는지, 메시지 전달의 성공</td><td><a href="#queue-link">메시지 경로</a></td></tr>
 </tbody></table></div>
 <p>빌드·플래시와 카메라 실행은 분석이 끝난 뒤에 진행합니다. 현재 자료는 다시 빌드할 수 있는 원본 소스 프로젝트가 아니고 수정 펌웨어의 동작을 보증하지도 않습니다. 수정 전에 확인할 항목 전체는 <a href="research-roadmap.html">수정·이식 선행 연구</a>에 있습니다.</p>

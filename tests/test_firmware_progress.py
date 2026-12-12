@@ -503,6 +503,53 @@ class ProgressTests(unittest.TestCase):
         self.assertTrue(all(case["resolved_after"]
                             for case in result["payload_policy_cases"]))
 
+    def test_adjust_registry_and_record_routes(self):
+        result = self.data["adjust_registry"]
+        self.assertEqual([(row["slots"], row["populated"], row["empty"])
+                          for row in result["tables"]],
+                         [(146, 95, 51), (107, 103, 4), (5, 5, 0)])
+        self.assertEqual((result["registered_objects"], result["empty_slots"]),
+                         (203, 55))
+        self.assertTrue(result["initializer"]["isolated_stores_match_full_initialization"])
+        self.assertEqual(result["initializer"]["lazy_singletons"], 203)
+
+        rows = result["local_work_areas"]
+        self.assertEqual([row["objects"] for row in rows], [168, 2, 8, 25])
+        self.assertEqual([row["record_bytes"] for row in rows],
+                         [123424, 1966144, 18881544, 1133544])
+        startup = self.data["adjust_startup_policy"]["rows"]
+        self.assertEqual([row["capacity_bytes"] for row in rows],
+                         [row["bytes"] for row in startup])
+        for row in rows:
+            histogram = {int(size): count
+                         for size, count in row["payload_size_histogram"].items()}
+            self.assertEqual(sum(histogram.values()), row["objects"])
+            self.assertEqual(sum(size * count for size, count in histogram.items()),
+                             row["payload_bytes"])
+            self.assertEqual(row["record_header_bytes"], 32 * row["objects"])
+            self.assertEqual(row["record_bytes"],
+                             row["payload_bytes"] + row["record_header_bytes"])
+            self.assertEqual(row["capacity_remaining_after_records"],
+                             row["capacity_bytes"] - row["record_bytes"])
+
+        header = result["record_header"]
+        self.assertEqual(header["bytes"], 32)
+        self.assertEqual((header["headers_replayed"], header["unique_nonempty_tags"],
+                          header["manager_walker_records"]), (203, 203, 203))
+        self.assertTrue(header["manager_walker_boundary_match"])
+        parser = result["record_parser"]
+        self.assertEqual(parser["special_identifier_range"], ["0x82", "0x91"])
+        self.assertEqual((parser["special_records_skipped_before_gate"],
+                          parser["ordinary_records"]), (16, 187))
+        special = parser["special_records"]
+        self.assertEqual((special["table"], special["local_index"],
+                          special["record_type"], special["payload_bytes_each"]),
+                         (0, 3, "0x23", 16))
+        self.assertTrue(special["slots_equal_identifiers"])
+        cases = {row["case"]: row["installed_records"] for row in parser["cases"]}
+        self.assertEqual(cases, {"flag_zero": 187, "status_magic": 187,
+                                 "payload_magic": 187, "neither_magic": 0})
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]
