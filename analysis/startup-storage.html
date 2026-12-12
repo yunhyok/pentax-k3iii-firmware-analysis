@@ -633,6 +633,20 @@
 <p>읽는 양은 135 × 512 = 69,120바이트입니다. RTOS가 슬롯 2에 예약해 둔 길이 69,376바이트와는 다른 값이므로 구분해야 합니다.</p>
 <p>RTOS의 <code>0x52ff528c</code>는 슬롯 2의 준비 상태를 반복해서 확인하고 준비되지 않았으면 다른 작업에 실행을 양보합니다. 준비되면 기준 주소 getter의 반환값을 <code>0x52ff52c8</code>에서 <code>FwPartition +0x14</code>에 저장합니다. 슬롯 2의 초기 기준 주소와 표식 포인터가 각각 <code>0x50b70100</code>, <code>0x50adf000</code>이므로 BOOT가 쓰는 위치와 맞습니다. BOOT와 RTOS의 원본 주소·준비 값·표 접근이 서로 대응한다는 뜻이며 실제 장치에 들어 있는 표와 실행 때의 선택값은 관측하지 않았습니다. 준비 표식은 “데이터를 써도 된다”는 표시이지 암호학적 서명이 아닙니다.</p>
 
+<h3 id="boot-resource-sequence">cold 로더는 여섯 리소스를 정해진 순서로 읽습니다</h3>
+<p class="takeaway">원본 BOOT cold 로더 전체를 합성 파티션 표와 모델 저장소에 연결하면 index 1, 3, 10, 13, 5, 6 순서로 읽습니다. 한 읽기가 실패하면 다음 표 사본으로 바꾸고 index 1부터 전체 순서를 다시 시작합니다.</p>
+<div class="table-wrap"><table class="compact"><caption>BOOT가 읽는 파티션 표 레코드와 PARTPARA 초기 배치</caption><thead><tr><th>순서</th><th>index</th><th>확인한 패키지 이름</th><th>초기 목적지</th><th>용량</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>RTOS</td><td><code>0x52500000</code></td><td>64 MiB</td></tr>
+<tr><td>2</td><td>3</td><td>SHELLCMD</td><td><code>0x520f0000</code></td><td>64 KiB</td></tr>
+<tr><td>3</td><td>10</td><td><span class="badge open">미확인</span></td><td><code>0x50b82100</code></td><td>128 KiB</td></tr>
+<tr><td>4</td><td>13</td><td><span class="badge open">미확인</span></td><td><code>0x51fa2100</code></td><td>1,152 KiB</td></tr>
+<tr><td>5</td><td>5</td><td>LINUX</td><td><code>0x41000000</code></td><td>32 MiB</td></tr>
+<tr><td>6</td><td>6</td><td>INITFS</td><td><code>0x43000000</code></td><td>128 MiB</td></tr>
+</tbody></table></div>
+<p>이름 연결은 문자열 추정이 아닙니다. 배포 스트림의 kind 4 헤더 7개를 원본 RTOS 디스패처 <code>0x52ff2a24</code>에 각각 넣었고, 공통 writer <code>0x52ff225c</code>에 전달된 index·길이·본문 포인터를 확인했습니다. 이 결과로 index 1·3·5·6을 RTOS·SHELLCMD·LINUX·INITFS와 연결했습니다. index 10·13에 대응하는 kind 4 헤더는 이 패키지에 없으므로 두 이름은 보류합니다.</p>
+<p>각 용량 워드를 하나씩 0으로 만든 6건에서는 그 레코드만 읽지 않았습니다. 블록 수가 0인 시험에서는 바이트 길이의 <code>ceil(bytes / 512)</code>를 사용했고, 비영 블록 수를 넣으면 저장값을 우선했습니다. 여섯 읽기 위치에서 첫 호출만 실패시킨 6건은 다음 표 사본을 읽은 뒤 index 1부터 재시작했습니다. index 5가 두 사본에서 모두 실패한 대조군은 <code>1,3,10,13,5</code>를 두 번 시도하고 <code>0x50b01018</code>의 오류 루프에 들어갔습니다.</p>
+<p>초기 LBA·목적지·용량은 패키지 PARTPARA에서 계산했고 실행 시험의 길이·반환값은 합성 입력입니다. 실제 저장 매체의 표 내용, index 10·13의 생산자, 저장 지속성·리셋·인증, 적재 대상 실행과 카메라 부팅은 확인하지 않았습니다. <a href="../tools/check_boot_resource_sequence.py">검증 코드</a> · <a href="firmware-progress.json">실행 결과</a></p>
+
 <h3 id="boot-auth">RTOS를 읽고 대기하던 코어를 깨운다</h3>
 <p class="takeaway">BOOT는 표의 레코드 index 1에서 고른 설명자로 RTOS를 읽고 성공하면 진입 주소와 공유 표식을 쓴 뒤 다른 코어를 깨웁니다. 기록한 범위에서 본 조건은 저장소 반환 상태, 설명자 유무, 진입 주소가 0이 아닌지였고 암호학적 검증으로 볼 연산은 찾지 못했습니다.</p>
 
@@ -641,7 +655,7 @@
 <div class="dg-scroll">
 <svg class="dg" viewBox="0 0 800 384" role="img" aria-labelledby="dg-cores-title dg-cores-desc">
 <title id="dg-cores-title">주 코어의 BOOT가 공유 메모리를 거쳐 보조 코어와 자신의 진입 주소를 정하는 순서</title>
-<desc id="dg-cores-desc">왼쪽 열은 BOOT를 실행하는 주 코어의 다섯 단계입니다. 표 index 1의 설명자로 읽고, 성공하면 진입 주소를 저장하고, 공유 표식을 쓴 뒤 SEV를 실행하고, 표 index 5의 설명자로 읽어 주 코어 슬롯에 진입 주소를 넣고, 슬롯이 0이 아니면 분기합니다. 가운데 열은 공유 메모리로 파티션 표, 보조 코어 진입 슬롯, 공유 표식, 주 코어 진입 슬롯이 있습니다. 오른쪽 열의 대기하던 코어는 공유 표식을 확인하고 진입 슬롯을 읽어 0이 아니면 분기합니다.</desc>
+<desc id="dg-cores-desc">왼쪽 열은 BOOT를 실행하는 주 코어의 다섯 단계입니다. 표 index 1의 RTOS 설명자로 읽고, 성공하면 진입 주소를 저장하고, 공유 표식을 쓴 뒤 SEV를 실행하고, 표 index 5의 LINUX 설명자로 읽어 주 코어 슬롯에 진입 주소를 넣고, 슬롯이 0이 아니면 분기합니다. 가운데 열은 공유 메모리로 파티션 표, 보조 코어 진입 슬롯, 공유 표식, 주 코어 진입 슬롯이 있습니다. 오른쪽 열의 대기하던 코어는 공유 표식을 확인하고 진입 슬롯을 읽어 0이 아니면 분기합니다.</desc>
 <defs><marker id="dg-cores-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 <text class="h" x="16" y="22">주 코어 (BOOT 실행)</text>
 <text class="h" x="300" y="22">공유 메모리</text>
@@ -657,7 +671,7 @@
 <text class="t" x="28" y="197">공유 표식 기록 뒤 SEV</text>
 <text class="s" x="28" y="216">다른 코어를 깨우는 명령</text>
 <rect class="b ok" x="16" y="244" width="260" height="54" rx="8"/>
-<text class="t" x="28" y="267">표 index 5의 설명자로 읽기</text>
+<text class="t" x="28" y="267">표 index 5 LINUX 읽기</text>
 <text class="s" x="28" y="286">진입 주소를 주 코어 슬롯에</text>
 <rect class="b ok" x="16" y="314" width="260" height="54" rx="8"/>
 <text class="t" x="28" y="337">슬롯이 0이 아니면 분기</text>
@@ -696,11 +710,11 @@
 </svg>
 </div>
 <ul class="dg-legend"><li><i class="ok"></i>원본 ARM 조각을 합성 입력으로 실행</li><li><i class="static"></i>코드를 읽어 판단</li><li><i></i>공유 메모리의 위치</li></ul>
-<p>저장소 호출 자체와 사본 전환의 본문, 진입 뒤의 실행은 검사에서 실행하지 않았습니다.</p>
+<p>초기 조각 검사는 저장소 호출과 사본 전환 전에 멈췄습니다. 후속 전체 cold 로더 검사는 이 호출들을 모델 반환값으로 연결해 여섯 리소스 순서와 표 사본 재시작을 실행했습니다. 진입 대상의 첫 명령과 그 뒤 실행은 여전히 실행하지 않았습니다.</p>
 </figure>
 
 <p>BOOT는 파티션 표 index 1의 bank 값을 읽고 고른 설명자에서 목적지·진입 주소·시작 블록·길이를 가져옵니다. 저장된 블록 수가 0이면 바이트 길이를 512로 나눠 올림합니다. 읽기가 실패하면 표 사본을 바꿔 다시 시도하는 경로로 갑니다. 성공한 경로에서는 진입 주소를 <code>0x50b054c4</code>와 <code>0x4fffff20</code>에 저장합니다. 그리고 공유 위치 <code>0x50b810f0</code>에 <code>0xd1c3b5a7</code>을 쓴 뒤 <code>SEV</code>(대기 중인 코어에 이벤트를 보내는 ARM 명령)를 실행합니다.</p>
-<p>진입 주소가 0이 아닌지 보는 검사는 <code>SEV</code> 뒤에, 대기하던 코어 쪽에 있습니다. 진입 주소는 표의 데이터에서 얻은 값이므로 고정된 RTOS 진입점이라고 단정하지 않았습니다. 주 코어가 쓰는 index 5가 어떤 리소스인지도 이 문서의 근거에서는 이름을 확인하지 않았습니다.</p>
+<p>진입 주소가 0이 아닌지 보는 검사는 <code>SEV</code> 뒤에, 대기하던 코어 쪽에 있습니다. 진입 주소는 표의 데이터에서 얻은 값이므로 실제 매체에서 항상 같은 값이라고 단정하지 않습니다. 원본 업데이트 디스패처와 패키지 헤더를 연결한 후속 검증으로 주 코어가 쓰는 index 5는 LINUX임을 확인했습니다.</p>
 <p>하위 읽기 함수 <code>0x50b03f04</code>는 <code>0x50b042e0</code>을 거쳐 명령 구성 함수 <code>0x50b01f18</code>로 이어집니다. 읽기 방향(값 2)에서 한 블록이면 명령값 <code>0x11</code>(CMD17), 여러 블록이면 <code>0x12</code>(CMD18)를 고릅니다. 명령 제출 <code>0x50b01558</code>과 대기 <code>0x50b01774</code>는 아래 절에서 전송 상태와 응답 검사까지 따라갔습니다.</p>
 <p>기록한 BOOT 범위에서 확인한 것은 저장소 반환 상태, 설명자 유무, 코어를 깨운 뒤의 진입 주소 조건입니다. 암호학적 검증으로 분류할 연산은 이 범위에서 식별하지 못했습니다. 이것은 BOOT 전체, 하위 드라이버, Boot ROM, 다른 단계나 하드웨어에 인증 기능이 없다는 증거가 아닙니다. 수정된 펌웨어가 수락된다는 결론도 내리지 않았습니다.</p>
 <details class="evidence"><summary>RTOS 적재 경로의 주소와 필드</summary>
@@ -1262,7 +1276,7 @@
 <tr><th scope="row">RTOS의 0이 아닌 bank 생산자</th><td>제외한 후보 밖에 남은 alias, 넓은 단위의 저장, 초기화 복사, 다른 CPU의 생산자. <code>FwPartition</code> 밖의 계산된 alias와 표를 공급하는 매체 내용의 생성 경로</td><td><a href="#bank-producers">bank 생산자</a></td></tr>
 <tr><th scope="row">표·bank의 영속 상태 전환</th><td>0이 아닌 선택값의 계산, 외부에서 읽은 레코드 <code>+4</code>의 실제 기록자와 전환 정책, 매체 flush와 전원 차단 복구, 오류 뒤 장치와 캐시의 재동기화</td><td><a href="#write-order">기록 순서</a>, <a href="#cache-resync">재초기화</a></td></tr>
 <tr><th scope="row">읽을 때의 eMMC 영역</th><td>M0와 BOOT가 부트 헤더와 표를 읽는 시점에 어느 eMMC 영역이 선택되어 있는지는 이 문서의 근거에 적혀 있지 않습니다.</td><td><a href="#slot2">슬롯 2</a></td></tr>
-<tr><th scope="row">표 index 5의 정체</th><td>BOOT가 주 코어 진입 주소를 얻는 레코드 index 5가 어떤 리소스인지 이름을 확인한 근거가 없습니다.</td><td><a href="#boot-entry">진입점</a></td></tr>
+<tr><th scope="row">표 index 10·13의 정체</th><td>BOOT cold 로더가 읽지만 이 배포 패키지의 kind 4 헤더와 직접 대응하지 않습니다. 생산자와 실제 내용은 미확인입니다.</td><td><a href="#boot-resource-sequence">리소스 순서</a></td></tr>
 <tr><th scope="row">실제 메시지 전달</th><td>이어 놓은 mailbox 뒤의 커널 SVC 내부, 실행 중 객체가 유지되는지, 메시지 전달의 성공</td><td><a href="#queue-link">메시지 경로</a></td></tr>
 </tbody></table></div>
 <p>빌드·플래시와 카메라 실행은 분석이 끝난 뒤에 진행합니다. 현재 자료는 다시 빌드할 수 있는 원본 소스 프로젝트가 아니고 수정 펌웨어의 동작을 보증하지도 않습니다. 수정 전에 확인할 항목 전체는 <a href="research-roadmap.html">수정·이식 선행 연구</a>에 있습니다.</p>

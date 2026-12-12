@@ -420,6 +420,29 @@ class ProgressTests(unittest.TestCase):
         self.assertTrue(boundary["boot_rom_facing_is_inference_not_observation"])
         self.assertEqual(boundary["first_word_meaning"], "unverified")
 
+    def test_boot_resource_sequence(self):
+        result = self.data["boot_resource_sequence"]
+        sequence = result["cold_resource_sequence"]
+        self.assertEqual([row["index"] for row in sequence], [1, 3, 10, 13, 5, 6])
+        self.assertEqual([row["kind4_name"] for row in sequence],
+                         ["RTOS", "SHELLCMD", None, None, "LINUX", "INITFS"])
+        self.assertEqual(result["identified_kind4_indices"], [1, 3, 5, 6])
+        self.assertEqual(result["partition_only_unidentified_indices"], [10, 13])
+        zero = result["zero_count_case"]
+        self.assertEqual(zero["resource_indices"], [1, 3, 10, 13, 5, 6])
+        self.assertEqual([row["blocks"] for row in zero["read_arguments"]],
+                         [2, 4, 11, 14, 6, 7])
+        stored = result["stored_count_case"]
+        self.assertEqual([row["blocks"] for row in stored["read_arguments"]],
+                         [21, 23, 30, 33, 25, 26])
+        for case in result["zero_capacity_cases"]:
+            self.assertNotIn(case["absent_index"], case["resource_indices"])
+        self.assertTrue(all(len(case["resource_indices"]) > 6
+                            for case in result["single_failure_fallback_cases"]))
+        double = result["double_failure_index5"]
+        self.assertEqual(double["return"], "fatal_loop")
+        self.assertEqual(double["table_lbas"], ["0x100", "0x200"])
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]
