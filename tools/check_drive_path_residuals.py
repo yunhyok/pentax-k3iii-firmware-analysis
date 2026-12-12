@@ -216,6 +216,134 @@ def _probe_nearby_thumb_literal(rtos, path_ranges, thumb_pairs):
     }
 
 
+def _probe_i_string_pool_context(rtos, path_rows, thumb_pairs, residual):
+    """Compare the I-template neighborhood with the full ASCII string pool."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
+                                   UC_ARM_REG_R1, UC_ARM_REG_SP,
+                                   UC_CPU_ARM_CORTEX_A15)
+
+    string_re = re.compile(rb"[\x20-\x7e\t\r\n]{4,}\x00")
+    all_rows = [(namespace.RTOS_BASE + match.start(), match.group()[:-1])
+                for match in string_re.finditer(rtos)]
+    all_strings = dict(all_rows)
+    aligned = namespace._aligned_pointer_references(rtos, all_strings)
+    a32_pairs = namespace._mov_pairs(rtos, all_strings)
+    a32_values = {value for _, _, value in a32_pairs}
+    thumb_values = {value for _, _, value in thumb_pairs if value in all_strings}
+    direct_values = set(aligned) | a32_values | thumb_values
+
+    window_start, window_stop = 0x53CC6000, 0x53CC7000
+    window_rows = [(address, value) for address, value in all_rows
+                   if window_start <= address < window_stop]
+    window_addresses = {address for address, _ in window_rows}
+    window_a32 = [(low, high, value) for low, high, value in a32_pairs
+                  if value in window_addresses]
+    window_thumb = [row for row in thumb_pairs if row[2] in window_addresses]
+    i_in_window = [(address, value) for address, value in path_rows
+                   if window_start <= address < window_stop and value.startswith(b"I:")]
+    require(len(window_rows) == 100, "I string-pool window count")
+    require(len(i_in_window) == 4, "I templates in string-pool window")
+    require(len(window_a32) == 2 and not window_thumb,
+            "I string-pool positive direct references")
+    referenced_window_values = ({value for _, _, value in window_a32}
+                                | ({value for value in aligned if value in window_addresses})
+                                | {value for _, _, value in window_thumb})
+    require(len(referenced_window_values) == 2, "I string-pool referenced values")
+    require(not ({address for address, _ in i_in_window} & referenced_window_values),
+            "I templates excluded from window direct references")
+
+    c_templates = [address for address, value in path_rows
+                   if address in residual and value.startswith(b"C:")
+                   and FORMAT_RE.findall(value)]
+    c_pages = {address & ~0xFFF for address in c_templates}
+    c_window_rows = [(address, value) for address, value in all_rows
+                     if any(page <= address < page + 0x1000 for page in c_pages)]
+    c_window_addresses = {address for address, _ in c_window_rows}
+    c_direct_values = direct_values & c_window_addresses
+    require(len(c_templates) == 16 and len(c_pages) == 8,
+            "C residual-template comparison windows")
+    require(len(c_window_rows) == 931 and len(c_direct_values) == 730,
+            "C residual-template comparison density")
+
+    delivered = []
+    payload = 0x12345678
+
+    def execute(initial_result, wait_result):
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x54500000, 0x200000)
+        machine.mem_map(0x10000000, 0x10000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(0x545650D0, pack("<I", payload))
+        machine.reg_write(UC_ARM_REG_SP, 0x1000F000)
+        machine.reg_write(UC_ARM_REG_LR, 0x1000FF00)
+        event = []
+
+        def return_value(uc, value=0):
+            uc.reg_write(UC_ARM_REG_R0, value)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+        def hook(uc, address, size, data):
+            if address == 0x532FB9C8:
+                return_value(uc)
+            elif address == 0x5331BA7C:
+                return_value(uc, initial_result)
+            elif address == 0x5331BA80:
+                return_value(uc, wait_result)
+            elif address == 0x5331B2D8:
+                event.append((uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R1)))
+                uc.emu_stop()
+            elif address == 0x5331A748 and wait_result == 0:
+                uc.emu_stop()
+
+        machine.hook_add(UC_HOOK_CODE, hook)
+        machine.emu_start(0x5331A708, 0, count=10000)
+        require(machine.reg_read(UC_ARM_REG_PC) in (0x5331B2D8, 0x5331A748),
+                "I string-pool branch stop")
+        return event
+
+    for initial_result, wait_result in ((1, 0), (0, 1), (0, 0)):
+        delivered.append(execute(initial_result, wait_result))
+    require(len(delivered[0]) == len(delivered[1]) == 1 and not delivered[2],
+            "I string-pool branch delivery cases")
+    selected = {delivered[0][0][0], delivered[1][0][0]}
+    require(selected == referenced_window_values,
+            "I string-pool branch selects both referenced literals")
+    require(all(row[0][1] == payload for row in delivered[:2]),
+            "I string-pool branch payload forwarding")
+
+    return {
+        "window_bytes": window_stop - window_start,
+        "window_ascii_strings": len(window_rows),
+        "window_strings_with_line_break": sum(b"\n" in value for _, value in window_rows),
+        "window_strings_with_format_marker": sum(b"%" in value for _, value in window_rows),
+        "window_I_path_templates": len(i_in_window),
+        "window_unique_directly_referenced_strings": len(referenced_window_values),
+        "window_aligned_pointer_references": sum(
+            len(locations) for value, locations in aligned.items() if value in window_addresses),
+        "window_a32_movw_movt_references": len(window_a32),
+        "window_thumb2_movw_movt_references": len(window_thumb),
+        "whole_rtos_ascii_strings": len(all_rows),
+        "whole_rtos_unique_directly_referenced_strings": len(direct_values),
+        "C_comparison_template_count": len(c_templates),
+        "C_comparison_windows": len(c_pages),
+        "C_comparison_window_ascii_strings": len(c_window_rows),
+        "C_comparison_window_unique_directly_referenced_strings": len(c_direct_values),
+        "executed_positive_control_cases": len(delivered),
+        "distinct_referenced_literals_selected": len(selected),
+        "no_delivery_control_cases": sum(not event for event in delivered),
+        "both_deliveries_reach_same_modeled_sink": True,
+        "modeled_payload_forwarded_unchanged": True,
+        "scope": (
+            "ASCII structure, aligned pointer and A32/Thumb-2 immediate references, plus one "
+            "original branch with three modeled helper-return cases. Low direct-reference density "
+            "does not prove that the I templates are dead or diagnostic-only. Text is omitted."
+        ),
+    }
+
+
 def _probe_tail_token_compare(rtos, token_address, token_bytes):
     """Execute the original Thumb string comparison on four synthetic variants."""
     from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_THUMB, Uc
@@ -1178,6 +1306,7 @@ def verify(decoded):
         i_pc_relative[address], i_thumb_pc_relative[address],
         i_relative_words[address],
     )) for address in i_templates)
+    i_string_pool = _probe_i_string_pool_context(rtos, rows, all_thumb_pairs, residual)
 
     extra_path = next(address for address, path in rows if path[0] == ord("W"))
     result = {
@@ -1191,6 +1320,7 @@ def verify(decoded):
         "fixed_literal_reference_audit": fixed_audit,
         "I_format_template_shape": i_shape,
         "I_full_template_reference_audit": i_audit,
+        "I_string_pool_context_probe": i_string_pool,
         "thumb_reference_positive_control": _probe_nearby_thumb_literal(
             rtos, [(address, address + len(path)) for address, path in rows],
             all_thumb_pairs),

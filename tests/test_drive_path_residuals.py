@@ -96,6 +96,29 @@ class DrivePathResidualEvidence(unittest.TestCase):
         self.assertEqual(helper["short_circuit_event_counts"], [1, 2, 3, 3])
         self.assertTrue(helper["nonzero_requires_upstream_predicate_probe_and_final_result"])
 
+    def test_i_string_pool_context_and_positive_control(self):
+        context = self.data["I_string_pool_context_probe"]
+        self.assertEqual(context["window_bytes"], 4096)
+        self.assertEqual(context["window_ascii_strings"], 100)
+        self.assertEqual(context["window_strings_with_line_break"], 81)
+        self.assertEqual(context["window_strings_with_format_marker"], 75)
+        self.assertEqual(context["window_I_path_templates"], 4)
+        self.assertEqual(context["window_unique_directly_referenced_strings"], 2)
+        self.assertEqual(context["window_aligned_pointer_references"], 0)
+        self.assertEqual(context["window_a32_movw_movt_references"], 2)
+        self.assertEqual(context["window_thumb2_movw_movt_references"], 0)
+        self.assertEqual(context["whole_rtos_ascii_strings"], 46018)
+        self.assertEqual(context["whole_rtos_unique_directly_referenced_strings"], 30132)
+        self.assertEqual(context["C_comparison_template_count"], 16)
+        self.assertEqual(context["C_comparison_windows"], 8)
+        self.assertEqual(context["C_comparison_window_ascii_strings"], 931)
+        self.assertEqual(context["C_comparison_window_unique_directly_referenced_strings"], 730)
+        self.assertEqual(context["executed_positive_control_cases"], 3)
+        self.assertEqual(context["distinct_referenced_literals_selected"], 2)
+        self.assertEqual(context["no_delivery_control_cases"], 1)
+        self.assertTrue(context["both_deliveries_reach_same_modeled_sink"])
+        self.assertTrue(context["modeled_payload_forwarded_unchanged"])
+
     def test_extra_drive_claim_cleanup_and_manager_binding(self):
         flow = self.data["extra_drive_claim_argument_flow_probe"]
         self.assertEqual(flow["executed_cases"], 3)
