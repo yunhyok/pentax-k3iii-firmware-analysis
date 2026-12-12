@@ -90,7 +90,7 @@
 <div class="dg-scroll">
 <svg class="dg" viewBox="0 0 800 250" role="img" aria-labelledby="dg-pack-title dg-pack-desc">
 <title id="dg-pack-title">압축을 푼 K-3 Mark III 펌웨어의 레코드 배치</title>
-<desc id="dg-pack-desc">78,683,892바이트를 가로 막대 하나로 나타냈습니다. 앞에서부터 설정 값과 초기 부팅 코드 M0·BOOT가 아주 작게 있고, 이어서 RTOS 약 25.5메가바이트, DSP 약 4.2메가바이트, LINUX 약 3.1메가바이트, INITFS 약 14.5메가바이트, 작은 레코드 SRIC·CPU·SHELLCMD, ICONBIN 약 26.2메가바이트, FDRVPARA, 마지막으로 글꼴·화면 이미지·소리·스크립트 36개가 들어 있는 RES 약 4.8메가바이트가 있습니다.</desc>
+<desc id="dg-pack-desc">78,683,892바이트를 가로 막대 하나로 나타냈습니다. 앞에서부터 설정 값과 초기 부팅 코드 M0·BOOT가 아주 작게 있고, 이어서 RTOS 약 25.5메가바이트, 영상 처리용 DSP 약 4.2메가바이트, LINUX 약 3.1메가바이트, INITFS 약 14.5메가바이트, 작은 레코드 SRIC·CPU·SHELLCMD, ICONBIN 약 26.2메가바이트, FDRVPARA, 마지막으로 글꼴·화면 이미지·소리·스크립트 36개가 들어 있는 RES 약 4.8메가바이트가 있습니다.</desc>
 <rect class="b mute" x="8" y="60" width="2" height="74"/>
 <rect class="b key" x="10" y="60" width="254" height="74"/>
 <text class="t mid" x="137" y="92">RTOS</text>
@@ -115,7 +115,7 @@
 <path class="e" d="M285 134V160"/>
 <text class="n mid" x="285" y="176">DSP</text>
 <text class="n mid" x="285" y="192">약 4.2MB</text>
-<text class="n mid" x="285" y="208">용도 미확인</text>
+<text class="n mid" x="285" y="208">영상 인식</text>
 <path class="e" d="M321 134V222H340"/>
 <text class="n" x="344" y="226">LINUX 약 3.1MB · 부트 코드(Stubby), 커널, 장치 트리</text>
 <path class="e" d="M408 134V160"/>
@@ -126,6 +126,7 @@
 </svg>
 </div>
 <ul class="dg-legend"><li><i class="key"></i>이 연구가 가장 많이 다룬 부분</li><li><i></i>구조를 확인한 레코드</li></ul>
+<p>가운데 <a href="analysis/firmware-structure.html#dsp">DSP의 영상 인식 경로</a>에서는 개발용 화면이 두 출력 맵을 <strong>Person(사람)</strong>과 <strong>Bird(새)</strong>로 구분합니다. 일반 촬영에서 이 맵이 AF 측거점 선택에 미치는 영향은 아직 확인하지 못했습니다.</p>
 <p>오른쪽 <a href="analysis/firmware-structure.html#res-files">RES에는 파일 36개</a>가 있습니다. 한국어를 포함한 글꼴 12개가 약 81%를 차지합니다. 나머지는 화면용 JPEG 15개, 효과음과 비프음 8개, 셸 스크립트 1개입니다.</p>
 </figure>
 

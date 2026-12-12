@@ -23,6 +23,8 @@
 
 세 기종을 나란히 비교한 현황은 [세 기종 연구 본부](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/research-program.html)에 있습니다.
 
+**DSP 4MiB 분석** — CEVA-CV 등록 항목 160개를 확인했습니다. 측광 센서와 라이브뷰의 딥러닝 요청, 합성 입력의 ARM 후처리, 개발용 화면의 Person·Bird 맵을 대조했습니다. DSP 자체의 추론과 실기 AF 반영 조건은 미확인입니다. [분석 결과와 한계](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#dsp) · [검증 기록](analysis/dsp.json) · [검증 도구](tools/check_dsp.py)
+
 **펌웨어 구조 정정** — 개요 그림 오른쪽의 미해석 구간 4,841,096바이트를 모두 분류했습니다. RES 헤더의 36은 파일 수입니다. 글꼴 12개, JPEG 15개, WAV 5개, 비프음 3개, 셸 스크립트 1개의 경계와 내용을 원본 ARM 읽기 코드로 대조했습니다. [구조와 검증 방법](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#res-files) · [파일별 측정 결과](analysis/res-files.json) · [검증 도구](tools/check_res_files.py)
 
 ## 문서 안내

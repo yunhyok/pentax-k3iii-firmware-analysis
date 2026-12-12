@@ -29,6 +29,7 @@
 <ul>
 <li>약 35MB인 펌웨어 파일의 압축을 풀면 약 79MB의 스트림이 나오고 그 안에 <strong>이름이 붙은 레코드 15개</strong>가 차례로 들어 있습니다. 직접 만든 추출기의 결과는 독립된 공개 디코더의 결과와 바이트 단위로 같습니다.</li>
 <li>용량의 대부분은 네 레코드가 차지합니다. 카메라 동작을 맡는 <strong>RTOS</strong>, <strong>Linux</strong>(부트로더·커널·장치 트리), Linux의 초기 파일 시스템, 화면 아이콘 묶음입니다. 한 펌웨어에 RTOS와 Linux가 함께 들어 있습니다.</li>
+<li><a href="#dsp">DSP의 영상 처리 경로</a>에서 CEVA-CV 등록 항목 160개와 딥러닝 작업 요청을 확인했습니다. 개발용 화면은 출력 맵을 사람과 새로 구분합니다.</li>
 <li>마지막 <a href="#res-files">RES 레코드</a>에는 글꼴·화면 이미지·소리·스크립트가 총 36개 들어 있습니다. 원본 ARM 코드가 읽은 파일 위치와 크기, 내용이 독립적으로 계산한 값과 모두 일치했습니다.</li>
 <li>Linux의 장치 트리는 이 펌웨어가 <strong>Socionext Milbeaut SC2000A 계열과 Cortex-A7</strong>을 대상으로 만들어졌음을 직접 보여 줍니다. Ricoh는 이 카메라의 영상 엔진을 PRIME V라고 부릅니다. 기판에 실장된 칩의 각인은 확인하지 않았습니다.</li>
 <li>재배포 조건을 확인한 <strong>소스 파일 세 개</strong>(셸 스크립트 둘, 직렬 포트 드라이버 하나)를 확보했습니다. 카메라 전체를 다시 빌드할 수 있는 비공개 소스는 없습니다.</li>
@@ -53,7 +54,7 @@
 <div class="open"><h3><span class="badge open">미확인</span> 확인하지 못한 것</h3>
 <ul>
 <li>실장된 칩의 각인, 실제 동작 클록, 가속기의 부품 번호</li>
-<li>DSP·SRIC·CPU 등 일부 레코드의 내용과 RES 파일별 실기 작동 조건</li>
+<li>DSP 내부 추론과 AF 반영 조건, SRIC·CPU 레코드의 내용, RES 파일별 실기 작동 조건</li>
 <li>카메라의 부팅 로그, HDMI 출력 등 실기 동작</li>
 </ul></div>
 </div>
@@ -92,7 +93,7 @@
 <div class="dg-scroll">
 <svg class="dg" viewBox="0 0 800 326" role="img" aria-labelledby="dg-pkg-title dg-pkg-desc">
 <title id="dg-pkg-title">배포 파일의 구간과, 압축을 푼 스트림에 들어 있는 레코드의 크기 비교</title>
-<desc id="dg-pkg-desc">맨 위 막대는 배포 파일입니다. 128바이트 헤더, 35,106,308바이트 압축 스트림, 256바이트 버전 표, 24바이트 꼬리말 순서이며 이 줄은 길이에 비례하지 않습니다. 압축 스트림을 풀면 가운데 막대인 78,683,892바이트 스트림이 됩니다. 이 막대는 길이에 비례합니다. 왼쪽부터 아주 작은 레코드 다섯 개, RTOS 25,483,200바이트, DSP, LINUX 3,062,784바이트, INITFS 14,452,736바이트, 작은 레코드 세 개, ICONBIN 26,219,192바이트, FDRVPARA 36바이트, RES 4,841,125바이트, 정렬 영역과 체크섬 7바이트입니다. 아래 두 막대는 작은 레코드 묶음을 확대한 것입니다. 첫째 묶음은 BOOTPARA, DRAMPARA, PARTPARA, M0 92,164바이트, BOOT 21,696바이트입니다. 둘째 묶음은 SRIC 122,880바이트, CPU 131,072바이트, SHELLCMD 61,312바이트입니다.</desc>
+<desc id="dg-pkg-desc">맨 위 막대는 배포 파일입니다. 128바이트 헤더, 35,106,308바이트 압축 스트림, 256바이트 버전 표, 24바이트 꼬리말 순서이며 이 줄은 길이에 비례하지 않습니다. 압축 스트림을 풀면 가운데 막대인 78,683,892바이트 스트림이 됩니다. 이 막대는 길이에 비례합니다. 왼쪽부터 아주 작은 레코드 다섯 개, RTOS 25,483,200바이트, 영상 처리용 DSP 4,194,304바이트, LINUX 3,062,784바이트, INITFS 14,452,736바이트, 작은 레코드 세 개, ICONBIN 26,219,192바이트, FDRVPARA 36바이트, RES 4,841,125바이트, 정렬 영역과 체크섬 7바이트입니다. 아래 두 막대는 작은 레코드 묶음을 확대한 것입니다. 첫째 묶음은 BOOTPARA, DRAMPARA, PARTPARA, M0 92,164바이트, BOOT 21,696바이트입니다. 둘째 묶음은 SRIC 122,880바이트, CPU 131,072바이트, SHELLCMD 61,312바이트입니다.</desc>
 <defs><marker id="dg-pkg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 
 <text class="h" x="10" y="20">배포 파일 fwdc233b.bin · 35,106,716바이트 (이 줄은 길이 비례 아님)</text>
@@ -118,7 +119,7 @@
 <rect class="b key" x="13" y="128" width="250" height="56" rx="6"/>
 <text class="t" x="25" y="152">RTOS</text>
 <text class="s" x="25" y="172">25,483,200바이트</text>
-<rect class="b mute" x="263" y="128" width="42" height="56" rx="6"/>
+<rect class="b key" x="263" y="128" width="42" height="56" rx="6"/>
 <text class="t mid" x="284" y="161">DSP</text>
 <rect class="b key" x="305" y="128" width="31" height="56" rx="6"/>
 <rect class="b key" x="336" y="128" width="143" height="56" rx="6"/>
@@ -208,7 +209,7 @@
 <tr><td class="n">4</td><th scope="row">M0</th><td class="n">3</td><td class="n">0</td><td class="n"><code>0x4b8</code></td><td class="n">92,164</td><td>부팅 초기 단계의 Thumb 코드. reset 초기화, 보드 설정, 직렬 출력, 저장소 읽기(<a href="guide-boot.html">부팅과 저장소 안내</a>).</td></tr>
 <tr><td class="n">5</td><th scope="row">BOOT</th><td class="n">4</td><td class="n">0</td><td class="n"><code>0x16ccc</code></td><td class="n">21,696</td><td>파티션 표를 읽고 RTOS를 적재하는 ARM 부트 코드(<a href="startup-storage.html#slot2">BOOT가 채우는 리소스 슬롯 2</a>).</td></tr>
 <tr><td class="n">6</td><th scope="row">RTOS</th><td class="n">4</td><td class="n">1</td><td class="n"><code>0x1c19c</code></td><td class="n">25,483,200</td><td>ARM 예외 벡터, 시작 코드, 카메라 명령 처리기(<a href="guide-rtos.html">RTOS 명령 안내</a>).</td></tr>
-<tr><td class="n">7</td><th scope="row">DSP</th><td class="n">4</td><td class="n">2</td><td class="n"><code>0x186996c</code></td><td class="n">4,194,304</td><td>DSP라는 이름의 별도 내용. 칩 모델과 알고리즘은 확인하지 않았습니다.</td></tr>
+<tr><td class="n">7</td><th scope="row">DSP</th><td class="n">4</td><td class="n">2</td><td class="n"><code>0x186996c</code></td><td class="n">4,194,304</td><td><a href="#dsp">영상 처리 함수 등록표와 딥러닝 요청</a>. 사람·새 출력 맵을 확인했습니다.</td></tr>
 <tr><td class="n">8</td><th scope="row">LINUX</th><td class="n">4</td><td class="n">5</td><td class="n"><code>0x1c6997c</code></td><td class="n">3,062,784</td><td>부트 코드(Stubby), 압축 커널, 장치 트리(<a href="stubby-load-auth.html">Stubby 적재와 인증 경계</a>).</td></tr>
 <tr><td class="n">9</td><th scope="row">INITFS</th><td class="n">4</td><td class="n">6</td><td class="n"><code>0x1f5558c</code></td><td class="n">14,452,736</td><td>ROMFS 안의 gzip 압축 newc CPIO. 일반 파일 396개 중 20개가 셸 스크립트 형식이고 그중 2개는 라이선스 경로의 소스 사본입니다.</td></tr>
 <tr><td class="n">10</td><th scope="row">SRIC</th><td class="n">9</td><td class="n">0</td><td class="n"><code>0x2d1dd9c</code></td><td class="n">122,880</td><td>내용을 해석하지 않았습니다.</td></tr>
@@ -256,6 +257,87 @@
 <tr><th scope="row">INITFS</th><td><code>+0x80</code></td><td>gzip 스트림. 풀면 newc 형식 CPIO 묶음이고 일반 파일 396개가 들어 있습니다.</td></tr>
 </tbody></table></div>
 <p class="small muted">newc CPIO는 Linux가 초기 파일 시스템에 쓰는 묶음 형식이고 ROMFS는 읽기 전용 파일 시스템 형식입니다. 형식의 정의는 아래 참고 자료의 Linux 커널 문서에 있습니다.</p>
+
+<h3 id="dsp">DSP 4MiB에서 확인한 영상 처리와 사람·새 출력</h3>
+<p class="takeaway">7번 DSP 레코드에서 영상 처리 함수 160개의 등록 정보를 찾았습니다. 측광 센서와 라이브뷰 쪽에서는 딥러닝 서비스가 DSP에 작업을 요청합니다. 그 결과를 확인하는 개발용 화면은 56×56 출력 맵 두 장을 각각 <strong>Person(사람)</strong>과 <strong>Bird(새)</strong>로 표시합니다.</p>
+<p>출력 맵은 화면 위치별로 계산한 값을 배열한 것입니다. 두 맵의 이름은 실제 표시 코드에서 확인했습니다. 일반 촬영에서 새를 추적하는 조건이나 AF 측거점 선택에 주는 영향은 확인하지 못했습니다.</p>
+
+<figure class="diagram">
+<figcaption>DSP 요청과 결과 처리에서 각각 재현한 구간</figcaption>
+<div class="dg-scroll">
+<svg class="dg" viewBox="0 0 800 302" role="img" aria-labelledby="dg-vision-title dg-vision-desc">
+<title id="dg-vision-title">딥러닝 작업의 입력 경로와 두 종류의 출력</title>
+<desc id="dg-vision-desc">측광 센서와 라이브뷰 서비스가 공통 경로로 DSP에 작업을 요청합니다. DSP 내부 추론은 실행하지 않았습니다. 합성 출력으로 ARM 후처리를 검증했고, 스칼라 점수 6개와 사람·새 위치 맵 2장을 구분했습니다. 맵의 이름은 개발용 표시 코드에서 확인했습니다.</desc>
+<defs><marker id="dg-vision-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="12" y="20">입력 · RTOS의 작업 요청</text>
+<rect class="b key" x="12" y="34" width="165" height="38" rx="6"/>
+<rect class="b key" x="12" y="82" width="165" height="38" rx="6"/>
+<text class="t mid" x="94" y="58">측광 센서 서비스</text>
+<text class="t mid" x="94" y="106">라이브뷰 서비스</text>
+<path class="e" d="M177 53H205V101H177 M205 77H236" marker-end="url(#dg-vision-ah)"/>
+<rect class="b key" x="239" y="42" width="268" height="70" rx="8"/>
+<text class="t mid" x="373" y="70">DeepLearningPipeService</text>
+<text class="s mid" x="373" y="93">작업 버퍼와 두 표의 주소 전달</text>
+<path class="e" d="M507 77H551" marker-end="url(#dg-vision-ah)"/>
+<rect class="b open" x="554" y="42" width="234" height="70" rx="8"/>
+<text class="t mid" x="671" y="70">DSP 내부 추론</text>
+<text class="s mid" x="671" y="93">실행하지 않은 구간</text>
+<path class="g" d="M12 140H788"/>
+<text class="h" x="12" y="167">출력 · 합성 데이터를 넣어 ARM 후처리와 표시 순서 검증</text>
+<rect class="b model" x="12" y="187" width="165" height="98" rx="8"/>
+<text class="t mid" x="94" y="230">합성 출력값</text>
+<text class="s mid" x="94" y="251">16비트 정수 배열</text>
+<path class="e" d="M177 236H205V208H236" marker-end="url(#dg-vision-ah)"/>
+<path class="e" d="M205 236V264H236" marker-end="url(#dg-vision-ah)"/>
+<rect class="b key" x="239" y="187" width="268" height="42" rx="6"/>
+<rect class="b key" x="239" y="243" width="268" height="42" rx="6"/>
+<text class="t mid" x="373" y="213">3 × 56 × 56 → 위치 맵 2장</text>
+<text class="t mid" x="373" y="269">64 × 14 × 14 → 점수 6개</text>
+<path class="e" d="M507 208H551" marker-end="url(#dg-vision-ah)"/>
+<path class="e" d="M507 264H551" marker-end="url(#dg-vision-ah)"/>
+<rect class="b ok" x="554" y="187" width="234" height="42" rx="6"/>
+<rect class="b" x="554" y="243" width="234" height="42" rx="6"/>
+<text class="t mid" x="671" y="213">Person · Bird</text>
+<text class="s mid" x="671" y="269">점수별 의미 미확인</text>
+</svg>
+</div>
+<p>위아래는 별도 시험입니다. 에뮬레이터에서 원본 ARM 코드를 실행하고 저장장치, 메시지 전달과 DSP 응답을 모의 처리했습니다. 실기 센서 입력부터 최종 결과까지 이어서 시험한 것은 아닙니다.</p>
+</figure>
+
+<h4>두 출력 맵의 이름을 어떻게 확인했나</h4>
+<p>같은 픽셀의 세 값을 정규화한 뒤 두 채널의 값을 각각 100배 해 정수로 저장합니다. 가로 56칸을 채우고 8바이트를 0으로 채운 표시용 버퍼와, 56칸만 붙여서 전송하는 메시지가 동시에 나옵니다. 패딩을 제외한 3,136바이트의 SHA-256을 비교해 다음 대응을 확인했습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>후처리 결과에서 개발용 표시 함수까지 대조한 두 경로</caption>
+<thead><tr><th>표시 이름</th><th>결과 객체의 포인터</th><th>같은 맵을 담은 메시지</th><th>표시 함수 호출 위치</th></tr></thead>
+<tbody>
+<tr><th scope="row">Person · 사람</th><td><code>+0x88</code></td><td><code>0x64</code></td><td><code>0x528bf644</code></td></tr>
+<tr><th scope="row">Bird · 새</th><td><code>+0x8c</code></td><td><code>0x65</code></td><td><code>0x528bf780</code></td></tr>
+</tbody></table></div>
+<p>라이브뷰 완료 처리에서 개발용 표시 조건을 끄면 전송 0건, 켜면 1건이었습니다. 이 메시지를 처리하는 코드가 두 맵을 이벤트 <code>0x1c1</code>에 담습니다. 개발용 화면에서 처음에는 사람, 전환 후에는 새에 해당하는 버퍼가 표시 함수로 전달됩니다. 물리적인 LCD 출력을 확인한 것은 아닙니다.</p>
+<p>별도 경로에서는 64×14×14개 특징값을 사용해 독립적인 이진 점수 6개를 만들고 메시지 <code>0x63</code>으로 보냅니다. 방향값 1과 6 두 조건에서 점수 12개와 맵 데이터 12,544바이트가 독립 계산과 모두 일치했습니다. 점수 6개의 분류명은 아직 모릅니다.</p>
+<p><a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/02.html">리코의 제품 설명</a>은 RGBIr 측광 센서와 딥러닝 기반 인식 기술을 노출 제어와 AF 측거점 자동 선택에 활용한다고 설명합니다. 이번 시험에서 확인한 <code>Bird</code> 맵과 카메라의 실제 AF 제어 사이에는 추가 확인이 필요합니다.</p>
+
+<details class="evidence"><summary>적재 주소와 함수 등록표 21개를 검증한 방법</summary>
+<p>압축 해제 후 <code>0x0186996c</code>부터 4,194,304바이트가 DSP 본문입니다. PARTPARA의 인덱스 2와 RTOS의 <code>DspFw</code> 슬롯 3이 모두 <code>0x52100000</code>을 가리킵니다. BOOT에서 준비 상태를 초기화하고 RTOS가 데이터를 요청하는 코드를 별도로 실행했습니다. 두 뱅크 조건 모두 처음에 8,192섹터(512바이트씩)를 요청하고 이미 준비된 상태에서는 다시 읽지 않았습니다. 모의 저장소에서 읽은 RAM 전체의 해시가 DSP 본문과 일치했습니다.</p>
+<p>DSP 내 표 21개는 각각 앞뒤에 48바이트 표식이 있고 마지막 4바이트가 시작 표식의 메모리 주소를 가리킵니다. 항목은 번호 4바이트, 이름 40바이트, 대상 주소 4바이트입니다. 161개 항목 모두 번호·이름·대상 주소가 각각 고유했고, 대상은 모두 DSP 영역 안에 있었습니다. 이 중 160개가 <code>CEVA_CV_</code>로 시작합니다. 나머지 하나는 <code>user_sample_bin</code>입니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>펌웨어의 진단 코드가 만든 요청과 DSP 등록표의 대조</caption>
+<thead><tr><th>기능</th><th>커널 ID</th><th>DSP 본문 기준 위치</th><th>검증한 요청</th></tr></thead>
+<tbody>
+<tr><th scope="row">RGB → YUV</th><td><code>0x60001</code></td><td><code>+0x215cac</code></td><td>640×480, 입출력 각 3평면</td></tr>
+<tr><th scope="row">2차원 필터</th><td><code>0x2002e</code></td><td><code>+0x216914</code></td><td>640×480, 13×13 계수표 전달</td></tr>
+<tr><th scope="row">사용자 예제</th><td><code>0x80000</code></td><td><code>+0x200970</code></td><td>640×480, 입출력 각 1평면</td></tr>
+</tbody></table></div>
+<p>세 요청의 20바이트 커널 추가 메시지에서 번호가 모두 일치했습니다. 범위 밖 시험 번호에서는 요청이 없었습니다. 표에는 Harris, FAST, KLT, HOG, ORB와 FFT 등도 있습니다. 어느 기능이 실제 촬영 중 실행되는지는 등록 여부만으로 판단할 수 없습니다. <a href="https://www.ceva-ip.com/wp-content/uploads/CEVA-XM4-White-Paper.pdf">CEVA 백서</a>에서는 CEVA-CV의 호스트와 DSP 간 처리 구조를 설명합니다. 이 자료와 이름만으로 카메라의 DSP 코어 모델까지 특정하지 않았습니다.</p>
+<p>DSP 본문의 5개 구간에서 8,192바이트 이상 연속된 0값을 확인했습니다. 합계 1,601,808바이트이며 일부는 데이터 필드에 걸쳐 있습니다. 빈 공간의 용도와 개별 명령어의 의미까지 해석했다는 뜻은 아닙니다.</p>
+</details>
+
+<details class="evidence"><summary>56×56 입력과 계수 배열에서 확인한 수치</summary>
+<p>측광 센서의 <code>AeSensorService</code>와 라이브뷰의 <code>LiveViewProcessAeAfAwb</code>에서 각각 작업이 생성됩니다. 원본 코드가 만든 이벤트를 공통 처리 함수에 직접 전달하자 두 경로 모두 <code>0x5302c8f4</code>에서 DSP 요청을 조립했습니다. 사용한 주소는 <code>0x539d7d08</code>과 <code>0x53932548</code>입니다.</p>
+<p>독립적인 진단 경로에서는 56×56, 24비트 BMP의 입력 9,408바이트를 RGB 세 평면으로 나눕니다. 행마다 좌우 4바이트씩 채워 만든 10,752바이트가 합성 입력의 예상값과 모두 같았습니다. 가로 55, 세로 55, 8비트로 각각 바꾼 세 대조군은 헤더만 읽고 중단했습니다.</p>
+<p>DSP 본문 기준 <code>+0x2c6c70</code>부터 160,320바이트가 RTOS의 첫 주소에 있는 데이터와 일치했습니다. 이어지는 <code>+0x2edeb0</code>부터 <code>+0x3935f0</code> 직전까지 677,696바이트에는 두 번째 주소와 형태가 비슷한 배열이 있습니다. 이 구간의 3×3 계수 배열 6개를 중심 위치와 채널 선택 규칙으로 재구성했을 때 16비트 원소 331,776개가 모두 일치했습니다. 두 번째 묶음은 RTOS와 값이 다르며 실제 추론에 사용하는 계수의 선택 조건과 학습 이력은 미확인입니다.</p>
+</details>
+<p><a href="dsp.json">등록 항목 161개와 대조 결과 전체</a> · <a href="#dsp-reproduce">검증 명령</a></p>
 
 <h3 id="res-files">오른쪽 4.8MB에 들어 있는 파일 36개</h3>
 <p><strong>기존 그림의 미해석 구간 4,841,096바이트를 끝까지 추적했습니다.</strong> 첫 바이트는 중국어 간체 글꼴 파일의 시작입니다. 한국어용 <code>LE_KR.bin</code>과 <code>RT_KR.bin</code>을 비롯한 글꼴 파일 12개가 이 구간의 81.1%를 차지합니다.</p>
@@ -369,7 +451,7 @@
 </svg>
 </div>
 <ul class="dg-legend"><li><i class="key"></i>펌웨어 레코드(내용을 분석함)</li><li><i class="ok"></i>파일에서 직접 읽은 값</li><li><i class="open"></i>확인하지 못한 부분, 점선은 확인하지 못한 연결</li></ul>
-<p>화살표는 다음 단계의 준비나 적재를 나타냅니다. 각 연결의 근거와 한계는 <a href="startup-storage.html">M0 reset·SRAM remap·bank</a>와 <a href="stubby-load-auth.html">Stubby 적재와 인증 경계</a>에 있습니다. DSP·SRIC·CPU 레코드는 쓰임을 확인하지 못해 그림에 넣지 않았습니다.</p>
+<p>화살표는 다음 단계의 준비나 적재를 나타냅니다. 각 연결의 근거와 한계는 <a href="startup-storage.html">M0 reset·SRAM remap·bank</a>와 <a href="stubby-load-auth.html">Stubby 적재와 인증 경계</a>에 있습니다. DSP는 <a href="#dsp">RTOS의 별도 적재 요청</a>을 확인했습니다. 부팅 중 어느 시점에 처음 실행되는지는 미확인입니다. SRIC·CPU의 용도도 확인하지 못했습니다.</p>
 </figure>
 
 <h3>이 식별의 한계</h3>
@@ -377,7 +459,7 @@
 <li>PRIME V는 Ricoh의 제품 명칭이고 SC2000A는 장치 트리에 적힌 플랫폼 이름입니다. 이 문서는 두 이름을 같은 부품이라고 단정하지 않습니다.</li>
 <li>Ricoh가 공개한 커널에는 R03010 보드와 GR III 보드의 설정 파일이 함께 있습니다. 플랫폼을 공유한다는 근거이지만 두 카메라의 펌웨어나 기판이 같다거나 K-3 II의 모든 하위 시스템이 교체되었다고 판단할 근거로는 부족합니다.</li>
 <li>실장 패키지의 각인, 카메라의 실제 동작 클록, 별도 가속기의 부품 번호는 확인하지 않았습니다.</li>
-<li>패키지의 <code>M0</code> 레코드와 <code>DSP</code> 레코드가 공개 설명에 나오는 “전원 제어용 Cortex-M0”와 DSP를 위한 코드일 가능성이 있습니다. 그러나 펌웨어에서 확인한 것은 레코드 이름과 M0 코드가 Thumb 명령이라는 점까지이므로, 이 대응은 공개 설명에서 나온 추정입니다.</li>
+<li>M0 레코드의 Thumb 명령은 공개 설명의 전원 제어용 Cortex-M0와 부합합니다. DSP 레코드는 영상 처리용 함수 표와 RTOS 요청을 대조했습니다. 두 코어의 실제 실장 모델은 확인하지 못했습니다.</li>
 </ul>
 </section>
 
@@ -479,7 +561,7 @@
 <h2>한계</h2>
 <ul>
 <li>여기 적은 것은 패키지에 들어 있는 내용과 컴파일된 코드에 관한 정적 근거입니다. 실행 중에 실제로 쓰이는지, 카메라에서 어떻게 동작하는지는 시험하지 않았습니다.</li>
-<li>레코드 15개 가운데 DRAMPARA, DSP, SRIC, CPU, FDRVPARA는 내용을 해석하지 않았습니다.</li>
+<li>DRAMPARA, SRIC, CPU, FDRVPARA의 내용과 DSP 내부의 실제 연산 순서는 미확인입니다.</li>
 <li>추출기는 서명이나 진위를 검사하지 않습니다. 파일이 Ricoh가 배포한 것과 같은지는 SHA-256으로만 확인했습니다.</li>
 <li>칩의 식별은 장치 트리와 공개 자료를 맞춘 것이며 기판을 분해해 확인한 것이 아닙니다.</li>
 <li>카메라 플래싱, 실기 실행, 전체 펌웨어 재빌드는 하지 않았습니다.</li>
@@ -496,6 +578,11 @@ python verify_findings.py .private/my-decode/decoded.bin</code></pre>
 <li><strong>검증</strong> 둘째 명령은 이 버전의 <code>decoded.bin</code> SHA-256을 먼저 확인합니다. 그 뒤 장치 트리, 커널 설정, 초기 파일 시스템, 공개 셸 원문, 직렬 포트 함수와 HDMI 처리기의 범위를 검증합니다.</li>
 <li><strong>도구 자체 점검</strong> 입력 파일 없이 도구만 점검하려면 두 스크립트에 각각 <code>--self-test</code>를 붙입니다.</li>
 </ol>
+
+<h3 id="dsp-reproduce">DSP 구조와 ARM 처리 대조</h3>
+<p>Python 3.12 환경에 <code>numpy</code>와 <code>unicorn==2.1.4</code>를 설치하고 저장소 최상위에서 실행합니다. 입력은 위의 <code>decoded.bin</code>입니다. 원본 RTOS의 해시를 확인한 뒤 합성 입력으로 시험합니다. 아래 첫 명령은 원본과 대조하며 둘째 명령은 원본 없이 공개 기록과 파서만 검사합니다.</p>
+<pre><code>python tools/check_dsp.py .private/my-decode/decoded.bin --compare analysis/dsp.json
+python -m unittest discover -s tests -p "test_dsp.py" -v</code></pre>
 
 <h3>RES 파일 36개와 체크섬 대조</h3>
 <p>위에서 만든 <code>decoded.bin</code>과 Python 패키지 <code>numpy</code>, <code>Pillow</code>, <code>unicorn==2.1.4</code>가 필요합니다. 파일을 메모리에서 읽고 원본 ARM 코드의 처리 결과와 대조합니다. 내장 파일을 디스크에 저장하지 않습니다.</p>
@@ -522,6 +609,8 @@ python decompile_sample.py .private/my-decode/decoded.bin register-write</code><
 <h2>근거 파일과 참고 자료</h2>
 <ul class="refs">
 <li><a href="../evidence.json">evidence.json</a> — 최초 추출기의 레코드 경계와 해시, 블록 수, 커널·RTOS의 함수 위치, 공개 소스 해시</li>
+<li><a href="dsp.json">DSP 등록표와 대조 기록</a> · <a href="../tools/check_dsp.py">전체 검증</a> · <a href="../tools/check_dsp_load.py">적재</a> · <a href="../tools/check_dsp_requests.py">영상 처리 요청</a></li>
+<li><a href="../tools/check_dsp_ai.py">딥러닝 요청</a> · <a href="../tools/check_dsp_tensors.py">계수 배열</a> · <a href="../tools/check_dsp_scores.py">후처리</a> · <a href="../tools/check_dsp_labels.py">사람·새 화면 대조</a></li>
 <li><a href="res-files.json">res-files.json</a> — RES 전체와 파일 36개의 위치·크기·해시, 체크섬, 에뮬레이션 결과</li>
 <li><a href="../tools/check_res_files.py">RES 구조 검사</a> · <a href="../tools/check_res_reader.py">ARM 파일 읽기 대조</a> · <a href="../tools/check_res_beeps.py">비프음 변환 대조</a></li>
 <li><a href="../inspect_firmware.py">inspect_firmware.py</a> — 압축 해제와 레코드 나누기</li>

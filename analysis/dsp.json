@@ -1,0 +1,1886 @@
+{
+  "model": "PENTAX K-3 Mark III 2.20",
+  "decoded_sha256": "7ff301d585ef7adcd620a15575faa39b4227cc5a27eaa8d754efe50f667a30f9",
+  "dsp": {
+    "header_in_decoded": "0x186995c",
+    "payload_in_decoded": "0x186996c",
+    "bytes": 4194304,
+    "sha256": "961913b5f80bce8f825b9745228a24dec72709ad4514d55b3708629427790298",
+    "destination": "0x52100000",
+    "zero_runs_at_least_8192_bytes": [
+      {
+        "start": "0x1872a0",
+        "end_exclusive": "0x200010",
+        "bytes": 494960
+      },
+      {
+        "start": "0x21fd88",
+        "end_exclusive": "0x2c3d90",
+        "bytes": 671752
+      },
+      {
+        "start": "0x3935ef",
+        "end_exclusive": "0x3ec010",
+        "bytes": 363041
+      },
+      {
+        "start": "0x3ee1c2",
+        "end_exclusive": "0x3fc009",
+        "bytes": 56903
+      },
+      {
+        "start": "0x3fc4d0",
+        "end_exclusive": "0x400000",
+        "bytes": 15152
+      }
+    ],
+    "zero_run_total": 1601808
+  },
+  "loader": {
+    "boot_clear_pc": "0x50b00b30",
+    "marker": "0x50adf004",
+    "after_boot_clear": 0,
+    "partpara_payload_offset": "0x24",
+    "partition_index": 2,
+    "resource_slot": 3,
+    "resource_name": "DspFw",
+    "slot_address": "0x545255a8",
+    "layout": "0x52ff1ea8",
+    "loader": "0x5319c17c",
+    "indexed_read": "0x52ff568c",
+    "modeled_read": "0x53297938",
+    "first_word_comparisons": [
+      "0x5319c24c",
+      "0x5319c2a8"
+    ],
+    "first_u32le": "0x521233fa",
+    "first_u32le_masked_fff00000": "0x52100000",
+    "cases": [
+      {
+        "bank": 0,
+        "index": 2,
+        "requested_bytes": 4194304,
+        "lba": "0x20980",
+        "sectors": 8192,
+        "destination": "0x52100000",
+        "ram_sha256": "961913b5f80bce8f825b9745228a24dec72709ad4514d55b3708629427790298",
+        "first_call_reads": 1,
+        "ready_call_reads": 0,
+        "ready_marker": "0xa55a5aa5"
+      },
+      {
+        "bank": 1,
+        "index": 2,
+        "requested_bytes": 4194304,
+        "lba": "0x20980",
+        "sectors": 8192,
+        "destination": "0x52100000",
+        "ram_sha256": "961913b5f80bce8f825b9745228a24dec72709ad4514d55b3708629427790298",
+        "first_call_reads": 1,
+        "ready_call_reads": 0,
+        "ready_marker": "0xa55a5aa5"
+      }
+    ],
+    "scope": "Separate BOOT reset and RTOS layout/load calls. Synthetic objects and bank selection. The eMMC read is modeled using the decoded DSP bytes. No physical LBA measurement, full boot, DSP execution or inference of an entry point from the first word."
+  },
+  "registry": {
+    "offsets": "Relative to DSP payload. Targets are absolute words.",
+    "entry_bytes": 48,
+    "total": 161,
+    "ceva_cv": 160,
+    "id_high16_counts_cv": {
+      "0x0": 20,
+      "0x1": 10,
+      "0x2": 60,
+      "0x3": 35,
+      "0x4": 4,
+      "0x5": 3,
+      "0x6": 12,
+      "0x7": 16
+    },
+    "verified_backlinks": 21,
+    "table_bytes_including_markers_and_links": 9828,
+    "target_min": "0x521011cc",
+    "target_max": "0x52243468",
+    "scope": "Pointers to nonempty 32-byte windows before the first large gap. Neither function boundaries nor proof of use in shooting.",
+    "groups": [
+      {
+        "start": "0x200940",
+        "end_exclusive": "0x2009d4",
+        "first_index": 0,
+        "entries": 1
+      },
+      {
+        "start": "0x215828",
+        "end_exclusive": "0x215c4c",
+        "first_index": 1,
+        "entries": 20
+      },
+      {
+        "start": "0x215c4c",
+        "end_exclusive": "0x215ef0",
+        "first_index": 21,
+        "entries": 12
+      },
+      {
+        "start": "0x215ef0",
+        "end_exclusive": "0x216134",
+        "first_index": 33,
+        "entries": 10
+      },
+      {
+        "start": "0x216134",
+        "end_exclusive": "0x216ca8",
+        "first_index": 43,
+        "entries": 59
+      },
+      {
+        "start": "0x216ca8",
+        "end_exclusive": "0x2173cc",
+        "first_index": 102,
+        "entries": 36
+      },
+      {
+        "start": "0x2173cc",
+        "end_exclusive": "0x2174f0",
+        "first_index": 138,
+        "entries": 4
+      },
+      {
+        "start": "0x2174f0",
+        "end_exclusive": "0x2175e4",
+        "first_index": 142,
+        "entries": 3
+      },
+      {
+        "start": "0x2175e4",
+        "end_exclusive": "0x217678",
+        "first_index": 145,
+        "entries": 1
+      },
+      {
+        "start": "0x217678",
+        "end_exclusive": "0x21770c",
+        "first_index": 146,
+        "entries": 1
+      },
+      {
+        "start": "0x21f2dc",
+        "end_exclusive": "0x21f3a0",
+        "first_index": 147,
+        "entries": 2
+      },
+      {
+        "start": "0x21f3a0",
+        "end_exclusive": "0x21f434",
+        "first_index": 149,
+        "entries": 1
+      },
+      {
+        "start": "0x21f434",
+        "end_exclusive": "0x21f4c8",
+        "first_index": 150,
+        "entries": 1
+      },
+      {
+        "start": "0x21f4c8",
+        "end_exclusive": "0x21f55c",
+        "first_index": 151,
+        "entries": 1
+      },
+      {
+        "start": "0x21f55c",
+        "end_exclusive": "0x21f5f0",
+        "first_index": 152,
+        "entries": 1
+      },
+      {
+        "start": "0x21f5f0",
+        "end_exclusive": "0x21f684",
+        "first_index": 153,
+        "entries": 1
+      },
+      {
+        "start": "0x21f684",
+        "end_exclusive": "0x21f718",
+        "first_index": 154,
+        "entries": 1
+      },
+      {
+        "start": "0x21f718",
+        "end_exclusive": "0x21f7dc",
+        "first_index": 155,
+        "entries": 2
+      },
+      {
+        "start": "0x21f7dc",
+        "end_exclusive": "0x21f8a0",
+        "first_index": 157,
+        "entries": 2
+      },
+      {
+        "start": "0x21fc60",
+        "end_exclusive": "0x21fcf4",
+        "first_index": 159,
+        "entries": 1
+      },
+      {
+        "start": "0x21fcf4",
+        "end_exclusive": "0x21fd88",
+        "first_index": 160,
+        "entries": 1
+      }
+    ]
+  },
+  "sample_requests": {
+    "dispatcher": "0x5259cf3c",
+    "add_kernel": "0x5319bdcc",
+    "submit": "0x5319bc58",
+    "transport_stub": "0x5319b7b4",
+    "add_id_offset": 8,
+    "add_bytes": 20,
+    "execute_bytes": 268,
+    "plane_shape_wh": [
+      640,
+      480
+    ],
+    "samples": [
+      {
+        "sample": 1,
+        "entry": "0x5319c6e4",
+        "add_call": "0x5319c894",
+        "request_id": "0x60001",
+        "descriptor_offset": "0x215cac",
+        "descriptor_name": "CEVA_CV_RGB2YUV",
+        "target_word": "0x5222d480",
+        "operations": [
+          0,
+          1,
+          4,
+          5,
+          6
+        ],
+        "planes_each_way": 3,
+        "bytes_each_way": 921600,
+        "output_suffix": "YUV"
+      },
+      {
+        "sample": 2,
+        "entry": "0x5319ca7c",
+        "add_call": "0x5319cbb8",
+        "request_id": "0x2002e",
+        "descriptor_offset": "0x216914",
+        "descriptor_name": "CEVA_CV_filter2D",
+        "target_word": "0x5222efc0",
+        "operations": [
+          0,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "planes_each_way": 1,
+        "bytes_each_way": 307200,
+        "output_suffix": "R",
+        "filter_table": {
+          "address": "0x54564008",
+          "shape": [
+            13,
+            13
+          ],
+          "interpretation": "signed 16-bit little-endian",
+          "nonzero": 29,
+          "center": 4,
+          "sum": 32
+        }
+      },
+      {
+        "sample": 3,
+        "entry": "0x5319ceb4",
+        "add_call": "0x5319cfec",
+        "request_id": "0x80000",
+        "descriptor_offset": "0x200970",
+        "descriptor_name": "user_sample_bin",
+        "target_word": "0x521011cc",
+        "operations": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "planes_each_way": 1,
+        "bytes_each_way": 307200,
+        "output_suffix": "Y"
+      }
+    ],
+    "selector_4_requests": 0,
+    "scope": "Original ARM test paths and request assembly. Synthetic ready service, allocation, cache, files, logs and DSP replies. No CEVA execution, pixel results or normal shooting path verified."
+  },
+  "deep_learning_requests": {
+    "pipe": {
+      "live_config_store": "0x52d337bc",
+      "live_queue": "0x52d25c44",
+      "live_slot": 15,
+      "live_config_offset": "0x5618",
+      "live_event_kind": 1,
+      "ae_binding": "0x52d8a428",
+      "member_offset": "0x49c",
+      "queue_call": "0x52d8ade4",
+      "bit_zero_clear_events": 0,
+      "bit_zero_set_events": 1,
+      "event_kind": 1,
+      "virtual_method": "0x5302c318",
+      "pipe_callback": "0x5302c2b4",
+      "service_run": "0x5302d0f0",
+      "package_calls": [
+        "0x5302d148",
+        "0x5302d148"
+      ],
+      "transport_calls": [
+        "0x5302c9d8",
+        "0x5302c9d8"
+      ]
+    },
+    "bitmap": [
+      {
+        "width_height_bits": [
+          56,
+          56,
+          24
+        ],
+        "read_bytes": 9462,
+        "checked_planar_bytes": 10752,
+        "package_calls": [
+          "0x5259d338"
+        ],
+        "transport_calls": [
+          "0x5302ca54"
+        ]
+      },
+      {
+        "width_height_bits": [
+          55,
+          56,
+          24
+        ],
+        "read_bytes": 54,
+        "checked_planar_bytes": 0,
+        "package_calls": [],
+        "transport_calls": []
+      },
+      {
+        "width_height_bits": [
+          56,
+          55,
+          24
+        ],
+        "read_bytes": 54,
+        "checked_planar_bytes": 0,
+        "package_calls": [],
+        "transport_calls": []
+      },
+      {
+        "width_height_bits": [
+          56,
+          56,
+          8
+        ],
+        "read_bytes": 54,
+        "checked_planar_bytes": 0,
+        "package_calls": [],
+        "transport_calls": []
+      }
+    ],
+    "bitmap_entry": "0x5259d0a4",
+    "plane_order": "RGB",
+    "row_stride": 64,
+    "row_padding_each_side": 4,
+    "request_builder": "0x5302c8f4",
+    "transport_boundary": "0x5319b7b4",
+    "request_type": 4,
+    "rtos_tables": [
+      "0x539d7d08",
+      "0x53932548"
+    ],
+    "table_a_shared_bytes": 160320,
+    "scope": "The AE and Live View event producers, manually delivered callback and request builder run in separate ARM calls with synthetic state. The pipe object, vtable selection, flags and configuration are supplied. Live View and AE input formation, scheduling, hardware and DSP execution are not replayed. RGB layout verified only on a synthetic 24-bit BMP in the diagnostic path."
+  },
+  "data_tables": {
+    "offsets": "DSP payload relative, ends exclusive. RTOS addresses use base 0x52500000.",
+    "region": {
+      "start": "0x2c6c70",
+      "end": "0x3935f0",
+      "bytes": 838016,
+      "sha256": "280a95d8501763ca82dbf77e99cab461f7c676e7e3881bd4de93824659ea87a9"
+    },
+    "plane_prefixes": {
+      "shape_candidate_u8": [
+        3,
+        56,
+        56
+      ],
+      "bytes": 9408,
+      "dsp_both_and_rtos_short_sha256": "76bfbac64128276a131ba5b125b725f408889a40958dbf54f8efb50d145828ba",
+      "rtos_long_sha256": "655ded96495cfaeceed46a71a62057f993bfb0702c0b1aab170454551dd63680"
+    },
+    "short": {
+      "start": "0x2c6c70",
+      "end": "0x2edeb0",
+      "rtos_va": "0x539d7d08",
+      "identical_bytes": 160320,
+      "shared_sha256": "ccef07044d743bd86ede3e729823f93923e30ed06485d195cc65bf659666a285",
+      "s16le_candidates": [
+        {
+          "dsp_offset": "0x2c9130",
+          "shape": [
+            64,
+            3,
+            3,
+            3
+          ],
+          "nonzero": 1719,
+          "sum": 711,
+          "sum_squares": 19080499,
+          "sha256": "c5685610a986ca26674b8db9a9974285bda39d6ffca39fa09f3fe5da288304a1"
+        },
+        {
+          "dsp_offset": "0x2c9eb0",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ],
+          "nonzero": 36119,
+          "sum": -209447,
+          "sum_squares": 53233739,
+          "sha256": "24107a2062f3c158fdb5810c4642eeb6af1416818528b9174cd834e8a67df717"
+        },
+        {
+          "dsp_offset": "0x2dbeb0",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ],
+          "nonzero": 34049,
+          "sum": -95616,
+          "sum_squares": 6297638,
+          "sha256": "7166f660f7bd6e67ea16bc06216001afe6a1404d996789d1b2014f424faa337c"
+        }
+      ]
+    },
+    "long": {
+      "start": "0x2edeb0",
+      "end": "0x3935f0",
+      "rtos_va": "0x53932548",
+      "bytes_each": 677696,
+      "gap_to_short_rtos_bytes": 128,
+      "dsp_sha256": "b1f170b641035d7e6bc367c42454c67ac9399e60d961b4b93da85445a925f778",
+      "rtos_sha256": "55bf915dad215400d6714b4688f56769405b7f14652af8af5660b7ea5c3b1a54",
+      "s16le_candidates": [
+        {
+          "dsp_offset": "0x2f0370",
+          "rtos_va": "0x53934a08",
+          "dsp": {
+            "shape": [
+              64,
+              3,
+              3,
+              3
+            ],
+            "nonzero": 92,
+            "sum": 8192,
+            "sum_squares": 1110704128,
+            "sha256": "07f0fcf368ad497d9b335cded03e9ce304286e3cc109db245cf16023c48e690e"
+          },
+          "rtos": {
+            "shape": [
+              64,
+              3,
+              3,
+              3
+            ],
+            "nonzero": 1728,
+            "sum": 3168,
+            "sum_squares": 4102078022,
+            "sha256": "cefcd99e7e6dbfe62708527da928c436b2fe73692e8b2461bf263942caa53a18"
+          },
+          "dsp_zero_trailer_bytes": 128,
+          "rtos_trailer": {
+            "shape": [
+              64
+            ],
+            "nonzero": 64,
+            "sum": -460,
+            "sum_squares": 8348,
+            "sha256": "80f5eee4622d356f389fba3df877919b5ecb4745ca2fd0ed941beffb36a15352"
+          },
+          "input_checks": {
+            "opposite_pairs": 27,
+            "coordinates_covered": 27,
+            "multi_tap_rows": {
+              "2": 4,
+              "3": 4,
+              "9": 2
+            }
+          }
+        },
+        {
+          "dsp_offset": "0x2f1170",
+          "rtos_va": "0x53935808",
+          "dsp": {
+            "shape": [
+              64,
+              64,
+              3,
+              3
+            ],
+            "nonzero": 64,
+            "sum": 262144,
+            "sum_squares": 1073741824,
+            "sha256": "21491bf10725fe6d7f573d5be1207b69f0c4d6a6a9b0876116928b97c83678d9"
+          },
+          "rtos": {
+            "shape": [
+              64,
+              64,
+              3,
+              3
+            ],
+            "nonzero": 36785,
+            "sum": -1425653,
+            "sum_squares": 14803771311,
+            "sha256": "4b144b73ca7782e067d7fd0294325790bfb62f192fc338c7133b2ba243a2b959"
+          },
+          "dsp_zero_trailer_bytes": 128,
+          "rtos_trailer": {
+            "shape": [
+              64
+            ],
+            "nonzero": 23,
+            "sum": 3,
+            "sum_squares": 35,
+            "sha256": "c0cf37cbe1c48cafe7436ef01afa924b03127d1427889a94f6d850caf49da3e0"
+          },
+          "split_row": 64,
+          "matched_elements": 36864
+        },
+        {
+          "dsp_offset": "0x3031f0",
+          "rtos_va": "0x53947888",
+          "dsp": {
+            "shape": [
+              64,
+              64,
+              3,
+              3
+            ],
+            "nonzero": 64,
+            "sum": 262144,
+            "sum_squares": 1073741824,
+            "sha256": "21491bf10725fe6d7f573d5be1207b69f0c4d6a6a9b0876116928b97c83678d9"
+          },
+          "rtos": {
+            "shape": [
+              64,
+              64,
+              3,
+              3
+            ],
+            "nonzero": 36753,
+            "sum": -1734039,
+            "sum_squares": 9862757271,
+            "sha256": "58c2ac35b89d6edb0d6d8d7cc3e4dba2ab2868db5418ab82a3df4ed0c62d52aa"
+          },
+          "dsp_zero_trailer_bytes": 128,
+          "rtos_trailer": {
+            "shape": [
+              64
+            ],
+            "nonzero": 38,
+            "sum": 21,
+            "sum_squares": 65,
+            "sha256": "49026fac14b90ff2839140cb5b35b1e560f21918962ff147a0bdb98df31f57dd"
+          },
+          "split_row": 64,
+          "matched_elements": 36864
+        },
+        {
+          "dsp_offset": "0x315270",
+          "rtos_va": "0x53959908",
+          "dsp": {
+            "shape": [
+              64,
+              64,
+              3,
+              3
+            ],
+            "nonzero": 64,
+            "sum": 262144,
+            "sum_squares": 1073741824,
+            "sha256": "21491bf10725fe6d7f573d5be1207b69f0c4d6a6a9b0876116928b97c83678d9"
+          },
+          "rtos": {
+            "shape": [
+              64,
+              64,
+              3,
+              3
+            ],
+            "nonzero": 36826,
+            "sum": -1974968,
+            "sum_squares": 10669525066,
+            "sha256": "cb64b6c5b79a669e59c1dc22720ccd87a0d8fb1456126bd8e0cd4a11e220e9a1"
+          },
+          "dsp_zero_trailer_bytes": 128,
+          "rtos_trailer": {
+            "shape": [
+              64
+            ],
+            "nonzero": 41,
+            "sum": 33,
+            "sum_squares": 47,
+            "sha256": "ae6969484219b380b4dab23b867dca1de9f0b33211d8fb2eee99e36968840cfe"
+          },
+          "split_row": 64,
+          "matched_elements": 36864
+        },
+        {
+          "dsp_offset": "0x3272f0",
+          "rtos_va": "0x5396b988",
+          "dsp": {
+            "shape": [
+              64,
+              128,
+              3,
+              3
+            ],
+            "nonzero": 64,
+            "sum": 262144,
+            "sum_squares": 1073741824,
+            "sha256": "c60938712d221b47b59477a518af455d0eee3146a1d2657e2427d3410c9a3f06"
+          },
+          "rtos": {
+            "shape": [
+              64,
+              128,
+              3,
+              3
+            ],
+            "nonzero": 73547,
+            "sum": -403335,
+            "sum_squares": 3486794475,
+            "sha256": "717261b5b31d924f9e813700dbad3c86ff76425db5870f597166a1ef04e0abf2"
+          },
+          "dsp_zero_trailer_bytes": 128,
+          "rtos_trailer": {
+            "shape": [
+              64
+            ],
+            "nonzero": 0,
+            "sum": 0,
+            "sum_squares": 0,
+            "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+          },
+          "split_row": 16,
+          "matched_elements": 73728
+        },
+        {
+          "dsp_offset": "0x34b370",
+          "rtos_va": "0x5398fa08",
+          "dsp": {
+            "shape": [
+              64,
+              128,
+              3,
+              3
+            ],
+            "nonzero": 64,
+            "sum": 262144,
+            "sum_squares": 1073741824,
+            "sha256": "f4f83925f536be3d018538a1d24e41158add6c0f83b786b9ebe5f291ac022692"
+          },
+          "rtos": {
+            "shape": [
+              64,
+              128,
+              3,
+              3
+            ],
+            "nonzero": 73453,
+            "sum": -788471,
+            "sum_squares": 2802174387,
+            "sha256": "0b17e4b74a18a163416f481e987281c338c637e201a49b71c05a80cdc45d4d9e"
+          },
+          "dsp_zero_trailer_bytes": 128,
+          "rtos_trailer": {
+            "shape": [
+              64
+            ],
+            "nonzero": 0,
+            "sum": 0,
+            "sum_squares": 0,
+            "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+          },
+          "split_row": 32,
+          "matched_elements": 73728
+        },
+        {
+          "dsp_offset": "0x36f3f0",
+          "rtos_va": "0x539b3a88",
+          "dsp": {
+            "shape": [
+              64,
+              128,
+              3,
+              3
+            ],
+            "nonzero": 64,
+            "sum": 262144,
+            "sum_squares": 1073741824,
+            "sha256": "db1072d6c42c3eecd55b68fd9cfbbdad7ac3f1d93cacfec6be2c2cb3531d1d35"
+          },
+          "rtos": {
+            "shape": [
+              64,
+              128,
+              3,
+              3
+            ],
+            "nonzero": 73448,
+            "sum": -1538675,
+            "sum_squares": 2178152777,
+            "sha256": "50533be4dd1012cc7e53d0dcf86e3811f73578c3fb5f7cc06a62a058ce31bad9"
+          },
+          "dsp_zero_trailer_bytes": 128,
+          "rtos_trailer": {
+            "shape": [
+              64
+            ],
+            "nonzero": 2,
+            "sum": 2,
+            "sum_squares": 2,
+            "sha256": "29229c44ff761de8e5eec54eb5bfda700d2fcceba01f93cac69839851aa29515"
+          },
+          "split_row": 48,
+          "matched_elements": 73728
+        }
+      ],
+      "rule": "Banks 1..6, row r: centre tap 2^12 at column r + 64*(r >= split_row), all others zero.",
+      "matched_elements": 331776,
+      "matched_nonzero": 384,
+      "final_candidate": {
+        "dsp_offset": "0x393470",
+        "dsp": {
+          "shape": [
+            3,
+            64
+          ],
+          "nonzero": 128,
+          "sum": 12288,
+          "sum_squares": 1310720,
+          "sha256": "22107f118ad4f4ae83a54e03ef3ed63d4b702bf27c26cb16a3b42a64c677ab0b"
+        },
+        "rtos": {
+          "shape": [
+            3,
+            64
+          ],
+          "nonzero": 192,
+          "sum": -11098,
+          "sum_squares": 74823082,
+          "sha256": "d5efd28c252336d168b46189d7de5e27bbde54a83ae8c4b5ce99a7a8eea6f2bf"
+        }
+      }
+    },
+    "limits": "Shape-compatible layouts, matched copies and mathematical checks only. No inference execution, channel labels, training provenance or camera feature established."
+  },
+  "output_replay": {
+    "bias_init": "0x5302d188",
+    "postprocess": "0x5302cb38",
+    "forward": "0x5302c5f0",
+    "queue_stub": "0x530ef074",
+    "score_input": {
+      "offset": "0x2a00",
+      "shape_chw": [
+        64,
+        14,
+        14
+      ],
+      "row_i16": 16
+    },
+    "score_output": {
+      "binary_pairs": 6,
+      "weight_bytes": 301056,
+      "divisor": 262144,
+      "message": "0x63",
+      "float32_bytes": 24
+    },
+    "map_input": {
+      "offset": "0x9a00",
+      "shape_chw": [
+        3,
+        56,
+        56
+      ],
+      "row_i16": 64
+    },
+    "map_output": {
+      "divisor": 4,
+      "softmax_channels": [
+        1,
+        2
+      ],
+      "scale": 100,
+      "messages": [
+        "0x64",
+        "0x65"
+      ],
+      "bytes_each": 3136,
+      "config_pointers": [
+        "0x88",
+        "0x8c"
+      ],
+      "buffer_stride": 64
+    },
+    "synthetic_cases": [
+      {
+        "orientation": 1,
+        "scores_matched": 6,
+        "map_bytes_matched": 6272,
+        "message_sha256": {
+          "0x64": "f8a7a64ef83442bed830676adc616457cda345479fb9b656ce0c475c411eb999",
+          "0x65": "bd721f39e718d5bf84221ea7b4300981240e9565ffa29aa3350bb99d3d19a13e",
+          "0x63": "e9ac496200ab4578e3ed54b678424a4bafc1e801b8bb42e836c1be07d9f1785d"
+        }
+      },
+      {
+        "orientation": 6,
+        "scores_matched": 6,
+        "map_bytes_matched": 6272,
+        "message_sha256": {
+          "0x64": "375c4303d3de1049f1949a0f0cb5acf76515ea7d69ceafe750d3bae9f8c69626",
+          "0x65": "d186fce41119ebffd50bf855d4223a6cdaa8732e5c2d56e836b2bcbb5b4dd13d",
+          "0x63": "3ce2e722320ad5e9f215a6345c5997c6ba678c4bfb0ca45a32dee8103880d1bd"
+        }
+      }
+    ],
+    "scope": "Original ARM postprocessing and output packing on synthetic tensors. Queue, service lookup, allocation and the separate 0x62 decision are modelled. No CEVA execution, class labels or AF effects verified."
+  },
+  "diagnostic_views": {
+    "pipe_callback": "0x5302c2b4",
+    "completion": "0x04310001",
+    "live_view": "0x52d2e6ec",
+    "gate_offset": "0x255d",
+    "gate_off_messages": 0,
+    "gate_on_messages": 1,
+    "sender": "0x52d21644",
+    "message": "0x2b040204",
+    "dispatcher": "0x529eb98c",
+    "event": "0x1c1",
+    "payload_bytes": 7170,
+    "controller": "0x528bf7d8",
+    "view": "0x52c0c0c0",
+    "width_with_padding": 64,
+    "rows": 56,
+    "maps": [
+      {
+        "packed_sha256": "f8a7a64ef83442bed830676adc616457cda345479fb9b656ce0c475c411eb999",
+        "output_offset": "0x88",
+        "frame_offset": "0x1",
+        "label": "Person",
+        "view_call": "0x528bf644",
+        "matching_message": "0x64"
+      },
+      {
+        "packed_sha256": "bd721f39e718d5bf84221ea7b4300981240e9565ffa29aa3350bb99d3d19a13e",
+        "output_offset": "0x8c",
+        "frame_offset": "0xe02",
+        "label": "Bird",
+        "view_call": "0x528bf780",
+        "matching_message": "0x65"
+      }
+    ],
+    "scope": "Original ARM completion, map copies, event assembly and diagnostic view selection. Synthetic maps and objects, modeled message delivery, services and UI geometry. No physical display, recognition performance, six-score labels or AF effects tested.",
+    "reused_orientation": 1
+  },
+  "descriptors": [
+    {
+      "offset": "0x200970",
+      "id": "0x80000",
+      "name": "user_sample_bin",
+      "target": "0x521011cc"
+    },
+    {
+      "offset": "0x215858",
+      "id": "0x0",
+      "name": "CEVA_CV_cornerHarris3x3_S8",
+      "target": "0x5222c8cc"
+    },
+    {
+      "offset": "0x215888",
+      "id": "0x1",
+      "name": "CEVA_CV_cornerHarris3x3_S16",
+      "target": "0x5222c940"
+    },
+    {
+      "offset": "0x2158b8",
+      "id": "0x2",
+      "name": "CEVA_CV_cornerHarris5x5_S8",
+      "target": "0x5222ca0c"
+    },
+    {
+      "offset": "0x2158e8",
+      "id": "0x3",
+      "name": "CEVA_CV_cornerHarris5x5_S16",
+      "target": "0x5222ca80"
+    },
+    {
+      "offset": "0x215918",
+      "id": "0x4",
+      "name": "CEVA_CV_cornerHarris7x7",
+      "target": "0x5222cb40"
+    },
+    {
+      "offset": "0x215948",
+      "id": "0x5",
+      "name": "CEVA_CV_cornerFast9",
+      "target": "0x5222c600"
+    },
+    {
+      "offset": "0x215978",
+      "id": "0x6",
+      "name": "CEVA_CV_cornerFast9Threshold",
+      "target": "0x5222c800"
+    },
+    {
+      "offset": "0x2159a8",
+      "id": "0x7",
+      "name": "CEVA_CV_cornerFast9MaxSuppression",
+      "target": "0x5222c688"
+    },
+    {
+      "offset": "0x2159d8",
+      "id": "0x8",
+      "name": "CEVA_CV_cornerFast9ListRes",
+      "target": "0x5222c6ec"
+    },
+    {
+      "offset": "0x215a08",
+      "id": "0x9",
+      "name": "CEVA_CV_cornerFast9MaxSuppression_2List",
+      "target": "0x5222c750"
+    },
+    {
+      "offset": "0x215a38",
+      "id": "0xa",
+      "name": "CEVA_CV_calcMinEigenVal",
+      "target": "0x5222c580"
+    },
+    {
+      "offset": "0x215a68",
+      "id": "0xb",
+      "name": "CEVA_CV_nonMaxSuppressCart_L1",
+      "target": "0x5222d080"
+    },
+    {
+      "offset": "0x215a98",
+      "id": "0xc",
+      "name": "CEVA_CV_nonMaxSuppressCart_L2",
+      "target": "0x5222d118"
+    },
+    {
+      "offset": "0x215ac8",
+      "id": "0xd",
+      "name": "CEVA_CV_nonMaxSuppress3x3",
+      "target": "0x5222cec0"
+    },
+    {
+      "offset": "0x215af8",
+      "id": "0xe",
+      "name": "CEVA_CV_nonMaxSuppress3x3x3",
+      "target": "0x5222cf2c"
+    },
+    {
+      "offset": "0x215b28",
+      "id": "0xf",
+      "name": "CEVA_CV_nonMaxSuppress3x3x3_2List",
+      "target": "0x5222cf9c"
+    },
+    {
+      "offset": "0x215b58",
+      "id": "0x10",
+      "name": "CEVA_CV_lbp",
+      "target": "0x5222ce40"
+    },
+    {
+      "offset": "0x215b88",
+      "id": "0x11",
+      "name": "CEVA_CV_cornerMinEigenVal3x3",
+      "target": "0x5222cc00"
+    },
+    {
+      "offset": "0x215bb8",
+      "id": "0x12",
+      "name": "CEVA_CV_featureListCornerCollect",
+      "target": "0x5222ccc0"
+    },
+    {
+      "offset": "0x215be8",
+      "id": "0x13",
+      "name": "CEVA_CV_keypointCollect",
+      "target": "0x5222cd80"
+    },
+    {
+      "offset": "0x215c7c",
+      "id": "0x60000",
+      "name": "CEVA_CV_YUV2RGB",
+      "target": "0x5222d680"
+    },
+    {
+      "offset": "0x215cac",
+      "id": "0x60001",
+      "name": "CEVA_CV_RGB2YUV",
+      "target": "0x5222d480"
+    },
+    {
+      "offset": "0x215cdc",
+      "id": "0x60002",
+      "name": "CEVA_CV_RGB2YUVFR",
+      "target": "0x5222d500"
+    },
+    {
+      "offset": "0x215d0c",
+      "id": "0x60003",
+      "name": "CEVA_CV_RGB2YIQ",
+      "target": "0x5222d400"
+    },
+    {
+      "offset": "0x215d3c",
+      "id": "0x60004",
+      "name": "CEVA_CV_RGB2Y",
+      "target": "0x5222d380"
+    },
+    {
+      "offset": "0x215d6c",
+      "id": "0x60005",
+      "name": "CEVA_CV_RGB2HSV",
+      "target": "0x5222d280"
+    },
+    {
+      "offset": "0x215d9c",
+      "id": "0x60006",
+      "name": "CEVA_CV_HSV2RGB",
+      "target": "0x5222d200"
+    },
+    {
+      "offset": "0x215dcc",
+      "id": "0x60007",
+      "name": "CEVA_CV_RGB2RGBA",
+      "target": "0x5222d300"
+    },
+    {
+      "offset": "0x215dfc",
+      "id": "0x60008",
+      "name": "CEVA_CV_RGBA2RGB",
+      "target": "0x5222d580"
+    },
+    {
+      "offset": "0x215e2c",
+      "id": "0x60009",
+      "name": "CEVA_CV_RGBA2YUV",
+      "target": "0x5222d600"
+    },
+    {
+      "offset": "0x215e5c",
+      "id": "0x6000a",
+      "name": "CEVA_CV_YUV2RGBA",
+      "target": "0x5222d700"
+    },
+    {
+      "offset": "0x215e8c",
+      "id": "0x6000b",
+      "name": "CEVA_CV_YUVFR2RGB",
+      "target": "0x5222d780"
+    },
+    {
+      "offset": "0x215f20",
+      "id": "0x10000",
+      "name": "CEVA_CV_scaleDownLinBy2",
+      "target": "0x5222d980"
+    },
+    {
+      "offset": "0x215f50",
+      "id": "0x10001",
+      "name": "CEVA_CV_scaleDownNearBy2",
+      "target": "0x5222da80"
+    },
+    {
+      "offset": "0x215f80",
+      "id": "0x10002",
+      "name": "CEVA_CV_scaleDownNearBy4",
+      "target": "0x5222db80"
+    },
+    {
+      "offset": "0x215fb0",
+      "id": "0x10003",
+      "name": "CEVA_CV_scaleDownLinBy4",
+      "target": "0x5222da00"
+    },
+    {
+      "offset": "0x215fe0",
+      "id": "0x10004",
+      "name": "CEVA_CV_scaleUpNearBy2",
+      "target": "0x5222dd80"
+    },
+    {
+      "offset": "0x216010",
+      "id": "0x10005",
+      "name": "CEVA_CV_scaleUpLinBy2",
+      "target": "0x5222dcc0"
+    },
+    {
+      "offset": "0x216040",
+      "id": "0x10006",
+      "name": "CEVA_CV_scaleDownGaussian3x3By2",
+      "target": "0x5222d800"
+    },
+    {
+      "offset": "0x216070",
+      "id": "0x10007",
+      "name": "CEVA_CV_scaleDownGaussian5x5By2",
+      "target": "0x5222d8c0"
+    },
+    {
+      "offset": "0x2160a0",
+      "id": "0x10008",
+      "name": "CEVA_CV_scaleDownNearBy2Xaxis",
+      "target": "0x5222db00"
+    },
+    {
+      "offset": "0x2160d0",
+      "id": "0x10009",
+      "name": "CEVA_CV_scaleUpGaussian5x5By2",
+      "target": "0x5222dc00"
+    },
+    {
+      "offset": "0x216164",
+      "id": "0x20000",
+      "name": "CEVA_CV_averageFilter5x5",
+      "target": "0x5222df80"
+    },
+    {
+      "offset": "0x216194",
+      "id": "0x20001",
+      "name": "CEVA_CV_median3x3",
+      "target": "0x5222fc00"
+    },
+    {
+      "offset": "0x2161c4",
+      "id": "0x20002",
+      "name": "CEVA_CV_median5x5",
+      "target": "0x5222fc80"
+    },
+    {
+      "offset": "0x2161f4",
+      "id": "0x20003",
+      "name": "CEVA_CV_medianSep3x3",
+      "target": "0x5222fd00"
+    },
+    {
+      "offset": "0x216224",
+      "id": "0x20004",
+      "name": "CEVA_CV_medianSep5x5",
+      "target": "0x5222fd80"
+    },
+    {
+      "offset": "0x216254",
+      "id": "0x2000a",
+      "name": "CEVA_CV_sobel3x3dx",
+      "target": "0x52230244"
+    },
+    {
+      "offset": "0x216284",
+      "id": "0x2000b",
+      "name": "CEVA_CV_sobel3x3dy",
+      "target": "0x522302aa"
+    },
+    {
+      "offset": "0x2162b4",
+      "id": "0x2000c",
+      "name": "CEVA_CV_sobel3x3dxdy",
+      "target": "0x5223031c"
+    },
+    {
+      "offset": "0x2162e4",
+      "id": "0x2000d",
+      "name": "CEVA_CV_sobel3x3Grad",
+      "target": "0x52230380"
+    },
+    {
+      "offset": "0x216314",
+      "id": "0x2000e",
+      "name": "CEVA_CV_sobel5x5dxdy",
+      "target": "0x52230400"
+    },
+    {
+      "offset": "0x216344",
+      "id": "0x2000f",
+      "name": "CEVA_CV_sobel7x7dxdy",
+      "target": "0x522304c0"
+    },
+    {
+      "offset": "0x216374",
+      "id": "0x20010",
+      "name": "CEVA_CV_dilate2x2",
+      "target": "0x5222ec00"
+    },
+    {
+      "offset": "0x2163a4",
+      "id": "0x20011",
+      "name": "CEVA_CV_dilate3x3",
+      "target": "0x5222ecc2"
+    },
+    {
+      "offset": "0x2163d4",
+      "id": "0x20012",
+      "name": "CEVA_CV_erode3x3",
+      "target": "0x5222ed82"
+    },
+    {
+      "offset": "0x216404",
+      "id": "0x20013",
+      "name": "CEVA_CV_FIR3x3",
+      "target": "0x5222f080"
+    },
+    {
+      "offset": "0x216434",
+      "id": "0x20014",
+      "name": "CEVA_CV_FIR1x3hor",
+      "target": "0x5222de00"
+    },
+    {
+      "offset": "0x216464",
+      "id": "0x20015",
+      "name": "CEVA_CV_FIR1x3ver",
+      "target": "0x5222dec0"
+    },
+    {
+      "offset": "0x216494",
+      "id": "0x20016",
+      "name": "CEVA_CV_integralLine_hor",
+      "target": "0x5222f800"
+    },
+    {
+      "offset": "0x2164c4",
+      "id": "0x20017",
+      "name": "CEVA_CV_integralLine_ver",
+      "target": "0x5222f8c0"
+    },
+    {
+      "offset": "0x2164f4",
+      "id": "0x20018",
+      "name": "CEVA_CV_integralPatch",
+      "target": "0x5222f980"
+    },
+    {
+      "offset": "0x216524",
+      "id": "0x20019",
+      "name": "CEVA_CV_min3x3",
+      "target": "0x5222fe40"
+    },
+    {
+      "offset": "0x216554",
+      "id": "0x2001a",
+      "name": "CEVA_CV_max3x3",
+      "target": "0x5222fb80"
+    },
+    {
+      "offset": "0x216584",
+      "id": "0x2001b",
+      "name": "CEVA_CV_minMax3x3",
+      "target": "0x5222fec0"
+    },
+    {
+      "offset": "0x2165b4",
+      "id": "0x2001c",
+      "name": "CEVA_CV_gaussian3x3",
+      "target": "0x5222f200"
+    },
+    {
+      "offset": "0x2165e4",
+      "id": "0x2001d",
+      "name": "CEVA_CV_gaussian5x5",
+      "target": "0x5222f280"
+    },
+    {
+      "offset": "0x216614",
+      "id": "0x2001e",
+      "name": "CEVA_CV_gaussian5x5NonSep",
+      "target": "0x5222f2e8"
+    },
+    {
+      "offset": "0x216644",
+      "id": "0x2001f",
+      "name": "CEVA_CV_gaussian5x5_sigma3",
+      "target": "0x5222f380"
+    },
+    {
+      "offset": "0x216674",
+      "id": "0x20020",
+      "name": "CEVA_CV_gaussian7x7",
+      "target": "0x5222f400"
+    },
+    {
+      "offset": "0x2166a4",
+      "id": "0x20021",
+      "name": "CEVA_CV_gaussian9x9",
+      "target": "0x5222f4c0"
+    },
+    {
+      "offset": "0x2166d4",
+      "id": "0x20022",
+      "name": "CEVA_CV_gaussian11x11",
+      "target": "0x5222f140"
+    },
+    {
+      "offset": "0x216704",
+      "id": "0x20023",
+      "name": "CEVA_CV_corr3x3",
+      "target": "0x5222e780"
+    },
+    {
+      "offset": "0x216734",
+      "id": "0x20024",
+      "name": "CEVA_CV_corrSep9x9",
+      "target": "0x5222eb40"
+    },
+    {
+      "offset": "0x216764",
+      "id": "0x20025",
+      "name": "CEVA_CV_corrSep11x11",
+      "target": "0x5222e840"
+    },
+    {
+      "offset": "0x216794",
+      "id": "0x20026",
+      "name": "CEVA_CV_corrSep13x13",
+      "target": "0x5222e900"
+    },
+    {
+      "offset": "0x2167c4",
+      "id": "0x20027",
+      "name": "CEVA_CV_corrSep15x15",
+      "target": "0x5222e9c0"
+    },
+    {
+      "offset": "0x2167f4",
+      "id": "0x20028",
+      "name": "CEVA_CV_corrSep17x17",
+      "target": "0x5222ea80"
+    },
+    {
+      "offset": "0x216824",
+      "id": "0x20029",
+      "name": "CEVA_CV_histogram",
+      "target": "0x5222f602"
+    },
+    {
+      "offset": "0x216854",
+      "id": "0x2002a",
+      "name": "CEVA_CV_histogram_manipulate",
+      "target": "0x5222f680"
+    },
+    {
+      "offset": "0x216884",
+      "id": "0x2002b",
+      "name": "CEVA_CV_histogramEqualizationLUT",
+      "target": "0x5222f740"
+    },
+    {
+      "offset": "0x2168b4",
+      "id": "0x2002c",
+      "name": "CEVA_CV_gradient_2D",
+      "target": "0x5222f580"
+    },
+    {
+      "offset": "0x2168e4",
+      "id": "0x2002d",
+      "name": "CEVA_CV_laplacian3x3",
+      "target": "0x5222fa40"
+    },
+    {
+      "offset": "0x216914",
+      "id": "0x2002e",
+      "name": "CEVA_CV_filter2D",
+      "target": "0x5222efc0"
+    },
+    {
+      "offset": "0x216944",
+      "id": "0x2002f",
+      "name": "CEVA_CV_bilateralFilter3x3",
+      "target": "0x5222e040"
+    },
+    {
+      "offset": "0x216974",
+      "id": "0x20030",
+      "name": "CEVA_CV_bilateralFilter5x5",
+      "target": "0x5222e100"
+    },
+    {
+      "offset": "0x2169a4",
+      "id": "0x20006",
+      "name": "CEVA_CV_sigmaFilter3x3",
+      "target": "0x52230180"
+    },
+    {
+      "offset": "0x2169d4",
+      "id": "0x20007",
+      "name": "CEVA_CV_sigmaFilter15x15",
+      "target": "0x522300c0"
+    },
+    {
+      "offset": "0x216a04",
+      "id": "0x20008",
+      "name": "CEVA_CV_filter15x15",
+      "target": "0x5222ee40"
+    },
+    {
+      "offset": "0x216a34",
+      "id": "0x20009",
+      "name": "CEVA_CV_filter19x19",
+      "target": "0x5222ef00"
+    },
+    {
+      "offset": "0x216a64",
+      "id": "0x20032",
+      "name": "CEVA_CV_bilateralFilterSeparable3x3",
+      "target": "0x5222e280"
+    },
+    {
+      "offset": "0x216a94",
+      "id": "0x20033",
+      "name": "CEVA_CV_bilateralFilterSeparable5x5",
+      "target": "0x5222e340"
+    },
+    {
+      "offset": "0x216ac4",
+      "id": "0x20034",
+      "name": "CEVA_CV_bilateralFilterSeparable7x7",
+      "target": "0x5222e400"
+    },
+    {
+      "offset": "0x216af4",
+      "id": "0x20035",
+      "name": "CEVA_CV_bilateralFilterSeparable9x9",
+      "target": "0x5222e4c0"
+    },
+    {
+      "offset": "0x216b24",
+      "id": "0x20036",
+      "name": "CEVA_CV_bilateralFilterSeparable15x15",
+      "target": "0x5222e1c0"
+    },
+    {
+      "offset": "0x216b54",
+      "id": "0x20037",
+      "name": "CEVA_CV_bilateralFilter_generic",
+      "target": "0x5222e580"
+    },
+    {
+      "offset": "0x216b84",
+      "id": "0x20038",
+      "name": "CEVA_CV_boxFilter3x3",
+      "target": "0x5222e640"
+    },
+    {
+      "offset": "0x216bb4",
+      "id": "0x20039",
+      "name": "CEVA_CV_nagaoMatsuyamaFilter",
+      "target": "0x5222ff80"
+    },
+    {
+      "offset": "0x216be4",
+      "id": "0x2003a",
+      "name": "CEVA_CV_open3x3",
+      "target": "0x52230000"
+    },
+    {
+      "offset": "0x216c14",
+      "id": "0x2003b",
+      "name": "CEVA_CV_close3x3",
+      "target": "0x5222e6c0"
+    },
+    {
+      "offset": "0x216c44",
+      "id": "0x2003c",
+      "name": "CEVA_CV_magnitude",
+      "target": "0x5222fac0"
+    },
+    {
+      "offset": "0x216cd8",
+      "id": "0x30000",
+      "name": "CEVA_CV_abs",
+      "target": "0x52230580"
+    },
+    {
+      "offset": "0x216d08",
+      "id": "0x30001",
+      "name": "CEVA_CV_absdiff",
+      "target": "0x52230600"
+    },
+    {
+      "offset": "0x216d38",
+      "id": "0x30002",
+      "name": "CEVA_CV_absdiffScalar",
+      "target": "0x5223064e"
+    },
+    {
+      "offset": "0x216d68",
+      "id": "0x30003",
+      "name": "CEVA_CV_add",
+      "target": "0x52230740"
+    },
+    {
+      "offset": "0x216d98",
+      "id": "0x30004",
+      "name": "CEVA_CV_addScalar",
+      "target": "0x52230794"
+    },
+    {
+      "offset": "0x216dc8",
+      "id": "0x30005",
+      "name": "CEVA_CV_subtract",
+      "target": "0x522315c0"
+    },
+    {
+      "offset": "0x216df8",
+      "id": "0x30006",
+      "name": "CEVA_CV_subtractScalar",
+      "target": "0x52231614"
+    },
+    {
+      "offset": "0x216e28",
+      "id": "0x30007",
+      "name": "CEVA_CV_addWeighted",
+      "target": "0x52230800"
+    },
+    {
+      "offset": "0x216e58",
+      "id": "0x30008",
+      "name": "CEVA_CV_accWeighted",
+      "target": "0x522306c0"
+    },
+    {
+      "offset": "0x216e88",
+      "id": "0x30009",
+      "name": "CEVA_CV_max",
+      "target": "0x52231100"
+    },
+    {
+      "offset": "0x216eb8",
+      "id": "0x3000a",
+      "name": "CEVA_CV_maxScalar",
+      "target": "0x5223114e"
+    },
+    {
+      "offset": "0x216ee8",
+      "id": "0x3000b",
+      "name": "CEVA_CV_min",
+      "target": "0x52231240"
+    },
+    {
+      "offset": "0x216f18",
+      "id": "0x3000c",
+      "name": "CEVA_CV_minScalar",
+      "target": "0x5223128e"
+    },
+    {
+      "offset": "0x216f48",
+      "id": "0x3000d",
+      "name": "CEVA_CV_minMaxLoc",
+      "target": "0x52231300"
+    },
+    {
+      "offset": "0x216f78",
+      "id": "0x3000e",
+      "name": "CEVA_CV_multiply",
+      "target": "0x522313c0"
+    },
+    {
+      "offset": "0x216fa8",
+      "id": "0x3000f",
+      "name": "CEVA_CV_multiplyScalar",
+      "target": "0x52231414"
+    },
+    {
+      "offset": "0x216fd8",
+      "id": "0x30010",
+      "name": "CEVA_CV_sum",
+      "target": "0x52231680"
+    },
+    {
+      "offset": "0x217008",
+      "id": "0x30011",
+      "name": "CEVA_CV_mean_and_standardDeviation",
+      "target": "0x522311c0"
+    },
+    {
+      "offset": "0x217038",
+      "id": "0x30012",
+      "name": "CEVA_CV_bitwiseAndImm",
+      "target": "0x52230880"
+    },
+    {
+      "offset": "0x217068",
+      "id": "0x30013",
+      "name": "CEVA_CV_bitwiseAnd",
+      "target": "0x522308d0"
+    },
+    {
+      "offset": "0x217098",
+      "id": "0x30014",
+      "name": "CEVA_CV_bitwiseNot",
+      "target": "0x52230940"
+    },
+    {
+      "offset": "0x2170c8",
+      "id": "0x30015",
+      "name": "CEVA_CV_bitwiseOrImm",
+      "target": "0x522309c0"
+    },
+    {
+      "offset": "0x2170f8",
+      "id": "0x30016",
+      "name": "CEVA_CV_bitwiseOr",
+      "target": "0x52230a10"
+    },
+    {
+      "offset": "0x217128",
+      "id": "0x30017",
+      "name": "CEVA_CV_bitwiseXorImm",
+      "target": "0x52230a80"
+    },
+    {
+      "offset": "0x217158",
+      "id": "0x30018",
+      "name": "CEVA_CV_bitwiseXor",
+      "target": "0x52230ad0"
+    },
+    {
+      "offset": "0x217188",
+      "id": "0x30019",
+      "name": "CEVA_CV_countNonZero",
+      "target": "0x52230c00"
+    },
+    {
+      "offset": "0x2171b8",
+      "id": "0x3001a",
+      "name": "CEVA_CV_threshold",
+      "target": "0x52231740"
+    },
+    {
+      "offset": "0x2171e8",
+      "id": "0x3001b",
+      "name": "CEVA_CV_lookupTable",
+      "target": "0x52231080"
+    },
+    {
+      "offset": "0x217218",
+      "id": "0x3001c",
+      "name": "CEVA_CV_exp_minus_x",
+      "target": "0x52230cc0"
+    },
+    {
+      "offset": "0x217248",
+      "id": "0x3001d",
+      "name": "CEVA_CV_countBits",
+      "target": "0x52230b40"
+    },
+    {
+      "offset": "0x217278",
+      "id": "0x3001e",
+      "name": "CEVA_CV_kMaxLocVal",
+      "target": "0x52230d80"
+    },
+    {
+      "offset": "0x2172a8",
+      "id": "0x3001f",
+      "name": "CEVA_CV_kMinLocVal",
+      "target": "0x52230f00"
+    },
+    {
+      "offset": "0x2172d8",
+      "id": "0x30020",
+      "name": "CEVA_CV_kMaxLocValSorted",
+      "target": "0x52230e40"
+    },
+    {
+      "offset": "0x217308",
+      "id": "0x30021",
+      "name": "CEVA_CV_kMinLocValSorted",
+      "target": "0x52230fc0"
+    },
+    {
+      "offset": "0x217338",
+      "id": "0x30022",
+      "name": "CEVA_CV_scaleAdd",
+      "target": "0x52231540"
+    },
+    {
+      "offset": "0x217368",
+      "id": "0x2003d",
+      "name": "CEVA_CV_phase",
+      "target": "0x52231480"
+    },
+    {
+      "offset": "0x2173fc",
+      "id": "0x40000",
+      "name": "CEVA_CV_copyPatch2D",
+      "target": "0x522317c0"
+    },
+    {
+      "offset": "0x21742c",
+      "id": "0x40001",
+      "name": "CEVA_CV_formatConvert",
+      "target": "0x52231840"
+    },
+    {
+      "offset": "0x21745c",
+      "id": "0x40002",
+      "name": "CEVA_CV_merge2to1",
+      "target": "0x522318c0"
+    },
+    {
+      "offset": "0x21748c",
+      "id": "0x40003",
+      "name": "CEVA_CV_split1to2",
+      "target": "0x52231940"
+    },
+    {
+      "offset": "0x217520",
+      "id": "0x50000",
+      "name": "CEVA_CV_bw_centroid",
+      "target": "0x522319c0"
+    },
+    {
+      "offset": "0x217550",
+      "id": "0x50002",
+      "name": "CEVA_CV_bw_perimeter8",
+      "target": "0x52231a40"
+    },
+    {
+      "offset": "0x217580",
+      "id": "0x50001",
+      "name": "CEVA_CV_bw_shrink",
+      "target": "0x52231b00"
+    },
+    {
+      "offset": "0x217614",
+      "id": "0x70015",
+      "name": "CEVA_CV_canny",
+      "target": "0x52117840"
+    },
+    {
+      "offset": "0x2176a8",
+      "id": "0x70018",
+      "name": "CEVA_CV_descriptor",
+      "target": "0x52117e80"
+    },
+    {
+      "offset": "0x21f30c",
+      "id": "0x7001a",
+      "name": "CEVA_CV_FFT",
+      "target": "0x5212086a"
+    },
+    {
+      "offset": "0x21f33c",
+      "id": "0x7001b",
+      "name": "CEVA_CV_IFFT",
+      "target": "0x521208a8"
+    },
+    {
+      "offset": "0x21f3d0",
+      "id": "0x70016",
+      "name": "CEVA_CV_goodFeatures",
+      "target": "0x52121880"
+    },
+    {
+      "offset": "0x21f464",
+      "id": "0x7000d",
+      "name": "CEVA_CV_hog",
+      "target": "0x52121900"
+    },
+    {
+      "offset": "0x21f4f8",
+      "id": "0x70001",
+      "name": "CEVA_CV_houghTransform",
+      "target": "0x52121c80"
+    },
+    {
+      "offset": "0x21f58c",
+      "id": "0x70002",
+      "name": "CEVA_CV_ImageResize",
+      "target": "0x52124580"
+    },
+    {
+      "offset": "0x21f620",
+      "id": "0x70000",
+      "name": "CEVA_CV_ImageWrap",
+      "target": "0x52124eda"
+    },
+    {
+      "offset": "0x21f6b4",
+      "id": "0x70011",
+      "name": "CEVA_CV_klt",
+      "target": "0x52125828"
+    },
+    {
+      "offset": "0x21f748",
+      "id": "0x70003",
+      "name": "CEVA_CV_Orb",
+      "target": "0x52126242"
+    },
+    {
+      "offset": "0x21f778",
+      "id": "0x70004",
+      "name": "CEVA_CV_Orb_descriptorExtractor",
+      "target": "0x52126284"
+    },
+    {
+      "offset": "0x21f80c",
+      "id": "0x70013",
+      "name": "CEVA_CV_perspective",
+      "target": "0x521278e6"
+    },
+    {
+      "offset": "0x21f83c",
+      "id": "0x70014",
+      "name": "CEVA_CV_perspective_NV12",
+      "target": "0x52127922"
+    },
+    {
+      "offset": "0x21fc90",
+      "id": "0x7001c",
+      "name": "CEVA_CV_RGB8882RGB",
+      "target": "0x522421a8"
+    },
+    {
+      "offset": "0x21fd24",
+      "id": "0x7001d",
+      "name": "CEVA_CV_YUYV2RGB",
+      "target": "0x52243468"
+    }
+  ]
+}
