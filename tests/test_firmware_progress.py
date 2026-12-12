@@ -274,6 +274,20 @@ class ProgressTests(unittest.TestCase):
             layout["partpara_end_sector"],
         )
 
+    def test_public_sric_memory_layout(self):
+        layout = self.data["sric_memory_layout"]
+        self.assertTrue(layout["expand_touches_zero"])
+        self.assertTrue(layout["zero_ends_at_initial_sp"])
+        self.assertEqual(
+            [(r["vector_offset"], r["gap_after_copy"], r["tail_bytes"],
+              r["span_from_0x20000010"]) for r in layout["images"]],
+            [("0x0", 29136, 13512, 47800),
+             ("0x8000", 28, 13672, 15608)],
+        )
+        for row in layout["images"]:
+            self.assertEqual(row["expand_end"], row["zero_start"])
+            self.assertEqual(row["zero_end"], row["initial_sp"])
+
     def test_decision_boundaries(self):
         d = self.data["decision"]
         self.assertEqual(d["cases"], 818)

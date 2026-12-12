@@ -2818,5 +2818,38 @@
     "partpara_payload_sectors": 1718784,
     "partpara_end_sector": 1720320,
     "scope": "Derived only from published FDRVPARA and PARTPARA measurements. The 4 GiB endpoint is a comparison boundary, not a measured device capacity or physical partition table."
+  },
+  "sric_memory_layout": {
+    "images": [
+      {
+        "vector_offset": "0x0",
+        "initial_sp": 536918728,
+        "copy_start": 536870928,
+        "copy_end": 536876080,
+        "gap_after_copy": 29136,
+        "expand_start": 536905216,
+        "expand_end": 536905604,
+        "zero_start": 536905604,
+        "zero_end": 536918728,
+        "tail_bytes": 13512,
+        "span_from_0x20000010": 47800
+      },
+      {
+        "vector_offset": "0x8000",
+        "initial_sp": 536886536,
+        "copy_start": 536870928,
+        "copy_end": 536872836,
+        "gap_after_copy": 28,
+        "expand_start": 536872864,
+        "expand_end": 536875192,
+        "zero_start": 536875192,
+        "zero_end": 536886536,
+        "tail_bytes": 13672,
+        "span_from_0x20000010": 15608
+      }
+    ],
+    "expand_touches_zero": true,
+    "zero_ends_at_initial_sp": true,
+    "scope": "Derived from published SRIC startup replay results. It does not identify the MCU, prove physical RAM capacity, or re-run the firmware in this environment."
   }
 }

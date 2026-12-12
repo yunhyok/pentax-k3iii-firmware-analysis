@@ -29,6 +29,7 @@ def analyze(decoded: bytes) -> dict:
     import check_peripheral_records
     import check_scene_context
     import check_sric_link
+    import check_sric_memory_layout
     import check_volume_layout
 
     maps = []
@@ -56,7 +57,8 @@ def analyze(decoded: bytes) -> dict:
     result = {"camera": "PENTAX K-3 Mark III", "version": "2.20", "decoded_bytes": len(decoded),
               "decoded_sha256": SHA, "properties": props, "af": af, "decision": decision,
               "color": color, "parameters": parameters, "peripherals": peripherals,
-              "storage_layout": check_volume_layout.verify(parameters)}
+              "storage_layout": check_volume_layout.verify(parameters),
+              "sric_memory_layout": check_sric_memory_layout.verify(peripherals)}
     gc.collect()
     result["paf_records"] = check_paf_records.verify(decoded)
     gc.collect()
