@@ -45,6 +45,41 @@ def all_mov_pairs(rtos):
     return pairs
 
 
+def thumb_mov_pairs(rtos):
+    """Return bounded Thumb-2 MOVW/MOVT values at halfword boundaries."""
+    candidates = []
+    for offset in range(0, len(rtos) - 3, 2):
+        first, second = unpack_from("<HH", rtos, offset)
+        if first & 0xFBF0 == 0xF240:
+            kind = "movw"
+        elif first & 0xFBF0 == 0xF2C0:
+            kind = "movt"
+        else:
+            continue
+        if second & 0x8000:
+            continue
+        register = (second >> 8) & 0xF
+        immediate = ((first & 0xF) << 12) | (((first >> 10) & 1) << 11)
+        immediate |= ((second >> 12) & 7) << 8 | (second & 0xFF)
+        candidates.append((offset, kind, register, immediate))
+
+    pairs = []
+    for index, (offset, kind, register, low) in enumerate(candidates):
+        if kind != "movw":
+            continue
+        for high_offset, high_kind, high_register, high in candidates[index + 1:]:
+            if high_offset - offset > 16:
+                break
+            if high_register != register:
+                continue
+            if high_kind == "movt":
+                pairs.append((namespace.RTOS_BASE + offset,
+                              namespace.RTOS_BASE + high_offset,
+                              (high << 16) | low))
+            break
+    return pairs
+
+
 def _next_call_target(rtos, address):
     """Return the first direct call target after an address."""
     from capstone import CS_ARCH_ARM, CS_GRP_CALL, CS_MODE_ARM, Cs
@@ -62,25 +97,123 @@ def _next_call_target(rtos, address):
 
 
 def _pc_relative_reference_counts(rtos, targets):
-    """Count A32 ADD/SUB addresses formed directly from the program counter."""
-    from capstone import CS_ARCH_ARM, CS_MODE_ARM, Cs
-    from capstone.arm import ARM_OP_IMM, ARM_OP_REG, ARM_REG_PC
-
+    """Count aligned A32 ADD/SUB addresses formed directly from the PC."""
     counts = Counter()
-    machine = Cs(CS_ARCH_ARM, CS_MODE_ARM)
-    machine.detail = True
-    for instruction in machine.disasm(rtos, namespace.RTOS_BASE):
-        if not instruction.mnemonic.startswith(("add", "sub")):
+    for offset in range(0, len(rtos) - 3, 4):
+        word = unpack_from("<I", rtos, offset)[0]
+        if word >> 28 == 0xF or (word >> 25) & 7 != 1:
             continue
-        operands = instruction.operands
-        if (len(operands) < 3 or operands[1].type != ARM_OP_REG
-                or operands[1].reg != ARM_REG_PC or operands[2].type != ARM_OP_IMM):
+        opcode = (word >> 21) & 0xF
+        if opcode not in (2, 4) or (word >> 16) & 0xF != 15:
             continue
-        delta = operands[2].imm if instruction.mnemonic.startswith("add") else -operands[2].imm
-        value = (instruction.address + 8 + delta) & 0xFFFFFFFF
+        rotate = ((word >> 8) & 0xF) * 2
+        immediate = word & 0xFF
+        if rotate:
+            immediate = ((immediate >> rotate) | (immediate << (32 - rotate))) & 0xFFFFFFFF
+        address = namespace.RTOS_BASE + offset
+        value = (address + 8 + (immediate if opcode == 4 else -immediate)) & 0xFFFFFFFF
         if value in targets:
             counts[value] += 1
     return counts
+
+
+def _thumb_pc_relative_reference_counts(rtos, targets):
+    """Count Thumb ADR forms in the only range from which each target is reachable."""
+    from capstone import CS_ARCH_ARM, CS_MODE_THUMB, Cs
+
+    counts = Counter()
+    machine = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
+    seen = set()
+    for target in targets:
+        first = max(namespace.RTOS_BASE, target - 0x2000)
+        last = min(namespace.RTOS_BASE + len(rtos) - 4, target + 0x2000)
+        for address in range(first & ~1, last + 1, 2):
+            if address in seen:
+                continue
+            seen.add(address)
+            offset = address - namespace.RTOS_BASE
+            instruction = next(machine.disasm(rtos[offset:offset + 4], address, 1), None)
+            if instruction is None or not instruction.mnemonic.startswith("adr"):
+                continue
+            # Capstone prints the resolved address as the final immediate operand.
+            try:
+                value = int(instruction.op_str.rsplit("#", 1)[1], 0) & 0xFFFFFFFF
+            except (IndexError, ValueError):
+                continue
+            if value in targets:
+                counts[value] += 1
+    return counts
+
+
+def _relative_reference_counts(rtos, targets):
+    """Count common aligned self-relative word and halfword table forms."""
+    word_counts = Counter()
+    halfword_rows = []
+    for offset in range(0, len(rtos) - 3, 4):
+        address = namespace.RTOS_BASE + offset
+        value = unpack_from("<I", rtos, offset)[0]
+        for bias in (0, 4, 8):
+            target = (address + bias + value) & 0xFFFFFFFF
+            if target in targets:
+                word_counts[target] += 1
+    for offset in range(0, len(rtos) - 1, 2):
+        address = namespace.RTOS_BASE + offset
+        value = unpack_from("<h", rtos, offset)[0]
+        for bias in (0, 2, 4):
+            target = (address + bias + value) & 0xFFFFFFFF
+            if target in targets:
+                halfword_rows.append((address, bias, value, target))
+    return word_counts, halfword_rows
+
+
+def _probe_nearby_thumb_literal(rtos, path_ranges, thumb_pairs):
+    """Use a non-path neighbor as a decoder and original append-code control."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_THUMB, Uc
+    from unicorn.arm_const import (UC_ARM_REG_PC, UC_ARM_REG_SL, UC_ARM_REG_SP,
+                                   UC_CPU_ARM_CORTEX_A15)
+
+    literal_address = 0x53CC6408
+    literal_offset = literal_address - namespace.RTOS_BASE
+    end = rtos.index(0, literal_offset)
+    literal = bytes(rtos[literal_offset:end])
+    require(len(literal) == 2, "Thumb positive-control literal boundary")
+    require(not any(start <= literal_address < stop for start, stop in path_ranges),
+            "Thumb positive control outside path literals")
+    references = [row for row in thumb_pairs if row[2] == literal_address]
+    require(len(references) == 1, "Thumb positive-control reference")
+
+    cases = ((b"BASE", b"NAME"), (b"X", b""))
+    for base, component in cases:
+        machine = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x20000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        stack, source = 0x10008000, 0x10010000
+        marker = b"Q"
+        machine.mem_write(stack + 0x2C, base + b"\0" + b"Z" * 96)
+        machine.mem_write(source, b"0" * 10 + marker + component + b"\0")
+        machine.reg_write(UC_ARM_REG_SP, stack)
+        machine.reg_write(UC_ARM_REG_SL, source)
+
+        def stop_after_append(uc, address, size, data):
+            if address == 0x526655B4:
+                uc.emu_stop()
+
+        machine.hook_add(UC_HOOK_CODE, stop_after_append)
+        machine.emu_start(0x52665565, 0x526655B4, count=10000)
+        require(machine.reg_read(UC_ARM_REG_PC) == 0x526655B4,
+                "Thumb positive-control append return")
+        result = bytes(machine.mem_read(stack + 0x2C, 80)).split(b"\0", 1)[0]
+        require(result == base + marker + b" " + component + literal,
+                "Thumb positive-control append order")
+    return {
+        "literal_is_separate_from_path_ranges": True,
+        "literal_bytes": len(literal),
+        "thumb_movw_movt_references": len(references),
+        "executed_original_append_cases": len(cases),
+        "append_order_verified_without_exporting_text": True,
+    }
 
 
 def _probe_tail_token_compare(rtos, token_address, token_bytes):
@@ -917,6 +1050,7 @@ def verify(decoded):
     immediate = {value for _, _, value in namespace._mov_pairs(rtos, paths)}
     residual = set(paths) - aligned - immediate
     all_pairs = all_mov_pairs(rtos)
+    all_thumb_pairs = thumb_mov_pairs(rtos)
     counts = Counter()
     specifiers = Counter()
     interior = Counter()
@@ -987,6 +1121,64 @@ def verify(decoded):
             "a32_pc_relative_add_sub": pc_relative[address],
         }
 
+    i_templates = sorted(address for address in residual
+                         if paths[address].startswith(b"I:") and FORMAT_RE.findall(paths[address]))
+    require(len(i_templates) == 4, "I format template count")
+    i_extensions = [paths[address].rsplit(b".", 1)[1] for address in i_templates]
+    i_shape = {
+        "template_count": len(i_templates),
+        "one_directory_component": sum(path.count(b"\\") == 2
+                                       for address, path in rows if address in i_templates),
+        "exact_four_digit_decimal_specifier": sum(FORMAT_RE.findall(paths[address]) == [b"%04d"]
+                                                   for address in i_templates),
+        "three_byte_extension": sum(len(value) == 3 for value in i_extensions),
+        "extension_family_sizes": sorted(Counter(i_extensions).values()),
+        "template_length_distribution": dict(sorted(Counter(
+            str(len(paths[address])) for address in i_templates).items())),
+    }
+    i_pc_relative = _pc_relative_reference_counts(rtos, set(i_templates))
+    i_thumb_pc_relative = _thumb_pc_relative_reference_counts(rtos, set(i_templates))
+    i_relative_words, i_relative_halfword_rows = _relative_reference_counts(
+        rtos, set(i_templates))
+    i_relative_zero_padding = sum(value == 0 and address + bias == target
+                                  for address, bias, value, target
+                                  in i_relative_halfword_rows)
+    i_relative_printable = sum(all(0x20 <= byte <= 0x7E
+                                   for byte in pack("<h", value))
+                               for _, _, value, _ in i_relative_halfword_rows)
+    i_relative_unclassified = (len(i_relative_halfword_rows)
+                               - i_relative_zero_padding - i_relative_printable)
+    i_a32_pairs = Counter(value for _, _, value in all_pairs if value in i_templates)
+    i_thumb_pairs = Counter(value for _, _, value in all_thumb_pairs if value in i_templates)
+    i_pointer_words = Counter()
+    for address in i_templates:
+        pattern = pack("<I", address)
+        offset = 0
+        while True:
+            offset = rtos.find(pattern, offset)
+            if offset < 0:
+                break
+            i_pointer_words[address] += 1
+            offset += 1
+    i_audit = {
+        "template_count": len(i_templates),
+        "unaligned_or_aligned_pointer_words": sum(i_pointer_words.values()),
+        "exact_a32_movw_movt": sum(i_a32_pairs.values()),
+        "exact_thumb2_movw_movt": sum(i_thumb_pairs.values()),
+        "a32_pc_relative_add_sub": sum(i_pc_relative.values()),
+        "thumb_pc_relative_adr": sum(i_thumb_pc_relative.values()),
+        "aligned_self_relative_u32_entries": sum(i_relative_words.values()),
+        "aligned_self_relative_s16_candidates": len(i_relative_halfword_rows),
+        "s16_candidates_that_are_immediate_zero_padding": i_relative_zero_padding,
+        "s16_candidates_that_are_printable_ascii_bytes": i_relative_printable,
+        "unclassified_s16_candidates": i_relative_unclassified,
+    }
+    i_audit["templates_with_any_audited_reference"] = sum(any((
+        i_pointer_words[address], i_a32_pairs[address], i_thumb_pairs[address],
+        i_pc_relative[address], i_thumb_pc_relative[address],
+        i_relative_words[address],
+    )) for address in i_templates)
+
     extra_path = next(address for address, path in rows if path[0] == ord("W"))
     result = {
         "source": "verified K-3 Mark III 2.20 decoded image; firmware bytes are not distributed",
@@ -997,6 +1189,11 @@ def verify(decoded):
         "interior_tail_token_compare_probe": _probe_tail_token_compare(
             rtos, interior_addresses["I"], interior_rows["I"]["token_bytes"]),
         "fixed_literal_reference_audit": fixed_audit,
+        "I_format_template_shape": i_shape,
+        "I_full_template_reference_audit": i_audit,
+        "thumb_reference_positive_control": _probe_nearby_thumb_literal(
+            rtos, [(address, address + len(path)) for address, path in rows],
+            all_thumb_pairs),
         "single_extra_drive_transfer_probe": probe_extra_drive_transfer(rtos, extra_path),
         "extra_drive_normal_gate_probe": probe_extra_drive_normal_gate(rtos, extra_path),
         "extra_drive_gate_helper_probe": probe_extra_drive_gate_helper(rtos),
@@ -1009,8 +1206,9 @@ def verify(decoded):
         "scope": (
             "Counts, direct A32 reference forms and modeled argument flow only. Interior references "
             "are independently terminated tail tokens, not references to whole path templates. "
-            "Absence from the fixed-literal audit does not exclude computed, table-relative, Thumb "
-            "or indirect consumers. No path text, file content, extracted resource or camera/storage "
+            "The I audit covers exact pointer, A32/Thumb-2 immediate, PC-relative ADR and common "
+            "aligned self-relative table forms; it still does not exclude multi-step arithmetic, "
+            "runtime formatting or indirect consumers. No path text, file content, extracted resource or camera/storage "
             "operation is included."
         ),
     }
@@ -1037,6 +1235,28 @@ def verify(decoded):
         "C": {"literal_count": 1, "unaligned_or_aligned_pointer_words": 0,
               "exact_a32_movw_movt": 0, "a32_pc_relative_add_sub": 0},
     }, "fixed literal direct references")
+    require(i_shape == {
+        "template_count": 4,
+        "one_directory_component": 4,
+        "exact_four_digit_decimal_specifier": 4,
+        "three_byte_extension": 4,
+        "extension_family_sizes": [1, 3],
+        "template_length_distribution": {"18": 2, "19": 1, "20": 1},
+    }, "I format template shape")
+    require(i_audit == {
+        "template_count": 4,
+        "unaligned_or_aligned_pointer_words": 0,
+        "exact_a32_movw_movt": 0,
+        "exact_thumb2_movw_movt": 0,
+        "a32_pc_relative_add_sub": 0,
+        "thumb_pc_relative_adr": 0,
+        "aligned_self_relative_u32_entries": 0,
+        "aligned_self_relative_s16_candidates": 6,
+        "s16_candidates_that_are_immediate_zero_padding": 3,
+        "s16_candidates_that_are_printable_ascii_bytes": 3,
+        "unclassified_s16_candidates": 0,
+        "templates_with_any_audited_reference": 0,
+    }, "I full-template reference audit")
     require(result["extra_drive_normal_gate_probe"]["nonzero_gate_service_sequence"] == [
         "source_open", "source_size", "source_read", "source_close",
         "extra_open", "extra_transfer", "extra_close",

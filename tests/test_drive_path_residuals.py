@@ -55,6 +55,31 @@ class DrivePathResidualEvidence(unittest.TestCase):
             self.assertEqual(row["exact_a32_movw_movt"], 0)
             self.assertEqual(row["a32_pc_relative_add_sub"], 0)
 
+        shape = self.data["I_format_template_shape"]
+        self.assertEqual(shape["template_count"], 4)
+        self.assertEqual(shape["one_directory_component"], 4)
+        self.assertEqual(shape["exact_four_digit_decimal_specifier"], 4)
+        self.assertEqual(shape["three_byte_extension"], 4)
+        self.assertEqual(shape["extension_family_sizes"], [1, 3])
+
+        i_audit = self.data["I_full_template_reference_audit"]
+        self.assertEqual(i_audit["template_count"], 4)
+        for key in ("unaligned_or_aligned_pointer_words", "exact_a32_movw_movt",
+                    "exact_thumb2_movw_movt", "a32_pc_relative_add_sub",
+                    "thumb_pc_relative_adr", "aligned_self_relative_u32_entries",
+                    "unclassified_s16_candidates",
+                    "templates_with_any_audited_reference"):
+            self.assertEqual(i_audit[key], 0)
+        self.assertEqual(i_audit["aligned_self_relative_s16_candidates"], 6)
+        self.assertEqual(i_audit["s16_candidates_that_are_immediate_zero_padding"], 3)
+        self.assertEqual(i_audit["s16_candidates_that_are_printable_ascii_bytes"], 3)
+
+        control = self.data["thumb_reference_positive_control"]
+        self.assertTrue(control["literal_is_separate_from_path_ranges"])
+        self.assertEqual(control["thumb_movw_movt_references"], 1)
+        self.assertEqual(control["executed_original_append_cases"], 2)
+        self.assertTrue(control["append_order_verified_without_exporting_text"])
+
         gate = self.data["extra_drive_normal_gate_probe"]
         self.assertEqual(gate["executed_gate_cases"], 2)
         self.assertEqual(gate["zero_gate_file_service_calls"], 0)
