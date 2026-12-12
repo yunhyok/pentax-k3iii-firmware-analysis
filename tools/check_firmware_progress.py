@@ -1,0 +1,65 @@
+"""Offline K-3 III 2.20 verification. Output is aggregate evidence, no firmware."""
+import argparse
+import gc
+import hashlib
+import json
+from pathlib import Path
+
+SHA = "7ff301d585ef7adcd620a15575faa39b4227cc5a27eaa8d754efe50f667a30f9"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def analyze(decoded: bytes) -> dict:
+    if hashlib.sha256(decoded).hexdigest() != SHA:
+        raise ValueError("Expected uncompressed PENTAX K-3 III 2.20 payload")
+    import check_dl_af
+    import check_dl_color
+    import check_dl_decision
+    import check_dl_properties
+    import check_parameter_records
+    import check_peripheral_records
+
+    maps = []
+    props = check_dl_properties.verify(decoded, capture=maps)
+    gc.collect()
+    af = check_dl_af.verify(decoded, maps=tuple(maps))
+    diagnostic = json.loads((ROOT / "analysis/dsp.json").read_text(encoding="utf-8"))
+    references = diagnostic["diagnostic_views"]["maps"]
+    if ([m["label"] for m in references] != ["Person", "Bird"]
+            or [m["packed_sha256"] for m in references] != af["external_maps"]["sha256"]
+            or [props["cases"][0]["active_sha256"][m["matching_message"]] for m in references]
+            != af["external_maps"]["sha256"]):
+        raise ValueError("Map identity across diagnostic view, property and PAF")
+    gc.collect()
+    decision = check_dl_decision.verify(decoded)
+    gc.collect()
+    color = check_dl_color.verify(decoded)
+    modes = [c["mode"] for c in color["colour"]["cases"]]
+    if decision["independent_lookup"]["custom_image_ids_two_variants"] != [modes, modes]:
+        raise ValueError("Lookup differs from automatic colour selection")
+    gc.collect()
+    parameters = check_parameter_records.verify(decoded)
+    gc.collect()
+    peripherals = check_peripheral_records.verify(decoded)
+    result = {"camera": "PENTAX K-3 Mark III", "version": "2.20", "decoded_bytes": len(decoded),
+              "decoded_sha256": SHA, "properties": props, "af": af, "decision": decision,
+              "color": color, "parameters": parameters, "peripherals": peripherals}
+    return json.loads(json.dumps(result, allow_nan=False))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("decoded", type=Path, help="local decoded.bin (not distributed)")
+    parser.add_argument("--compare", type=Path, help="compare all fields against published evidence")
+    args = parser.parse_args()
+    result = analyze(args.decoded.read_bytes())
+    if args.compare:
+        if result != json.loads(args.compare.read_text(encoding="utf-8")):
+            raise SystemExit("Aggregate evidence differs")
+        print("K-3 III 2.20 property, AF, scene, colour and four auxiliary records matched")
+    else:
+        print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

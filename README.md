@@ -23,6 +23,10 @@
 
 세 기종을 나란히 비교한 현황은 [세 기종 연구 본부](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/research-program.html)에 있습니다.
 
+**[AF 후보와 장면별 색 설정](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#vision-routes)** — 원본 ARM 함수에서 사람 맵의 한 값을 51에서 50으로 바꾸자 첫 AF 후보가 12에서 10으로 바뀌었습니다. 207개 후보는 101개 위치를 참조합니다. 장면 판정 818건과 자동 선택 색 계수도 대조했습니다. 합성 시험이며 최종 합초와 실기 인식률은 미확인입니다.
+
+**[15개 레코드의 진행표와 후속 과제](analysis/firmware-progress.md)** — [DRAMPARA·FDRVPARA·SRIC·CPU 분석](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#aux-records)을 추가했습니다. [실측 기록](analysis/firmware-progress.json)과 [재현 도구](tools/check_firmware_progress.py)에서 확인할 수 있습니다.
+
 **DSP 4MiB 분석** — CEVA-CV 등록 항목 160개를 확인했습니다. 측광 센서와 라이브뷰의 딥러닝 요청, 합성 입력의 ARM 후처리, 개발용 화면의 Person·Bird 맵을 대조했습니다. DSP 자체의 추론과 실기 AF 반영 조건은 미확인입니다. [분석 결과와 한계](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#dsp) · [검증 기록](analysis/dsp.json) · [검증 도구](tools/check_dsp.py)
 
 **펌웨어 구조 정정** — 개요 그림 오른쪽의 미해석 구간 4,841,096바이트를 모두 분류했습니다. RES 헤더의 36은 파일 수입니다. 글꼴 12개, JPEG 15개, WAV 5개, 비프음 3개, 셸 스크립트 1개의 경계와 내용을 원본 ARM 읽기 코드로 대조했습니다. [구조와 검증 방법](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#res-files) · [파일별 측정 결과](analysis/res-files.json) · [검증 도구](tools/check_res_files.py)

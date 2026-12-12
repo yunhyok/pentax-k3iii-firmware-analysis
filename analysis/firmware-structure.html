@@ -29,7 +29,7 @@
 <ul>
 <li>약 35MB인 펌웨어 파일의 압축을 풀면 약 79MB의 스트림이 나오고 그 안에 <strong>이름이 붙은 레코드 15개</strong>가 차례로 들어 있습니다. 직접 만든 추출기의 결과는 독립된 공개 디코더의 결과와 바이트 단위로 같습니다.</li>
 <li>용량의 대부분은 네 레코드가 차지합니다. 카메라 동작을 맡는 <strong>RTOS</strong>, <strong>Linux</strong>(부트로더·커널·장치 트리), Linux의 초기 파일 시스템, 화면 아이콘 묶음입니다. 한 펌웨어에 RTOS와 Linux가 함께 들어 있습니다.</li>
-<li><a href="#dsp">DSP의 영상 처리 경로</a>에서 CEVA-CV 등록 항목 160개와 딥러닝 작업 요청을 확인했습니다. 개발용 화면은 출력 맵을 사람과 새로 구분합니다.</li>
+<li><a href="#dsp">DSP의 영상 처리 경로</a>에서 CEVA-CV 등록 항목 160개와 딥러닝 작업 요청을 확인했습니다. <a href="#vision-routes">사람·새 맵에 따라 위상차 AF 후보가 바뀌는 조건</a>과 장면 판정에 따른 자동 색 설정도 재현했습니다.</li>
 <li>마지막 <a href="#res-files">RES 레코드</a>에는 글꼴·화면 이미지·소리·스크립트가 총 36개 들어 있습니다. 원본 ARM 코드가 읽은 파일 위치와 크기, 내용이 독립적으로 계산한 값과 모두 일치했습니다.</li>
 <li>Linux의 장치 트리는 이 펌웨어가 <strong>Socionext Milbeaut SC2000A 계열과 Cortex-A7</strong>을 대상으로 만들어졌음을 직접 보여 줍니다. Ricoh는 이 카메라의 영상 엔진을 PRIME V라고 부릅니다. 기판에 실장된 칩의 각인은 확인하지 않았습니다.</li>
 <li>재배포 조건을 확인한 <strong>소스 파일 세 개</strong>(셸 스크립트 둘, 직렬 포트 드라이버 하나)를 확보했습니다. 카메라 전체를 다시 빌드할 수 있는 비공개 소스는 없습니다.</li>
@@ -54,7 +54,7 @@
 <div class="open"><h3><span class="badge open">미확인</span> 확인하지 못한 것</h3>
 <ul>
 <li>실장된 칩의 각인, 실제 동작 클록, 가속기의 부품 번호</li>
-<li>DSP 내부 추론과 AF 반영 조건, SRIC·CPU 레코드의 내용, RES 파일별 실기 작동 조건</li>
+<li>DSP 내부 추론, 촬영 모드별 최종 합초점, 보조 제어 칩의 실제 동작, RES 파일별 실기 사용 조건</li>
 <li>카메라의 부팅 로그, HDMI 출력 등 실기 동작</li>
 </ul></div>
 </div>
@@ -125,11 +125,11 @@
 <rect class="b key" x="336" y="128" width="143" height="56" rx="6"/>
 <text class="t" x="348" y="152">INITFS</text>
 <text class="s" x="348" y="172">14,452,736바이트</text>
-<rect class="b mute" x="479" y="128" width="3" height="56"/>
+<rect class="b key" x="479" y="128" width="3" height="56"/>
 <rect class="b key" x="482" y="128" width="260" height="56" rx="6"/>
 <text class="t" x="494" y="152">ICONBIN</text>
 <text class="s" x="494" y="172">26,219,192바이트</text>
-<rect class="b mute" x="742" y="128" width="2" height="56"/>
+<rect class="b key" x="742" y="128" width="2" height="56"/>
 <rect class="b key" x="744" y="128" width="46" height="56" rx="6"/>
 <text class="s mid" x="767" y="161">RES</text>
 
@@ -140,7 +140,7 @@
 
 <path class="e dash" d="M11 184V236"/>
 <text class="h" x="22" y="230">확대 ① 처음 115,084바이트</text>
-<rect class="b mute" x="10" y="238" width="6" height="52"/>
+<rect class="b key" x="10" y="238" width="6" height="52"/>
 <rect class="b key" x="16" y="238" width="302" height="52" rx="6"/>
 <text class="t" x="28" y="260">M0</text>
 <text class="s" x="28" y="278">92,164바이트 · 초기 부트 코드</text>
@@ -152,10 +152,10 @@
 
 <path class="e dash" d="M480 184V236"/>
 <text class="h" x="492" y="230">확대 ② 315,312바이트</text>
-<rect class="b mute" x="420" y="238" width="144" height="52" rx="6"/>
+<rect class="b key" x="420" y="238" width="144" height="52" rx="6"/>
 <text class="t" x="432" y="260">SRIC</text>
 <text class="s" x="432" y="278">122,880바이트</text>
-<rect class="b mute" x="564" y="238" width="154" height="52" rx="6"/>
+<rect class="b key" x="564" y="238" width="154" height="52" rx="6"/>
 <text class="t" x="576" y="260">CPU</text>
 <text class="s" x="576" y="278">131,072바이트</text>
 <rect class="b key" x="718" y="238" width="72" height="52" rx="6"/>
@@ -163,7 +163,7 @@
 <text class="n end" x="790" y="316">SHELLCMD 61,312바이트</text>
 </svg>
 </div>
-<ul class="dg-legend"><li><i class="key"></i>내용을 분석한 레코드</li><li><i></i>파일의 틀, 이름과 크기만 확인한 레코드</li></ul>
+<ul class="dg-legend"><li><i class="key"></i>내용이나 사용 경로를 일부 이상 확인한 레코드</li></ul>
 <p>가운데 막대와 확대 막대의 가로 길이는 레코드 헤더 16바이트를 포함한 크기에 비례합니다. 글자로 적은 수는 헤더를 뺀 내용의 크기입니다.</p>
 </figure>
 
@@ -204,19 +204,19 @@
 <thead><tr><th class="n">#</th><th>이름</th><th class="n">kind</th><th class="n">index</th><th class="n">시작</th><th class="n">크기(바이트)</th><th>확인한 내용과 다루는 문서</th></tr></thead>
 <tbody>
 <tr><td class="n">1</td><th scope="row">BOOTPARA</th><td class="n">5</td><td class="n">65535</td><td class="n"><code>0x10</code></td><td class="n">72</td><td>+4와 +8의 값이 M0 코드의 내부 벡터와 맞습니다. M0의 분석 기준 주소를 정한 근거입니다(<a href="startup-storage.html#preboot-mode">M0 진입·모드</a>).</td></tr>
-<tr><td class="n">2</td><th scope="row">DRAMPARA</th><td class="n">1</td><td class="n">65535</td><td class="n"><code>0x68</code></td><td class="n">556</td><td>내용을 해석하지 않았습니다.</td></tr>
+<tr><td class="n">2</td><th scope="row">DRAMPARA</th><td class="n">1</td><td class="n">65535</td><td class="n"><code>0x68</code></td><td class="n">556</td><td><a href="#aux-records">클록과 두 채널의 메모리 초기화 설정</a></td></tr>
 <tr><td class="n">3</td><th scope="row">PARTPARA</th><td class="n">2</td><td class="n">65535</td><td class="n"><code>0x2a4</code></td><td class="n">516</td><td>RTOS의 업데이트 코드가 최대 32개 항목의 저장소 배치로 처리합니다(<a href="update-resources.html">업데이트 검사와 ICONBIN</a>).</td></tr>
 <tr><td class="n">4</td><th scope="row">M0</th><td class="n">3</td><td class="n">0</td><td class="n"><code>0x4b8</code></td><td class="n">92,164</td><td>부팅 초기 단계의 Thumb 코드. reset 초기화, 보드 설정, 직렬 출력, 저장소 읽기(<a href="guide-boot.html">부팅과 저장소 안내</a>).</td></tr>
 <tr><td class="n">5</td><th scope="row">BOOT</th><td class="n">4</td><td class="n">0</td><td class="n"><code>0x16ccc</code></td><td class="n">21,696</td><td>파티션 표를 읽고 RTOS를 적재하는 ARM 부트 코드(<a href="startup-storage.html#slot2">BOOT가 채우는 리소스 슬롯 2</a>).</td></tr>
 <tr><td class="n">6</td><th scope="row">RTOS</th><td class="n">4</td><td class="n">1</td><td class="n"><code>0x1c19c</code></td><td class="n">25,483,200</td><td>ARM 예외 벡터, 시작 코드, 카메라 명령 처리기(<a href="guide-rtos.html">RTOS 명령 안내</a>).</td></tr>
-<tr><td class="n">7</td><th scope="row">DSP</th><td class="n">4</td><td class="n">2</td><td class="n"><code>0x186996c</code></td><td class="n">4,194,304</td><td><a href="#dsp">영상 처리 함수 등록표와 딥러닝 요청</a>. 사람·새 출력 맵을 확인했습니다.</td></tr>
+<tr><td class="n">7</td><th scope="row">DSP</th><td class="n">4</td><td class="n">2</td><td class="n"><code>0x186996c</code></td><td class="n">4,194,304</td><td><a href="#dsp">영상 처리 함수 등록표와 딥러닝 요청</a>. <a href="#vision-routes">AF 후보 선택과 자동 색 설정</a>까지 추적했습니다.</td></tr>
 <tr><td class="n">8</td><th scope="row">LINUX</th><td class="n">4</td><td class="n">5</td><td class="n"><code>0x1c6997c</code></td><td class="n">3,062,784</td><td>부트 코드(Stubby), 압축 커널, 장치 트리(<a href="stubby-load-auth.html">Stubby 적재와 인증 경계</a>).</td></tr>
 <tr><td class="n">9</td><th scope="row">INITFS</th><td class="n">4</td><td class="n">6</td><td class="n"><code>0x1f5558c</code></td><td class="n">14,452,736</td><td>ROMFS 안의 gzip 압축 newc CPIO. 일반 파일 396개 중 20개가 셸 스크립트 형식이고 그중 2개는 라이선스 경로의 소스 사본입니다.</td></tr>
-<tr><td class="n">10</td><th scope="row">SRIC</th><td class="n">9</td><td class="n">0</td><td class="n"><code>0x2d1dd9c</code></td><td class="n">122,880</td><td>내용을 해석하지 않았습니다.</td></tr>
-<tr><td class="n">11</td><th scope="row">CPU</th><td class="n">7</td><td class="n">0</td><td class="n"><code>0x2d3bdac</code></td><td class="n">131,072</td><td>내용을 해석하지 않았습니다.</td></tr>
+<tr><td class="n">10</td><th scope="row">SRIC</th><td class="n">9</td><td class="n">0</td><td class="n"><code>0x2d1dd9c</code></td><td class="n">122,880</td><td><a href="#aux-records">두 초기화 경로와 손떨림 보정 관련 표시</a></td></tr>
+<tr><td class="n">11</td><th scope="row">CPU</th><td class="n">7</td><td class="n">0</td><td class="n"><code>0x2d3bdac</code></td><td class="n">131,072</td><td><a href="#aux-records">RX113 프로젝트명과 미러·셔터 관련 코드 단서</a></td></tr>
 <tr><td class="n">12</td><th scope="row">SHELLCMD</th><td class="n">4</td><td class="n">3</td><td class="n"><code>0x2d5bdbc</code></td><td class="n">61,312</td><td>명령 이름과 주소를 적은 표. 서로 다른 RTOS 주소를 가리키는 명령 957개와 주소가 0인 종료 표식 1개(<a href="index.html">RTOS 명령 957개</a>).</td></tr>
 <tr><td class="n">13</td><th scope="row">ICONBIN</th><td class="n">4</td><td class="n">4</td><td class="n"><code>0x2d6ad4c</code></td><td class="n">26,219,192</td><td>화면 아이콘 자원. 업데이트 때 저장소 인덱스 4로 기록됩니다(<a href="icon-resources.html">ICONBIN 아이콘 자원</a>).</td></tr>
-<tr><td class="n">14</td><th scope="row">FDRVPARA</th><td class="n">8</td><td class="n">65535</td><td class="n"><code>0x466c014</code></td><td class="n">36</td><td>내용을 해석하지 않았습니다.</td></tr>
+<tr><td class="n">14</td><th scope="row">FDRVPARA</th><td class="n">8</td><td class="n">65535</td><td class="n"><code>0x466c014</code></td><td class="n">36</td><td><a href="#aux-records">논리 드라이브 8개의 시작점과 크기</a></td></tr>
 <tr><td class="n">15</td><th scope="row">RES</th><td class="n">6</td><td class="n">65535</td><td class="n"><code>0x466c048</code></td><td class="n">4,841,125</td><td><a href="#res-files">글꼴·JPEG·WAV·비프음·셸 스크립트 총 36개</a>와 각 파일의 경로·길이</td></tr>
 </tbody></table></div>
 <p>RES 뒤에 정렬용 0값 3바이트와 전체 스트림 체크섬 4바이트가 이어집니다.</p>
@@ -260,7 +260,7 @@
 
 <h3 id="dsp">DSP 4MiB에서 확인한 영상 처리와 사람·새 출력</h3>
 <p class="takeaway">7번 DSP 레코드에서 영상 처리 함수 160개의 등록 정보를 찾았습니다. 측광 센서와 라이브뷰 쪽에서는 딥러닝 서비스가 DSP에 작업을 요청합니다. 그 결과를 확인하는 개발용 화면은 56×56 출력 맵 두 장을 각각 <strong>Person(사람)</strong>과 <strong>Bird(새)</strong>로 표시합니다.</p>
-<p>출력 맵은 화면 위치별로 계산한 값을 배열한 것입니다. 두 맵의 이름은 실제 표시 코드에서 확인했습니다. 일반 촬영에서 새를 추적하는 조건이나 AF 측거점 선택에 주는 영향은 확인하지 못했습니다.</p>
+<p>출력 맵은 화면 위치별로 계산한 값을 배열한 것입니다. 두 맵의 이름은 실제 표시 코드에서 확인했습니다. <a href="#vision-routes">두 맵이 내부 AF 후보를 바꾸는 조건</a>은 합성 입력으로 검증했습니다.</p>
 
 <figure class="diagram">
 <figcaption>DSP 요청과 결과 처리에서 각각 재현한 구간</figcaption>
@@ -315,7 +315,7 @@
 </tbody></table></div>
 <p>라이브뷰 완료 처리에서 개발용 표시 조건을 끄면 전송 0건, 켜면 1건이었습니다. 이 메시지를 처리하는 코드가 두 맵을 이벤트 <code>0x1c1</code>에 담습니다. 개발용 화면에서 처음에는 사람, 전환 후에는 새에 해당하는 버퍼가 표시 함수로 전달됩니다. 물리적인 LCD 출력을 확인한 것은 아닙니다.</p>
 <p>별도 경로에서는 64×14×14개 특징값을 사용해 독립적인 이진 점수 6개를 만들고 메시지 <code>0x63</code>으로 보냅니다. 방향값 1과 6 두 조건에서 점수 12개와 맵 데이터 12,544바이트가 독립 계산과 모두 일치했습니다. 점수 6개의 분류명은 아직 모릅니다.</p>
-<p><a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/02.html">리코의 제품 설명</a>은 RGBIr 측광 센서와 딥러닝 기반 인식 기술을 노출 제어와 AF 측거점 자동 선택에 활용한다고 설명합니다. 이번 시험에서 확인한 <code>Bird</code> 맵과 카메라의 실제 AF 제어 사이에는 추가 확인이 필요합니다.</p>
+<p><a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/02.html">리코의 제품 설명</a>은 RGBIr 측광 센서와 딥러닝 기반 인식 기술을 노출 제어와 AF 측거점 자동 선택에 활용한다고 설명합니다. 아래 시험은 내부 후보 번호의 변화를 보여 줍니다. 실기에서 특정 피사체를 얼마나 잘 추적하는지는 측정하지 않았습니다.</p>
 
 <details class="evidence"><summary>적재 주소와 함수 등록표 21개를 검증한 방법</summary>
 <p>압축 해제 후 <code>0x0186996c</code>부터 4,194,304바이트가 DSP 본문입니다. PARTPARA의 인덱스 2와 RTOS의 <code>DspFw</code> 슬롯 3이 모두 <code>0x52100000</code>을 가리킵니다. BOOT에서 준비 상태를 초기화하고 RTOS가 데이터를 요청하는 코드를 별도로 실행했습니다. 두 뱅크 조건 모두 처음에 8,192섹터(512바이트씩)를 요청하고 이미 준비된 상태에서는 다시 읽지 않았습니다. 모의 저장소에서 읽은 RAM 전체의 해시가 DSP 본문과 일치했습니다.</p>
@@ -338,6 +338,112 @@
 <p>DSP 본문 기준 <code>+0x2c6c70</code>부터 160,320바이트가 RTOS의 첫 주소에 있는 데이터와 일치했습니다. 이어지는 <code>+0x2edeb0</code>부터 <code>+0x3935f0</code> 직전까지 677,696바이트에는 두 번째 주소와 형태가 비슷한 배열이 있습니다. 이 구간의 3×3 계수 배열 6개를 중심 위치와 채널 선택 규칙으로 재구성했을 때 16비트 원소 331,776개가 모두 일치했습니다. 두 번째 묶음은 RTOS와 값이 다르며 실제 추론에 사용하는 계수의 선택 조건과 학습 이력은 미확인입니다.</p>
 </details>
 <p><a href="dsp.json">등록 항목 161개와 대조 결과 전체</a> · <a href="#dsp-reproduce">검증 명령</a></p>
+
+<h3 id="vision-routes">사람·새 맵은 AF 후보를, 판정 코드는 자동 색 설정을 바꿉니다</h3>
+<p class="takeaway">같은 위치의 사람 점수만 51에서 50으로 낮추자 위상차 AF가 고른 내부 후보가 달라졌습니다. 별도로 계산한 여섯 점수는 렌즈 정보 등과 함께 장면 판정에 쓰입니다. 이 판정에 따라 커스텀 이미지 자동 선택의 색 계수가 바뀌었습니다.</p>
+<h4>두 맵이 AF 후보에 미치는 영향</h4>
+<p>합성 입력을 원본 ARM 후처리에 넣었습니다. 개발용 화면에서 확인한 사람·새 맵은 공통 속성에 저장한 뒤에도 각각 3,136바이트의 해시가 같았습니다. 같은 데이터를 측광 완료 처리에 넣고 AE 대기열 8칸을 거쳐 위상차 AF(PAF)가 읽는 것까지 대조했습니다. 원본 코드는 각 맵에서 가로 19개, 세로 11개 좌표를 골라 <strong>사람 50 초과, 새 75 초과, 새 50 초과</strong>에 해당하는 위치를 각각 기록합니다.</p>
+<figure class="diagram">
+<figcaption>19×11 격자에서 후보가 참조하는 위치 101개</figcaption>
+<div class="dg-scroll">
+<svg class="dg" viewBox="0 0 800 385" role="img" aria-labelledby="dg-afmap-title dg-afmap-desc">
+<title id="dg-afmap-title">펌웨어의 AF 후보와 56×56 맵 좌표의 관계</title>
+<desc id="dg-afmap-desc">209개 좌표 중 101개가 후보 표에 있습니다. 위아래 끝 행을 제외한 아홉 행에 13개와 9개가 번갈아 나옵니다. 가운데 행의 100번과 104번은 사람 점수를 51에서 50으로 바꿔 비교한 위치입니다.</desc>
+<text x="26" y="23" class="n mid">Y / X</text>
+<g class="mid">
+<text class="n" x="66" y="23">0</text><text class="n" x="103" y="23">2</text><text class="n" x="140" y="23">5</text><text class="n" x="177" y="23">8</text><text class="n" x="214" y="23">11</text><text class="n" x="251" y="23">15</text><text class="n" x="288" y="23">18</text><text class="n" x="325" y="23">21</text><text class="n" x="362" y="23">24</text><text class="n" x="399" y="23">28</text><text class="n" x="436" y="23">31</text><text class="n" x="473" y="23">34</text><text class="n" x="510" y="23">37</text><text class="n" x="547" y="23">40</text><text class="n" x="584" y="23">44</text><text class="n" x="621" y="23">47</text><text class="n" x="658" y="23">50</text><text class="n" x="695" y="23">53</text><text class="n" x="732" y="23">55</text>
+<text class="n" x="26" y="52">16</text><text class="n" x="26" y="80">18</text><text class="n" x="26" y="108">21</text><text class="n" x="26" y="136">23</text><text class="n" x="26" y="164">25</text><text class="n" x="26" y="192">28</text><text class="n" x="26" y="220">30</text><text class="n" x="26" y="248">32</text><text class="n" x="26" y="276">34</text><text class="n" x="26" y="304">37</text><text class="n" x="26" y="332">39</text>
+</g>
+<rect x="46" y="32" width="707" height="312" rx="8" class="gf"/>
+<g stroke-linecap="round" fill="none">
+<path d="M66 48h.01 M103 48h.01 M140 48h.01 M177 48h.01 M214 48h.01 M251 48h.01 M288 48h.01 M325 48h.01 M362 48h.01 M399 48h.01 M436 48h.01 M473 48h.01 M510 48h.01 M547 48h.01 M584 48h.01 M621 48h.01 M658 48h.01 M695 48h.01 M732 48h.01 M66 76h.01 M140 76h.01 M214 76h.01 M584 76h.01 M658 76h.01 M732 76h.01 M66 104h.01 M140 104h.01 M214 104h.01 M288 104h.01 M362 104h.01 M436 104h.01 M510 104h.01 M584 104h.01 M658 104h.01 M732 104h.01 M66 132h.01 M140 132h.01 M214 132h.01 M584 132h.01 M658 132h.01 M732 132h.01 M66 160h.01 M140 160h.01 M214 160h.01 M288 160h.01 M362 160h.01 M436 160h.01 M510 160h.01 M584 160h.01 M658 160h.01 M732 160h.01 M66 188h.01 M140 188h.01 M214 188h.01 M584 188h.01 M658 188h.01 M732 188h.01 M66 216h.01 M140 216h.01 M214 216h.01 M288 216h.01 M362 216h.01 M436 216h.01 M510 216h.01 M584 216h.01 M658 216h.01 M732 216h.01 M66 244h.01 M140 244h.01 M214 244h.01 M584 244h.01 M658 244h.01 M732 244h.01 M66 272h.01 M140 272h.01 M214 272h.01 M288 272h.01 M362 272h.01 M436 272h.01 M510 272h.01 M584 272h.01 M658 272h.01 M732 272h.01 M66 300h.01 M140 300h.01 M214 300h.01 M584 300h.01 M658 300h.01 M732 300h.01 M66 328h.01 M103 328h.01 M140 328h.01 M177 328h.01 M214 328h.01 M251 328h.01 M288 328h.01 M325 328h.01 M362 328h.01 M399 328h.01 M436 328h.01 M473 328h.01 M510 328h.01 M547 328h.01 M584 328h.01 M621 328h.01 M658 328h.01 M695 328h.01 M732 328h.01" stroke="var(--muted)" stroke-width="4"/>
+<path d="M103 76h.01 M177 76h.01 M251 76h.01 M288 76h.01 M325 76h.01 M362 76h.01 M399 76h.01 M436 76h.01 M473 76h.01 M510 76h.01 M547 76h.01 M621 76h.01 M695 76h.01 M103 104h.01 M177 104h.01 M251 104h.01 M325 104h.01 M399 104h.01 M473 104h.01 M547 104h.01 M621 104h.01 M695 104h.01 M103 132h.01 M177 132h.01 M251 132h.01 M288 132h.01 M325 132h.01 M362 132h.01 M399 132h.01 M436 132h.01 M473 132h.01 M510 132h.01 M547 132h.01 M621 132h.01 M695 132h.01 M103 160h.01 M177 160h.01 M251 160h.01 M325 160h.01 M399 160h.01 M473 160h.01 M547 160h.01 M621 160h.01 M695 160h.01 M103 188h.01 M177 188h.01 M251 188h.01 M288 188h.01 M325 188h.01 M362 188h.01 M399 188h.01 M436 188h.01 M473 188h.01 M510 188h.01 M547 188h.01 M621 188h.01 M695 188h.01 M103 216h.01 M177 216h.01 M251 216h.01 M325 216h.01 M399 216h.01 M473 216h.01 M547 216h.01 M621 216h.01 M695 216h.01 M103 244h.01 M177 244h.01 M251 244h.01 M288 244h.01 M325 244h.01 M362 244h.01 M399 244h.01 M436 244h.01 M473 244h.01 M510 244h.01 M547 244h.01 M621 244h.01 M695 244h.01 M103 272h.01 M177 272h.01 M251 272h.01 M325 272h.01 M399 272h.01 M473 272h.01 M547 272h.01 M621 272h.01 M695 272h.01 M103 300h.01 M177 300h.01 M251 300h.01 M288 300h.01 M325 300h.01 M362 300h.01 M399 300h.01 M436 300h.01 M473 300h.01 M510 300h.01 M547 300h.01 M621 300h.01 M695 300h.01" stroke="var(--brand)" stroke-width="14"/>
+<circle cx="251" cy="188" r="11.5" stroke="var(--ink)" stroke-width="1.8"/>
+<circle cx="399" cy="188" r="11.5" stroke="var(--ink)" stroke-width="1.8"/>
+</g>
+<circle cx="67" cy="366" r="7" fill="var(--brand)"/><text x="83" y="371" class="s">후보 표가 참조하는 101개 위치</text>
+<circle cx="317" cy="366" r="2" fill="var(--muted)"/><text x="332" y="371" class="s">그 외 108개 위치</text>
+<circle cx="503" cy="366" r="10" fill="none" stroke="var(--ink)" stroke-width="1.8"/><text x="521" y="371" class="s">시험 위치 100번(새) · 104번(사람)</text>
+</svg></div>
+<p>숫자는 56×56 맵에서 읽은 열과 행입니다. 간격은 읽기 쉽게 균등하게 표시했습니다. 원은 시험에서 바꾼 두 위치를 나타냅니다.</p>
+</figure>
+<p>후보 207개가 가리키는 서로 다른 위치는 101개입니다. 가운데는 한 위치를 후보 9개가 공유합니다. <a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/03.html">리코의 SAFOX 13 사양</a>은 측거점 101개, 사용자가 선택할 수 있는 점 41개입니다. <a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/img/03-af-img-01.png">공개 배치도</a>와 비교하면 점이 있는 아홉 줄에 13개와 9개가 번갈아 놓인다는 점도 일치합니다. 각 후보 번호와 실제 센서 번호의 대응, 41개를 고르는 규칙은 아직 확인하지 못했습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>다른 점수와 후보 유효성을 고정한 시험. 위치는 원본 맵에서 0부터 센 좌표입니다.</caption>
+<thead><tr><th>사람 (28, 28)</th><th>새 (15, 28)</th><th>후보 번호 두 개</th><th>후보가 참조한 격자 위치</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>208, 208</td><td>초기값 유지</td></tr>
+<tr><td>51</td><td>76</td><td>12, 26</td><td>둘 다 104번 (중앙)</td></tr>
+<tr><td>50</td><td>76</td><td>10, 38</td><td>둘 다 100번 (중앙 왼쪽)</td></tr>
+<tr><td>50</td><td>75</td><td>10, 38</td><td>100번 유지. 새 50 초과 조건은 충족</td></tr>
+<tr><td>51</td><td>76</td><td>208, 208</td><td>선택을 비활성화한 대조군</td></tr>
+</tbody></table></div>
+<p>상위 함수 <code>0x52ce76e8</code>도 내부 모드 0에서 진입부터 반환까지 실행했습니다. 같은 마스크를 만들어 후보를 고른 뒤 출력 레코드 <code>+0x26a</code>와 <code>+0x26b</code>에 복사합니다. 첫 후보 반환값이 12에서 10으로 바뀌었습니다. 반대로 후속 검사 <code>0x52ca9cd4</code>의 응답만 0으로 주면 12와 26을 골랐어도 두 값 모두 208로 돌아가고 208을 반환합니다. 미선택 시의 대체 경로는 비활성화했습니다. 내부 모드 0과 카메라 메뉴의 대응은 미확인입니다.</p>
+<p>위치별 상태 판정과 후보 선택은 구분해야 합니다. 207개 후보에 합성 프레임 3개를 대입한 621건에서 상태가 독립 계산과 일치했습니다. 중앙 후보의 상태는 시간 차의 절댓값 150에서 유효했고 151에서는 초기값이었습니다. 위치 마스크 자체는 350에서도 생성되며 351에서 사라졌습니다. 이 수치는 27,000틱 단위로 시험했고 실측 시간으로 환산하지 않았습니다.</p>
+<details class="evidence"><summary>전달 지점과 합성 시험의 경계</summary>
+<p>공통 속성 처리기 <code>0x52ede598</code>이 표 <code>0x545241cc</code>에서 메시지별 함수를 선택합니다. 20,176바이트 버퍼 두 개를 교대하며, 각 버퍼에는 10,088바이트 사본이 두 개 있습니다. 메시지 8건을 한 건씩 전달해 매번 네 사본을 대조했습니다. 네 메시지가 실기에서 동시에 갱신되는지는 미확인입니다.</p>
+<div class="table-wrap"><table class="compact"><caption>공통 속성 한 사본 안의 위치</caption>
+<thead><tr><th>메시지</th><th>위치</th><th>크기</th><th>내용</th></tr></thead><tbody>
+<tr><th scope="row">0x62</th><td>+0x500</td><td>1 B</td><td>장면 판정 코드</td></tr>
+<tr><th scope="row">0x63</th><td>+0x504</td><td>24 B</td><td>단정밀도 점수 6개</td></tr>
+<tr><th scope="row">0x64</th><td>+0x51c</td><td>3,136 B</td><td>사람 위치 맵</td></tr>
+<tr><th scope="row">0x65</th><td>+0x115c</td><td>3,136 B</td><td>새 위치 맵</td></tr>
+</tbody></table></div>
+<p>측광 완료 <code>0x52d8da54</code>에 이벤트 <code>0x04310001</code>을 주고 <code>0x52cd60e4</code>에서 대기열을 읽었습니다. <code>0x52ce4dc0</code>의 마스크, <code>0x52ce6ae8</code>의 후보별 상태, <code>0x52ce0f54</code>의 선택 결과를 대조했습니다. 좌표 표는 <code>0x5389b160</code>과 <code>0x5388f978</code>, 후보 대응표는 <code>0x5389b090</code>입니다. 후처리에서 넘긴 합성 맵으로 활성 위치가 각각 57·34·56개였습니다. 위 표의 단일 위치 시험은 이와 별개입니다.</p>
+<p>카메라의 서비스 응답과 큐 전달 시점은 모의 처리했습니다. 실제 사진의 인식 정확도, 촬영 모드별 활성 조건, 최종 합초점과 렌즈 이동, 별도의 조류 추적 기능 유무는 이 시험으로 결정할 수 없습니다.</p>
+</details>
+<h4>여섯 점수에서 자동 색 설정까지</h4>
+<p><code>AutoPictureService</code>의 원본 판정과 독립 계산이 <strong>818건 모두 일치</strong>했습니다. 점수를 (1, 0, 0, 0, 0, 0)으로 고정한 상태에서 렌즈 정보 176바이트 중 <code>+0x32</code> 한 바이트를 7, 64, 112로 바꾸면 판정 코드는 차례로 5, 0, 2가 됩니다. 각 코드를 자동 선택에 넣으면 내추럴, 브라이트, 풍경이 선택됩니다. 이 값의 물리 단위와 점수별 학습 분류명은 모릅니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>판정 코드별 커스텀 이미지 자동 선택 결과. 조정값은 중립 기준입니다.</caption>
+<thead><tr><th>판정 코드</th><th>커스텀 이미지</th><th>색상</th><th>콘트라스트</th></tr></thead>
+<tbody>
+<tr><th scope="row">0, 7, 9</th><td>브라이트 (Bright)</td><td>0</td><td>+1</td></tr>
+<tr><th scope="row">1, 6</th><td>인물 (Portrait)</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">2, 3, 4</th><td>풍경 (Landscape)</td><td>0</td><td>+1</td></tr>
+<tr><th scope="row">5</th><td>내추럴 (Natural)</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">8</th><td>풍경 (Landscape)</td><td>+1</td><td>+1</td></tr>
+</tbody></table></div>
+<p>판정 코드 10개를 별도 시험에서 공통 속성에 주입했습니다. 촬영 정보의 일치 조건을 만족할 때만 새 판정이 반영됐고, 불일치한 10건에서는 이전 값이 남았습니다. 네 경로의 설정 40건과 수동 선택 대조군 10건을 검사했습니다. 정지 사진에서 자동 선택으로 만든 CC0·YC 계수와 감마·RGBY 곡선은 명시적으로 같은 모드와 조정값을 준 결과와 10건 모두 같았습니다. 서로 다른 출력은 5종입니다. 최종 JPEG나 모든 영상 처리 단계의 동일성은 검증하지 않았습니다.</p>
+<details class="evidence"><summary>점수 6개의 경계값과 예외 조건</summary>
+<div class="table-wrap"><table class="compact"><caption>각 분기의 다른 조건을 충족한 상태에서 인접한 배정밀도 값으로 시험한 판정 코드</caption>
+<thead><tr><th>점수 번호</th><th>기준</th><th>바로 아래</th><th>일치</th><th>바로 위</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>0.8</td><td>0</td><td>0</td><td>5</td></tr>
+<tr><th scope="row">1</th><td>0.9</td><td>0</td><td>0</td><td>7</td></tr>
+<tr><th scope="row">2</th><td>0.7</td><td>2</td><td>2</td><td>4</td></tr>
+<tr><th scope="row">3</th><td>0.988</td><td>2</td><td>2</td><td>6</td></tr>
+<tr><th scope="row">4</th><td>0.994</td><td>2</td><td>2</td><td>9</td></tr>
+<tr><th scope="row">5</th><td>0.95</td><td>2</td><td>2</td><td>3</td></tr>
+</tbody></table></div>
+<p>판정 함수 <code>0x5312c15c</code>는 배정밀도 점수와 촬영 조건을 함께 읽습니다. 각 행의 세 값은 <code>0x63</code>으로 전달될 때 같은 단정밀도 수로 반올림됩니다. 전송된 점수만 가지고 경계에서의 판정까지 복원할 수 없는 이유입니다. 렌즈 통신 플래그 <code>0x800</code>과 하위 세 비트 중 하나가 함께 켜지면 판정 코드가 0으로 바뀌는 조건도 확인했습니다.</p>
+<p>판정 후의 독립 시험은 촬영 정보 갱신 <code>0x52d3b368</code>, 자동 선택 <code>0x53127b28</code>, 모드 조회 <code>0x53141d98</code>를 사용했습니다. 모델이 사진을 인식하는 과정과 운영체제의 실제 실행 순서는 재현하지 않았습니다.</p>
+</details>
+
+<h3 id="aux-records">메모리와 드라이브 설정, 두 보조 제어 프로그램</h3>
+<p>이전 표에 내용 미확인으로 남았던 레코드 네 개도 사용처나 초기화 절차를 확인했습니다. 설정값을 읽는 코드와 하드웨어가 실제로 수행하는 동작은 검증 범위가 다릅니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>코드 실행과 정적 분석으로 구분한 네 레코드</caption>
+<thead><tr><th>레코드</th><th>대조 결과</th><th>남은 문제</th></tr></thead><tbody>
+<tr><th scope="row">DRAMPARA<br>556 B</th><td>RTOS가 부트 헤더 632바이트의 +0x4c에 복사합니다. M0에서 클록 설정 12바이트와 채널당 272바이트씩 두 묶음, 총 139워드 전부를 읽었습니다. 두 묶음의 68워드 중 13개가 다릅니다.</td><td>레지스터 응답은 모의 처리했습니다. 각 비트의 의미와 실제 메모리 타이밍은 미확인입니다.</td></tr>
+<tr><th scope="row">FDRVPARA<br>36 B</th><td>첫 32비트 값은 시작 섹터, 다음 8개는 드라이브별 섹터 수입니다. 원본과 서로 다른 크기를 준 대조군에서 시작점과 길이를 대조했습니다.</td><td>논리 주소와 물리 저장 장치 간 대응, 각 드라이브의 전체 용도</td></tr>
+<tr><th scope="row">SRIC<br>122,880 B</th><td>+0과 +0x8000에 벡터가 있습니다. Thumb 코드를 실행해 두 초기화 구간에서 RAM 복사·압축 해제·0 채우기 합계 34,244바이트를 대조했습니다. 자이로·홀 센서·SR 이득을 표시하는 호출도 확인했습니다.</td><td>손떨림 보정과 관련된 프로그램으로 판단합니다. 칩 모델, 전환 조건과 제어 루프는 미확인입니다.</td></tr>
+<tr><th scope="row">CPU<br>131,072 B</th><td>RX113 프로젝트명과 미러·셔터 초기화 및 타이머 문자열을 가리키는 포인터를 확인했습니다. 리셋 값 0xfffe0000과 크기가 <a href="https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120?r=1054351#page=27">Renesas RX113 128 KiB 메모리 배치</a>와 맞습니다.</td><td>정적 분석입니다. 칩 실장과 미러·셔터 동작은 확인하지 않았습니다.</td></tr>
+</tbody></table></div>
+<p>두 보조 프로그램에서 공통 값 <code>0x02460246</code>과 <code>0x02140b1a</code>를 확인했습니다. 바이트 순서는 SRIC와 CPU가 서로 다릅니다. 값만으로 세부 버전 번호를 해석하지 않았습니다.</p>
+<details class="evidence"><summary>8개 드라이브와 PARTPARA 경계의 독립 대조</summary>
+<div class="table-wrap"><table class="compact"><caption>섹터당 512바이트로 환산한 논리 크기</caption><thead><tr><th>드라이브</th><th>시작 섹터</th><th>섹터 수</th><th>MiB</th></tr></thead><tbody>
+<tr><th scope="row">J</th><td>0</td><td>1,720,320</td><td>840</td></tr>
+<tr><th scope="row">A</th><td>1,720,320</td><td>65,536</td><td>32</td></tr>
+<tr><th scope="row">B</th><td>1,785,856</td><td>65,536</td><td>32</td></tr>
+<tr><th scope="row">E</th><td>1,851,392</td><td>262,144</td><td>128</td></tr>
+<tr><th scope="row">F</th><td>2,113,536</td><td>131,072</td><td>64</td></tr>
+<tr><th scope="row">G</th><td>2,244,608</td><td>524,288</td><td>256</td></tr>
+<tr><th scope="row">H</th><td>2,768,896</td><td>671,744</td><td>328</td></tr>
+<tr><th scope="row">R</th><td>3,440,640</td><td>4,194,304</td><td>2048</td></tr>
+</tbody></table></div>
+<p>PARTPARA의 시작 섹터는 1,536입니다. 여기에 880,017,408바이트를 512로 나눈 1,718,784섹터를 더하면 1,720,320입니다. J의 끝 다음 섹터이자 A의 시작점과 정확히 같습니다. 앞의 1,536섹터까지 포함한 J 전체가 840 MiB입니다. 계산에 사용한 RTOS 함수는 <code>0x52ff2364</code>, <code>0x53298148</code>, <code>0x532981ec</code>입니다.</p>
+</details>
+<p><a href="firmware-progress.json">통합 검증 결과</a> · <a href="#routes-reproduce">검증 명령</a> · <a href="https://github.com/yunhyok/pentax-k3iii-firmware-analysis/blob/main/analysis/firmware-progress.md">레코드별 미해석 항목과 다음 시험</a></p>
 
 <h3 id="res-files">오른쪽 4.8MB에 들어 있는 파일 36개</h3>
 <p><strong>기존 그림의 미해석 구간 4,841,096바이트를 끝까지 추적했습니다.</strong> 첫 바이트는 중국어 간체 글꼴 파일의 시작입니다. 한국어용 <code>LE_KR.bin</code>과 <code>RT_KR.bin</code>을 비롯한 글꼴 파일 12개가 이 구간의 81.1%를 차지합니다.</p>
@@ -451,7 +557,7 @@
 </svg>
 </div>
 <ul class="dg-legend"><li><i class="key"></i>펌웨어 레코드(내용을 분석함)</li><li><i class="ok"></i>파일에서 직접 읽은 값</li><li><i class="open"></i>확인하지 못한 부분, 점선은 확인하지 못한 연결</li></ul>
-<p>화살표는 다음 단계의 준비나 적재를 나타냅니다. 각 연결의 근거와 한계는 <a href="startup-storage.html">M0 reset·SRAM remap·bank</a>와 <a href="stubby-load-auth.html">Stubby 적재와 인증 경계</a>에 있습니다. DSP는 <a href="#dsp">RTOS의 별도 적재 요청</a>을 확인했습니다. 부팅 중 어느 시점에 처음 실행되는지는 미확인입니다. SRIC·CPU의 용도도 확인하지 못했습니다.</p>
+<p>화살표는 다음 단계의 준비나 적재를 나타냅니다. 각 연결의 근거와 한계는 <a href="startup-storage.html">M0 reset·SRAM remap·bank</a>와 <a href="stubby-load-auth.html">Stubby 적재와 인증 경계</a>에 있습니다. DSP는 <a href="#dsp">RTOS의 별도 적재 요청</a>을 확인했습니다. 부팅 중 어느 시점에 처음 실행되는지는 미확인입니다. <a href="#aux-records">SRIC·CPU의 초기화와 역할에 관한 단서</a>는 별도로 조사했습니다.</p>
 </figure>
 
 <h3>이 식별의 한계</h3>
@@ -561,7 +667,7 @@
 <h2>한계</h2>
 <ul>
 <li>여기 적은 것은 패키지에 들어 있는 내용과 컴파일된 코드에 관한 정적 근거입니다. 실행 중에 실제로 쓰이는지, 카메라에서 어떻게 동작하는지는 시험하지 않았습니다.</li>
-<li>DRAMPARA, SRIC, CPU, FDRVPARA의 내용과 DSP 내부의 실제 연산 순서는 미확인입니다.</li>
+<li>DSP 내부 추론 순서, 메모리 설정별 물리 단위, 논리 드라이브와 실제 저장소의 대응, 보조 제어 프로그램의 실기 동작은 미확인입니다.</li>
 <li>추출기는 서명이나 진위를 검사하지 않습니다. 파일이 Ricoh가 배포한 것과 같은지는 SHA-256으로만 확인했습니다.</li>
 <li>칩의 식별은 장치 트리와 공개 자료를 맞춘 것이며 기판을 분해해 확인한 것이 아닙니다.</li>
 <li>카메라 플래싱, 실기 실행, 전체 펌웨어 재빌드는 하지 않았습니다.</li>
@@ -583,6 +689,11 @@ python verify_findings.py .private/my-decode/decoded.bin</code></pre>
 <p>Python 3.12 환경에 <code>numpy</code>와 <code>unicorn==2.1.4</code>를 설치하고 저장소 최상위에서 실행합니다. 입력은 위의 <code>decoded.bin</code>입니다. 원본 RTOS의 해시를 확인한 뒤 합성 입력으로 시험합니다. 아래 첫 명령은 원본과 대조하며 둘째 명령은 원본 없이 공개 기록과 파서만 검사합니다.</p>
 <pre><code>python tools/check_dsp.py .private/my-decode/decoded.bin --compare analysis/dsp.json
 python -m unittest discover -s tests -p "test_dsp.py" -v</code></pre>
+
+<h3 id="routes-reproduce">AF 후보, 장면 판정, 자동 색 설정과 보조 레코드 대조</h3>
+<p>위와 같은 환경에서 첫 명령으로 2.20 원본의 전체 해시를 확인하고 공개 기록의 모든 필드를 대조합니다. 둘째 명령은 원본 없이 기록 간 일관성과 독립 판정 계산을 검사합니다.</p>
+<pre><code>python tools/check_firmware_progress.py .private/my-decode/decoded.bin --compare analysis/firmware-progress.json
+python -m unittest discover -s tests -p "test_firmware_progress.py" -v</code></pre>
 
 <h3>RES 파일 36개와 체크섬 대조</h3>
 <p>위에서 만든 <code>decoded.bin</code>과 Python 패키지 <code>numpy</code>, <code>Pillow</code>, <code>unicorn==2.1.4</code>가 필요합니다. 파일을 메모리에서 읽고 원본 ARM 코드의 처리 결과와 대조합니다. 내장 파일을 디스크에 저장하지 않습니다.</p>
@@ -611,6 +722,7 @@ python decompile_sample.py .private/my-decode/decoded.bin register-write</code><
 <li><a href="../evidence.json">evidence.json</a> — 최초 추출기의 레코드 경계와 해시, 블록 수, 커널·RTOS의 함수 위치, 공개 소스 해시</li>
 <li><a href="dsp.json">DSP 등록표와 대조 기록</a> · <a href="../tools/check_dsp.py">전체 검증</a> · <a href="../tools/check_dsp_load.py">적재</a> · <a href="../tools/check_dsp_requests.py">영상 처리 요청</a></li>
 <li><a href="../tools/check_dsp_ai.py">딥러닝 요청</a> · <a href="../tools/check_dsp_tensors.py">계수 배열</a> · <a href="../tools/check_dsp_scores.py">후처리</a> · <a href="../tools/check_dsp_labels.py">사람·새 화면 대조</a></li>
+<li><a href="firmware-progress.json">후속 대조 기록</a> · <a href="../tools/check_firmware_progress.py">통합 검증</a> · <a href="../tools/check_dl_properties.py">공통 속성</a> · <a href="../tools/check_dl_af.py">AF 후보</a> · <a href="../tools/check_dl_decision.py">장면 판정</a> · <a href="../tools/check_dl_color.py">자동 색 설정</a> · <a href="../tools/check_parameter_records.py">메모리와 드라이브</a> · <a href="../tools/check_peripheral_records.py">보조 제어 프로그램</a></li>
 <li><a href="res-files.json">res-files.json</a> — RES 전체와 파일 36개의 위치·크기·해시, 체크섬, 에뮬레이션 결과</li>
 <li><a href="../tools/check_res_files.py">RES 구조 검사</a> · <a href="../tools/check_res_reader.py">ARM 파일 읽기 대조</a> · <a href="../tools/check_res_beeps.py">비프음 변환 대조</a></li>
 <li><a href="../inspect_firmware.py">inspect_firmware.py</a> — 압축 해제와 레코드 나누기</li>

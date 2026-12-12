@@ -1,0 +1,63 @@
+# PENTAX K-3 Mark III 2.20 펌웨어 해석 진행표
+
+2026-12-12 기준. 대상은 컬러 모델용 [리코 배포 파일](https://www.ricoh-imaging.co.jp/english/support/digital/k-3-3.html) `fwdc233b.bin`입니다. 압축 해제본은 78,683,892바이트이며 SHA-256은 `7ff301d585ef7adcd620a15575faa39b4227cc5a27eaa8d754efe50f667a30f9`입니다.
+
+[레코드별 주소와 크기](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#records) · [AF 후보와 자동 색 설정](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#vision-routes) · [보조 제어와 설정값](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#aux-records) · [이번 대조 결과](firmware-progress.json)
+
+## 어디까지 확인했나
+
+**15개 레코드의 경계와 뒤따르는 7바이트를 모두 구분했습니다.** 각 구성 요소가 수행하는 연산과 모든 실행 조건을 해석하는 작업은 진행 중입니다. 바이트 수를 기준으로 기능 해석률을 산출하지 않습니다. 정적 근거, 합성 입력을 이용한 원본 코드 실행, 실제 기기에서 확인한 동작을 구분합니다.
+
+| 순번 | 레코드 | 확인한 범위 | 다음에 확인할 항목 |
+|---:|---|---|---|
+| 1 | BOOTPARA | +4와 +8의 값이 M0 벡터와 일치 | 나머지 필드의 읽기 위치와 단위 |
+| 2 | DRAMPARA | RTOS의 부트 헤더 복사, M0의 139워드 읽기, 모의 레지스터 쓰기 213회 | 채널 간 다른 13워드의 비트 의미와 초기화 단계 |
+| 3 | PARTPARA | 저장소 항목과 용량 합계, J와 A의 경계 일치 | 사용 중인 항목별 실제 소비 경로와 시작 전 1,536섹터의 용도 |
+| 4 | M0 | 초기화, 보드 설정, 메모리 설정과 저장소 읽기 일부 | 하드웨어 응답을 가정한 분기, BOOT 인계 상태 |
+| 5 | BOOT | 파티션 표와 RTOS 적재, 리소스 슬롯 | 적재 항목별 호출 순서와 조건 |
+| 6 | RTOS | 명령·영상 처리·AF·부팅 경로 일부, 공통 속성 전달과 장면 판정 | AF 후보 반환 후의 처리, 모드와 설정의 대응, 미분류 함수와 데이터 |
+| 7 | DSP | CEVA-CV 등록 160건, 요청과 계수 배열 일부, ARM 측 후처리 | DSP 내부 연산 순서, 계수 선택과 입력부터 출력까지의 수치 재현 |
+| 8 | LINUX | Stubby, 커널, 장치 트리, 일부 적재 경로 | 장치 초기화와 RTOS 간 데이터 교환 |
+| 9 | INITFS | ROMFS와 CPIO, 일반 파일 396개 | 실행 파일별 시작 순서, 설정 및 서비스 의존 관계 |
+| 10 | SRIC | 두 벡터 및 초기화, RAM 합계 34,244바이트, 자이로·홀·SR 관련 표시 호출 | RTOS 요청과 응답 필드 대응, 제어 루프 |
+| 11 | CPU | RX113 프로젝트명, 주소 배치, 미러·셔터 문자열에 대한 참조를 정적으로 확인 | 타이머별 처리기 및 RTOS 상태 보고 |
+| 12 | SHELLCMD | 서로 다른 RTOS 주소를 가리키는 명령 957개와 종료 항목 | 미검증 명령별 인자와 내부 처리 범위 |
+| 13 | ICONBIN | 아이콘 리소스 구조, 업데이트 저장 인덱스 | 리소스 ID별 실제 화면과 상태 조건 |
+| 14 | FDRVPARA | 시작 섹터와 8개 길이, 논리 드라이브 J·A·B·E·F·G·H·R | 실제 파일 사용처와 각 볼륨 경계의 대조 |
+| 15 | RES | 경로·길이 36쌍, 파일 36개, ARM 읽기 대조 | 글꼴 내부 필드, 개별 표시·재생 조건 |
+
+배포 파일에서 압축 본문 뒤에 위치한 버전 표 256바이트와 꼬리말 24바이트는 압축 해제본의 RES와 구분합니다. 버전 표의 세부 필드도 일부만 해석했습니다.
+
+## 다음 검증 순서
+
+1. **AF 후보가 유지되거나 폐기되는 조건**을 더 좁힙니다. `0x52ce76e8`이 반환한 첫 후보와 출력 레코드 `+0x26a/+0x26b`를 다음 소비자까지 추적합니다. 시험에서 응답을 고정한 `0x52ca9cd4`, `0x52ca78cc`, 미선택 시 경로 `0x52cc39c4`를 분리합니다. 내부 모드 0과 메뉴 이름의 대응, 사용자 선택 가능 지점 41개, 최종 합초점을 별도 검증합니다.
+2. **여섯 점수와 렌즈 정보**를 추적합니다. `0x5312c15c` 입력의 4개 정수, 렌즈 정보 `+0x1f/+0x32/+0x38`, 플래그가 실제로 만들어지는 곳을 찾습니다. 자동으로 선택된 색 모드 이름을 학습 분류명으로 간주하지 않습니다. `0x63`의 단정밀도 점수는 판정 경계에서 정보가 손실됩니다.
+3. **DSP 내부 추론**에서 160,320바이트 공통 배열과 값이 다른 677,696바이트 영역을 구분하고 읽기 순서와 중간 결과를 대조합니다. 원본 모델의 실제 실행과 ARM에 합성 출력을 넣은 시험을 구분합니다.
+4. **보조 프로그램과 설정값**은 SRIC의 두 초기화 영역, CPU의 벡터 후보 256개, DRAMPARA의 채널별 차이, 드라이브별 사용처 순으로 추적합니다. 해당 경로의 실증 자료가 부족하면 위 표에서 독립적으로 재현 가능한 다음 항목을 조사합니다.
+
+## 검증 이력
+
+### 2026-12-12 · AF 후보와 자동 색 설정, 보조 레코드 4개
+
+- [ARM 후처리와 속성 교대](../tools/check_dl_properties.py)에서 8건을 검사했습니다. 첫 합성 입력의 사람·새 맵 해시가 [개발용 화면 기록](dsp.json) 및 [위상차 AF 시험](../tools/check_dl_af.py)의 입력과 일치했습니다. 운영체제의 전달 순서와 서비스 응답은 모델로 대체했습니다.
+- 209개 격자 위치 중 101개를 후보 207개가 참조합니다. 세 프레임에서 621건의 상태를 대조했습니다. 내부 모드 0의 상위 함수 실행 6건에서 사람 점수 51→50으로 첫 반환 후보 12→10, 후속 조건 탈락으로 12→208을 각각 관찰했습니다. 이 숫자는 내부 ID입니다.
+- [장면 판정](../tools/check_dl_decision.py) 818건은 독립 계산과 일치했습니다. [자동 선택](../tools/check_dl_color.py)에서 설정 40건과 수동 대조군 10건을 검사했습니다. 정지 사진의 색 계수·곡선은 판정 코드 10개 모두 명시 설정과 일치하며 출력 조합은 5종입니다.
+- [메모리·볼륨 설정](../tools/check_parameter_records.py)과 [SRIC·CPU](../tools/check_peripheral_records.py)를 추가로 대조했습니다. PARTPARA에서 1,536 + 880,017,408 ÷ 512 = 1,720,320섹터가 되어 A의 시작점과 일치합니다. SRIC는 Thumb 초기화 일부를 실행했고 CPU는 정적으로 분석했습니다.
+
+### 선행 검증 · 그림 맨 오른쪽과 DSP
+
+- [RES 36개 파일](res-files.json)의 본문은 경로와 길이를 포함해 4,841,125바이트입니다. 과거 그림의 점선은 첫 36바이트를 이미 제외했고 정렬과 체크섬 7바이트를 포함하므로 4,841,096바이트입니다. [경계별 설명](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#res-files)
+- [DSP 대조 기록](dsp.json)에서 사람·새를 나타내는 56×56 맵 두 장과 별도 점수 여섯 개를 구분했습니다. 내부 추론은 미재현 상태입니다.
+
+## 재현 방법
+
+Python 3.12와 NumPy, Unicorn 2.1.4를 사용합니다. [원본 해제 절차](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#reproduce)를 따르고 저장소 최상위에서 실행합니다.
+
+```sh
+python tools/check_firmware_progress.py .private/my-decode/decoded.bin --compare analysis/firmware-progress.json
+python -m unittest discover -s tests -p "test_firmware_progress.py" -v
+python tools/check_site.py
+python tools/check_research_program.py
+```
+
+첫 명령은 [통합 검증기](../tools/check_firmware_progress.py)가 원본 해시를 확인한 뒤 결과 전체를 비교합니다. 나머지 명령은 원본 없이도 실행할 수 있습니다. [공개 기록 검사](../tests/test_firmware_progress.py)는 기록 사이의 관계와 판정 경계 계산을 확인합니다. 새 분석은 근거, 반례, 미확인 조건, 재현 방법을 함께 기록합니다. 원본과 추출물은 배포하지 않습니다.
