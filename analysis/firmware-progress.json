@@ -4339,6 +4339,52 @@
     "tail_nonzero_word_not_projected": {"word_index": 14, "offset": "0x38", "value": "0x2"},
     "scope": "Original RTOS record dispatch and boot-header constructor. Each of 18 BOOTPARA words received an independent marker. This maps effects on the selected 632-byte constructor output only; other consumers, Boot ROM semantics, field units, allocator contents and the updater's separate size replacement remain outside this result."
   },
+  "bootpara_m0_layout": {
+    "m0_handler": "0x52ff2ba4",
+    "m0_payload_pointer_store": {"pc": "0x52ff2bb0", "context_offset": "0x2c"},
+    "m0_length_store": {"pc": "0x52ff2bb4", "bootpara_offset": "0xc"},
+    "kind3_probe_cases": [
+      {"declared_length": "0x0", "stored_length": "0x0"},
+      {"declared_length": "0x1", "stored_length": "0x1"},
+      {"declared_length": "0x1ff", "stored_length": "0x1ff"},
+      {"declared_length": "0x200", "stored_length": "0x200"},
+      {"declared_length": "0x201", "stored_length": "0x201"},
+      {"declared_length": "0x16804", "stored_length": "0x16804"},
+      {"declared_length": "0xffffffff", "stored_length": "0xffffffff"}
+    ],
+    "image_writer": "0x52ff21c8",
+    "start_bytes_field": "0x10",
+    "length_bytes_field": "0xc",
+    "block_bytes": 512,
+    "start_rounding_cases": [
+      {"start_bytes": 0, "start_lba": 0, "length_bytes": 92164},
+      {"start_bytes": 1, "start_lba": 1, "length_bytes": 92164},
+      {"start_bytes": 511, "start_lba": 1, "length_bytes": 92164},
+      {"start_bytes": 512, "start_lba": 1, "length_bytes": 92164},
+      {"start_bytes": 513, "start_lba": 2, "length_bytes": 92164},
+      {"start_bytes": 2048, "start_lba": 4, "length_bytes": 92164}
+    ],
+    "original": {
+      "m0_payload_bytes": 92164,
+      "bootpara_start_bytes": 2048,
+      "start_lba": 4,
+      "payload_blocks": 181,
+      "written_bytes": 92672,
+      "padding_bytes": 508,
+      "padding_value": "0xff",
+      "header_bytes": 632,
+      "header_blocks": 2,
+      "unwritten_gap_lbas_between_header_and_m0": [2, 3]
+    },
+    "transfer_cases": [
+      {"payload_bytes": 92164, "blocks": 181, "written_bytes": 92672,
+       "padding_bytes": 508, "padding_value": "0xff", "temporary_buffer": true},
+      {"payload_bytes": 1024, "blocks": 2, "written_bytes": 1024,
+       "padding_bytes": 0, "padding_value": null, "temporary_buffer": false}
+    ],
+    "diagnostic_name_boundary": "The RTOS diagnostic calls this the boot image; the pointer and length verified here come from the M0 record.",
+    "scope": "Original RTOS kind-3 handler, image writer, 512-byte block rounding and transfer routine. Synthetic RAM objects, allocator and lowest storage write are modeled. The LBA 2-3 gap is derived from the verified header and M0 write ranges. Physical media contents, power-loss behavior, Boot ROM interpretation and device boot are not observed."
+  },
   "drampara_phase_protocol": {
     "register_offset": "0x8c08",
     "stage_field_bits": "6:4",

@@ -157,7 +157,8 @@
 BOOT 후보 순서: [1, 2]
 첫 읽기 인수: (LBA 0, 0x87 블록, 목적지 0x50b70100)</code></pre>
 <p>성공 경로에서 만든 헤더를 저장소 모델에서 꺼내 BOOT RAM에 복사해 넘겼습니다. 원본 BOOT 후보 선택 코드는 첫 위치로 LBA 0을 골랐습니다. <code>0x50b00c64</code>의 표 읽기 BL은 실행하지 않았습니다. 실제 재부팅, 헤더 읽기, 표 다시 읽기는 검증 범위 밖입니다.</p>
-<p>원본 kind 3 처리 조각에는 레지스터를 직접 넣어 주었습니다. 여기서 M0 레코드 길이 <code>0x16804</code>(92,164바이트)가 working BOOTPARA <code>+0x0c</code>에 반영됐지만 전체 패키지 처리는 실행하지 않았습니다. 헤더 <code>+0x14</code>–<code>+0x3f</code>에는 할당 모델의 시험 패턴이 남아 있으므로 이 헤더는 카메라에 쓸 수 있는 산출물이 아닙니다.</p>
+<p>원본 kind 3 처리 조각에는 레지스터를 직접 넣어 주었습니다. 여기서 M0 레코드 길이 <code>0x16804</code>(92,164바이트)가 working BOOTPARA <code>+0x0c</code>에 반영됐지만 전체 패키지 처리는 실행하지 않았습니다. 뒤이은 독립 시험에서는 길이 7종이 모두 <code>+0x0c</code>에 그대로 저장되고, 기록 함수가 <code>+0x10</code>의 2,048바이트를 LBA 4로 올림하며 M0 본문 181블록의 마지막 508바이트를 <code>0xff</code>로 채우는 것까지 원본 코드로 확인했습니다. <a href="firmware-structure.html#bootpara-m0-layout">M0 기록 배치 대조</a></p>
+<p>헤더 <code>+0x14</code>–<code>+0x3f</code>에는 할당 모델의 시험 패턴이 남아 있으므로 이 헤더는 카메라에 쓸 수 있는 산출물이 아닙니다. 전체 패키지 처리, 실제 매체 기록과 Boot ROM 실행은 시험하지 않았습니다.</p>
 <p>구별 가능한 시험값을 넣은 리소스 레코드 32개의 <code>+4</code>와 표 전체는 세 실행에서 그대로였습니다. 관찰한 완료·표·헤더 경로에 선택값을 바꾸는 코드가 없었다는 관측입니다. 펌웨어 전체에도 없다고 결론 내리지는 않습니다.</p>
 <p class="small muted">근거: JSON의 <code>native_location_policy_calls</code>, <code>header_stores</code>, <code>boot_candidate</code>, <code>table_and_all_resource_selectors_unchanged</code>.</p>
 </section>

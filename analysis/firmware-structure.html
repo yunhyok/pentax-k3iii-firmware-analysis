@@ -636,6 +636,14 @@
 <h4 id="bootpara-header-map">BOOTPARA의 앞 5워드만 선택한 부트 헤더 생성 결과에 투영됩니다</h4>
 <p>RTOS의 레코드 분배부터 632바이트 부트 헤더 생성까지 연결하고 BOOTPARA 18워드에 서로 다른 표식을 한 번씩 넣었습니다. 생성 결과를 바꾼 것은 0~4번 워드, 입력 오프셋 <code>+0x0</code>~<code>+0x10</code>뿐이었습니다. 5~17번, 즉 <code>+0x14</code>~<code>+0x47</code>은 선택한 생성 결과에 영향을 주지 않았습니다.</p>
 <p>원본에서 0이 아닌 워드는 0번 <code>0x10001</code>, 1·2번 <code>0x3ffe0300</code>, 4번 <code>0x800</code>, 14번 <code>2</code>입니다. 이 가운데 14번 <code>+0x38 = 2</code>는 생성 결과에 투영되지 않았습니다. 이것은 이 생성자의 입력 소비 범위만 확정합니다. 다른 소비자와 Boot ROM의 필드 의미·단위, 할당 버퍼의 기존 내용, 업데이트 경로가 별도로 바꾸는 크기 값은 미확인입니다. <a href="../tools/check_bootpara_header_map.py">검증 코드</a></p>
+<h4 id="bootpara-m0-layout">BOOTPARA의 두 필드가 M0의 boot1 기록 범위를 정합니다</h4>
+<p>원본 RTOS kind 3 처리기는 M0 레코드 본문 포인터를 컨텍스트 <code>+0x2c</code>에 보관하고 레코드의 선언 길이를 working BOOTPARA <code>+0xc</code>에 그대로 넣습니다. 길이 0·1·511·512·513·92,164·<code>0xffffffff</code>를 독립 실행한 결과도 같았습니다. 이어지는 기록 함수는 BOOTPARA <code>+0x10</code>을 바이트 단위 위치로 읽어 512로 나눈 올림값을 시작 LBA로 사용합니다.</p>
+<div class="table-wrap"><table class="compact"><caption>업데이트 경로에서 확인한 BOOTPARA 필드</caption><thead><tr><th>필드</th><th>값의 출처</th><th>기록 함수의 사용</th><th>원본 값</th></tr></thead><tbody>
+<tr><th scope="row"><code>+0xc</code></th><td>M0 레코드 선언 길이</td><td>M0 본문 바이트 수</td><td>92,164바이트</td></tr>
+<tr><th scope="row"><code>+0x10</code></th><td>BOOTPARA 원본</td><td><code>ceil(bytes / 512)</code> 시작 LBA</td><td>2,048바이트 → LBA 4</td></tr>
+</tbody></table></div>
+<p>원본 M0 본문은 181블록, 92,672바이트로 기록되며 마지막 508바이트를 <code>0xff</code>로 채웁니다. 1,024바이트 정렬 대조군은 임시 버퍼나 패딩 없이 원래 포인터의 2블록을 기록했습니다. 진단 문자열은 이 대상을 BOOT 이미지라고 부르지만, 여기서 검증한 포인터와 길이는 M0 레코드에서 옵니다.</p>
+<p>632바이트 부트 헤더는 LBA 0부터 2블록, M0 본문은 LBA 4부터 기록됩니다. 따라서 두 검증된 쓰기 범위 사이의 LBA 2~3은 이 경로가 쓰지 않습니다. 이는 실제 매체를 읽은 결과가 아니며 다른 생산자의 쓰기, 전원 차단 동작, Boot ROM의 해석과 실기 부팅은 확인하지 않았습니다. <a href="../tools/check_bootpara_m0_layout.py">검증 코드</a></p>
 <h4 id="drampara-channels">채널당 68워드 전부의 레지스터 대응을 확인했습니다</h4>
 <p>M0 초기화의 기준 실행은 모의 레지스터에 213회 썼습니다. 채널당 68워드 전부에 독립 합성 표식을 넣은 136건에서 0~66번은 각각 레지스터 한 곳에 표식이 그대로 기록됐고, 마지막 67번 워드는 9곳에 반복됐습니다. 따라서 설정 워드에서 유래한 쓰기는 채널당 76곳입니다. 두 채널은 기저 주소만 다르고 오프셋과 작성 명령 주소가 모두 같았습니다.</p>
 <div class="table-wrap"><table class="compact"><caption>채널 설정값과 채널 기저 주소로부터의 레지스터 오프셋</caption><thead><tr><th>워드</th><th>채널 0</th><th>채널 1</th><th>레지스터 오프셋</th></tr></thead><tbody>

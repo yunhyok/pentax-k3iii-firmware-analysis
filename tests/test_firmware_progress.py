@@ -354,6 +354,27 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(result["tail_nonzero_word_not_projected"],
                          {"word_index": 14, "offset": "0x38", "value": "0x2"})
 
+    def test_bootpara_m0_storage_layout(self):
+        result = self.data["bootpara_m0_layout"]
+        self.assertEqual(result["m0_length_store"],
+                         {"pc": "0x52ff2bb4", "bootpara_offset": "0xc"})
+        self.assertEqual(result["m0_payload_pointer_store"],
+                         {"pc": "0x52ff2bb0", "context_offset": "0x2c"})
+        self.assertEqual([row["declared_length"] for row in result["kind3_probe_cases"]],
+                         [hex(x) for x in (0, 1, 511, 512, 513, 92164, 0xffffffff)])
+        self.assertEqual([row["stored_length"] for row in result["kind3_probe_cases"]],
+                         [hex(x) for x in (0, 1, 511, 512, 513, 92164, 0xffffffff)])
+        self.assertEqual([(row["start_bytes"], row["start_lba"])
+                          for row in result["start_rounding_cases"]],
+                         [(0, 0), (1, 1), (511, 1), (512, 1), (513, 2), (2048, 4)])
+        self.assertEqual(result["block_bytes"], 512)
+        original = result["original"]
+        self.assertEqual((original["m0_payload_bytes"], original["start_lba"],
+                          original["payload_blocks"]), (92164, 4, 181))
+        self.assertEqual((original["written_bytes"], original["padding_bytes"],
+                          original["padding_value"]), (92672, 508, "0xff"))
+        self.assertEqual(original["unwritten_gap_lbas_between_header_and_m0"], [2, 3])
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]
