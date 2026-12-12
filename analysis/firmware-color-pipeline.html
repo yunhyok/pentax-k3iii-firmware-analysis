@@ -395,7 +395,7 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 <p>아래 표는 여섯 설정을 모두 0으로 두고 모드별 레지스터 묶음의 해시를 Natural과 비교한 결과입니다. 카메라의 출고 설정은 모드에 따라 0이 아닙니다. 그 값은 <a href="#settings">다음 절</a>에 있습니다. YC 변환, 채도 억제, 다축 색 보정은 19개 모드 모두 같았고 톤 제어 표는 모두 항등이었습니다.</p>
 <div class="table-wrap"><table class="compact">
 <caption>Natural과 비교한 모드별 차이 (모든 설정 0)</caption>
-<thead><tr><th scope="col" class="n">번호</th><th scope="col">Custom Image</th><th scope="col">색 행렬 CC0</th><th scope="col">공통 감마 곡선</th><th scope="col">채널별 곡선</th><th scope="col">색차 고정</th><th scope="col">카메라 JPEG 대조</th></tr></thead>
+<thead><tr><th scope="col" class="n">번호</th><th scope="col">Custom Image</th><th scope="col">색 행렬 CC0</th><th scope="col">공통 감마 곡선</th><th scope="col">RGB 곡선이 서로 다른가</th><th scope="col">색차 고정</th><th scope="col">카메라 JPEG 대조</th></tr></thead>
 <tbody>
 <tr><td class="n">0</td><td>Auto Select</td><td>Bright와 같음</td><td>자체 곡선 (카메라에서는 장면에 따라 다름)</td><td>아니오</td><td>아니오</td><td>안 함</td></tr>
 <tr><td class="n">1</td><td>Natural</td><td>기준</td><td>기준</td><td>아니오</td><td>아니오</td><td>#4678</td></tr>
@@ -409,7 +409,7 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 <tr><td class="n">9</td><td>Bleach Bypass</td><td>다름</td><td>Natural과 같음</td><td>아니오</td><td>아니오</td><td>안 함</td></tr>
 <tr><td class="n">10</td><td>Reversal Film</td><td>다름</td><td>자체 곡선</td><td>아니오</td><td>아니오</td><td>안 함</td></tr>
 <tr><td class="n">11</td><td>Monochrome</td><td>다름 (랭크 1 행렬)</td><td>Natural과 같음</td><td>아니오</td><td>예</td><td>안 함</td></tr>
-<tr><td class="n">12</td><td>Cross Processing</td><td>Natural과 같음</td><td>Natural과 같음</td><td>예</td><td>아니오</td><td>안 함</td></tr>
+<tr><td class="n">12</td><td>Cross Processing</td><td>Natural과 같음</td><td>Natural과 같음</td><td>아니오 (기본 입력)</td><td>아니오</td><td>안 함</td></tr>
 <tr><td class="n">23</td><td>SATOBI</td><td>다름</td><td>Natural과 같음</td><td>아니오</td><td>아니오</td><td>안 함</td></tr>
 <tr><td class="n">24</td><td>HARUBENI</td><td>다름</td><td>Natural과 같음</td><td>아니오</td><td>아니오</td><td>안 함</td></tr>
 <tr><td class="n">25</td><td>KATEN</td><td>다름</td><td>Natural과 같음</td><td>아니오</td><td>아니오</td><td>안 함</td></tr>
@@ -417,7 +417,11 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 <tr><td class="n">27</td><td>FUYUNO</td><td>다름</td><td>Natural과 같음</td><td>아니오</td><td>아니오</td><td>안 함</td></tr>
 <tr><td class="n">31</td><td>Gold</td><td>다름</td><td>Natural과 같음</td><td>예</td><td>아니오</td><td>안 함</td></tr>
 </tbody></table></div>
-<p>“랭크 1 행렬”은 세 행이 서로 비례하는 행렬입니다. 출력 세 채널이 같은 밝기 값이 되어 흑백이 됩니다. Cross Processing과 Gold는 공통 곡선 대신 채널마다 다른 곡선을 씁니다. “기준값 = 곡선 &gt;&gt; 4” 검사는 곡선 하나를 쓰는 모드에 해당합니다. JSON에서는 Gold만 이 항목이 거짓으로 기록되어 있습니다.</p>
+<p>“랭크 1 행렬”은 세 행이 서로 비례하는 행렬입니다. 출력 세 채널이 같은 밝기 값이 되어 흑백이 됩니다. Cross Processing과 Gold는 모두 공통 곡선을 다시 변환합니다. 기존 검사 <code>per_channel_gamma_curves</code>는 공통 곡선과 차이가 있는지만 봅니다. 세 채널을 서로 비교한 <code>distinct_rgb_curve_count</code>는 기본 입력에서 Cross Processing이 1, Gold가 3입니다.</p>
+<p id="cross-processing"><strong>Cross Processing에서 채널이 갈리는 조건.</strong> 원본 ARM 코드 <code>0x5313de2c</code>는 선택 레코드의 +0x1c, +0x1d, +0x1e 바이트로 <code>0x54561ae0</code>의 포인터 표를 각각 읽습니다. 기본 입력은 셋 다 0입니다. 시험에서는 정보 블록 +0x82bc, +0x82bd, +0x82c8을 1로 두고 정지 화상 블록 +0x2669부터 1, 1, R, G, B를 넣었습니다. 이때 <code>0x5313e6d8</code>에서 복사한 레코드가 세 선택값을 전달합니다. (0, 1, 2)를 넣고 세 플래그 중 하나씩 뺀 대조군은 모두 (0, 0, 0)으로 돌아갔습니다.</p>
+<p>채널마다 공통 곡선값을 64로 나눠 몫을 표 인덱스로, 나머지를 보간 가중치로 씁니다. 두 점의 차이에 가중치를 곱하고 64로 나눈 뒤 소수부를 0 방향으로 버립니다. 인덱스 255 이상은 마지막 값을 씁니다. Y는 (77R + 150G + 29B)를 256으로 나눈 몫입니다. 예를 들어 sRGB 곡선의 32번 점에서 (0, 1, 2)는 RGB가 7023, 10292, 9370이고 Y는 9204입니다. (2, 1, 0)에서는 R과 B가 바뀌고 Y는 9644가 됩니다.</p>
+<p>두 색공간에서 0~2의 27개 조합씩, 기본 입력과 대조군까지 58회를 실행했습니다. 48회에서 RGB 곡선이 갈렸습니다. 네 곡선 59,392개 값이 원본과 같았습니다. 레지스터 기준값은 +0x4768, +0x4968, +0x4b68, +0x4d68 순서로 R, G, B, Y와 대응했습니다. sRGB에서 각 값을 오른쪽으로 4비트 옮겨 1023으로 제한한 결과가 31,744개 모두 일치했습니다. 이 순서를 적용하면 기본 입력 19종에서 Gold도 일치합니다.</p>
+<p>합성 입력을 사용한 PC 시험입니다. 실제 메뉴에서 가능한 조합, 무작위 선택 빈도, Adobe RGB의 레지스터 변환식과 최종 JPEG은 이 시험에서 확인하지 않았습니다. <a href="cross-processing.json">측정 기록</a> · <a href="../tools/check_cross_processing.py">재현 코드</a>를 내려받아 <code>python tools/check_cross_processing.py decoded.bin --compare analysis/cross-processing.json</code>으로 대조합니다.</p>
 
 <p>Natural에서 슬라이더를 하나씩 +2만큼 움직이면 움직이는 레지스터 묶음은 아래와 같습니다.</p>
 <div class="table-wrap"><table class="fit compact">

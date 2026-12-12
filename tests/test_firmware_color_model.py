@@ -205,6 +205,9 @@ class ColourModel(unittest.TestCase):
             self.assertTrue(mode["yc_is_bt601"] and mode["tone_table_is_identity"] and not mode["cc1_enabled"])
         per_channel = sorted(m["name"] for m in record["modes"] if m["per_channel_gamma_curves"])
         self.assertEqual(per_channel, ["cross-processing", "gold"])
+        for mode in record["modes"]:
+            self.assertEqual(mode["distinct_rgb_curve_count"], 3 if mode["name"] == "gold" else 1)
+            self.assertTrue(mode["hardware_table_is_curve_shifted_by_4"], mode["name"])
 
 
 @unittest.skipUnless(importlib.util.find_spec("unicorn") and os.environ.get("PENTAX_K3III_DECODED"),

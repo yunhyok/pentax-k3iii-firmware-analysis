@@ -67,7 +67,7 @@ def survey(decoded: Path) -> dict:
     for name, number in emulator.MODES.items():
         result = emulator.StillTuning(rtos).make(number)
         r = result.registers
-        per_channel = any(not np.array_equal(result.channel_curves[c], result.gamma_curve) for c in "rgb")
+        differs_from_common = any(not np.array_equal(result.channel_curves[c], result.gamma_curve) for c in "rgb")
         curve_hash = digest(result.gamma_curve, "<u2")
         curves.setdefault(curve_hash, name)
         modes.append({
@@ -79,9 +79,11 @@ def survey(decoded: Path) -> dict:
             "yc_is_bt601": [int(v) for v in r.yc.reshape(-1)] == BT601,
             "tone_table_is_identity": bool(np.all(r.tone_table == 4096)),
             "gamma_curve_shared_with": curves[curve_hash],
-            "per_channel_gamma_curves": bool(per_channel),
+            "per_channel_gamma_curves": bool(differs_from_common),  # historical comparison to common curve
+            "distinct_rgb_curve_count": len({result.channel_curves[c].tobytes() for c in "rgb"}),
             "hardware_table_is_curve_shifted_by_4": all(
-                np.array_equal(np.minimum(result.channel_curves[c] >> 4, 1023), r.gamma_full[c]) for c in "rgb"),
+                np.array_equal(np.minimum(result.channel_curves[c] >> 4, 1023), r.gamma_full[slot])
+                for c, slot in zip("rgby", ("rgb", "r", "g", "b"))),
             "chroma_suppress_enabled": bool(r.csp_control[0] & 1),
             "chroma_fixed": bool(r.chroma_fixed),
             "sha256": {

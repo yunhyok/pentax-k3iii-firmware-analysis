@@ -194,7 +194,7 @@ python tools/make_k3iii_profile.py --all --color-space adobergb --output-dir ado
 <thead><tr><th>처리</th><th>까닭</th><th>다른 길</th></tr></thead>
 <tbody>
 <tr><th scope="row">조색 (Muted, Bleach Bypass, HARUBENI)</th><td>Cb와 Cr에 상수를 더해 회색까지 물들입니다. 색조·채도 표는 채도에 배율을 곱하므로 채도가 0인 회색을 바꾸지 못합니다.</td><td>Lightroom의 색 보정 패널에서 따로 넣거나 3D LUT를 담는 확장 프로파일을 쓰는 방법이 있습니다. 둘 다 시험하지 않았습니다.</td></tr>
-<tr><th scope="row">Cross Processing, Gold</th><td>R, G, B 채널마다 다른 감마 곡선을 씁니다. 프로파일의 톤 곡선은 하나입니다.</td><td>확장 프로파일. 시험하지 않았습니다.</td></tr>
+<tr><th scope="row">Cross Processing, Gold</th><td>Gold는 세 감마 곡선이 다릅니다. Cross Processing은 <a href="firmware-color-pipeline.html#cross-processing">선택값에 따라 곡선이 갈립니다</a>. 프로파일의 톤 곡선은 하나입니다.</td><td>Gold는 <a href="gold-enhanced-profile.html">확장 프로파일</a>을 시험했습니다. Cross Processing은 미검증입니다.</td></tr>
 <tr><th scope="row">Auto Select</th><td>카메라가 장면을 분석해 열 가지 설정 가운데 하나를 고릅니다.</td><td>카메라가 무엇을 골랐는지 RAW에 남는지 확인하지 않았습니다.</td></tr>
 <tr><th scope="row">Monochrome의 필터 효과와 조색</th><td>엔진에 넣지 않았습니다. 조색은 색차를 고정값으로 두는 방식이라 회색을 물들이는 문제가 같습니다.</td><td>필터 효과는 색 행렬만 바뀌므로 넣을 수 있을 것으로 보이지만 확인하지 않았습니다.</td></tr>
 <tr><th scope="row">그림자 보정, 하이라이트 보정, 명료도, 샤프니스, 노이즈 감소, 디지털 필터, 렌즈 보정</th><td>색 프로파일이 다루는 범위 밖의 처리입니다.</td><td>Lightroom의 해당 기능으로 따로 조정합니다.</td></tr>
