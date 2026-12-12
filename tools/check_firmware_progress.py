@@ -17,6 +17,7 @@ EVIDENCE_ORDER = (
     "drampara_channel_map", "drampara_retry", "bootpara_header_map",
     "bootpara_m0_layout", "boot_header_trailer", "boot_header_usage",
     "boot_resource_sequence", "drampara_phase_protocol", "boot_adjust_identity",
+    "adjust_startup_policy",
 )
 
 
@@ -29,6 +30,7 @@ def analyze(decoded: bytes) -> dict:
     import check_boot_header_usage
     import check_boot_adjust_identity
     import check_boot_resource_sequence
+    import check_adjust_startup_policy
     import check_dl_af
     import check_dl_color
     import check_dl_decision
@@ -91,6 +93,7 @@ def analyze(decoded: bytes) -> dict:
               "boot_header_trailer": check_boot_header_trailer.verify(decoded),
               "boot_header_usage": check_boot_header_usage.verify(decoded),
               "boot_adjust_identity": check_boot_adjust_identity.verify(decoded),
+              "adjust_startup_policy": check_adjust_startup_policy.verify(decoded),
               "boot_resource_sequence": check_boot_resource_sequence.verify(decoded),
               "drampara_channel_map": check_drampara_channel_map.verify(decoded),
               "drampara_phase_protocol": check_drampara_phase_protocol.verify(decoded),

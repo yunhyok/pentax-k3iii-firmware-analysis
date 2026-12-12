@@ -41,7 +41,7 @@
 
 **[부트 헤더 앞 64바이트의 소비 경계](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#boot-header-usage)** — 원본 M0는 생성 헤더 <code>+0x40</code>부터 끝까지, BOOT 제한 구간은 선택 세 워드와 뒤 트레일러만 읽고 둘 다 <code>+0x0</code>~<code>+0x3f</code>를 읽지 않았습니다. 앞 5워드가 Boot ROM을 향한다는 해석은 추정이며 첫 워드의 의미는 미확인입니다.
 
-**[BOOT cold 로더의 리소스 순서](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/startup-storage.html#boot-resource-sequence)** — 원본 로더 전체에서 index <code>1→3→10→13→5→6</code> 순서를 재현했습니다. 별도 원본 실행으로 10=BootAdjustWork, 13=ModifiableAdjustWork의 생산·적재 경로까지 연결했습니다. 한 읽기가 실패하면 다음 표 사본에서 index 1부터 다시 시작하며, 실제 매체의 조정 데이터 내용·길이와 적용 조건은 미확인입니다.
+**[BOOT cold 로더의 리소스 순서](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/startup-storage.html#boot-resource-sequence)** — 원본 로더 전체에서 index <code>1→3→10→13→5→6</code> 순서를 재현했습니다. 별도 원본 실행으로 10=BootAdjustWork, 13=ModifiableAdjustWork의 생산·적재 경로와 AdjustManager 정상 시작에서 두 영역만 선택 적재·검증하는 조건까지 연결했습니다. 한 읽기가 실패하면 다음 표 사본에서 index 1부터 다시 시작하며, 실제 매체의 조정 데이터 내용·길이와 객체별 적용 효과는 미확인입니다.
 
 **[FDRVPARA 논리 주소 연속성](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#storage-layout)** — 8개 범위는 1 MiB 정렬로 0부터 3,728 MiB까지 이어집니다. 4 GiB와 비교한 나머지는 368 MiB이지만 실제 저장 장치 용량이나 물리 파티션 표를 뜻하지 않습니다. [공개 기록 전용 검증기](tools/check_volume_layout.py)는 펌웨어 원본 없이 재현할 수 있습니다.
 

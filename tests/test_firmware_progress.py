@@ -472,6 +472,37 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual([row["index"] for row in result["boot_loads"]],
                          [1, 3, 10, 13, 5, 6])
 
+    def test_adjust_startup_policy(self):
+        result = self.data["adjust_startup_policy"]
+        rows = result["rows"]
+        self.assertEqual([row["storage_index"] for row in rows], [10, 11, 12, 13])
+        self.assertEqual([row["name"] for row in rows],
+                         ["BootAdjustWork", "CaptureAdjustWork",
+                          "ImageAdjustWork", "ModifiableAdjustWork"])
+        self.assertEqual([row["startup_enabled"] for row in rows],
+                         [True, False, False, True])
+        self.assertEqual(result["startup_route"]["events"], [
+            {"operation": "measure", "local_index": 0},
+            {"operation": "load_validate", "local_index": 0},
+            {"operation": "measure", "local_index": 1},
+            {"operation": "measure", "local_index": 2},
+            {"operation": "measure", "local_index": 3},
+            {"operation": "load_validate", "local_index": 3},
+        ])
+        gates = {case["case"]: case for case in result["load_gate_cases"]}
+        self.assertEqual(gates["resource_not_ready"]["calls"], ["resource_load"])
+        self.assertEqual(gates["already_resolved"]["calls"], ["resource_load"])
+        self.assertEqual(gates["newly_validated"]["calls"],
+                         ["resource_load", "payload_policy"])
+        invalid = [case for case in result["payload_policy_cases"]
+                   if not case["payload_valid"]]
+        self.assertEqual([case["calls"] for case in invalid[:3]],
+                         [["validate", "rebuild_and_store"]] * 3)
+        self.assertEqual(invalid[3]["calls"],
+                         ["validate", "salvage_records", "rebuild_and_store"])
+        self.assertTrue(all(case["resolved_after"]
+                            for case in result["payload_policy_cases"]))
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]

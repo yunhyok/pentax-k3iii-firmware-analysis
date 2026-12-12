@@ -5120,5 +5120,221 @@
     ],
     "boot_length_fixture": "PARTPARA capacities seeded as persisted byte lengths; block counts left zero",
     "scope": "Original RTOS initialized-data copy, PARTPARA layout, AdjustManager binding, payload-header producer and validator plus complete original BOOT cold loader. Synthetic adjustment bytes, persisted lengths, diagnostics and storage returns. This resolves software-owned names and producer/consumer indices; it does not observe media contents, reset persistence, authentication, target execution or camera boot."
+  },
+  "adjust_startup_policy": {
+    "rtos_sha256": "342d2f35405e8daf1797dfe431d2e4aa70f4b52a2c242a29df48206672f1dfb4",
+    "class": {
+      "rtti_name": "13AdjustManager",
+      "vtable": "0x538e623c",
+      "startup_slot": "+0x0c",
+      "startup_method": "0x52ead0ec"
+    },
+    "functions": {
+      "row_initializer": {
+        "start": "0x52eab208",
+        "end": "0x52eab364",
+        "sha256": "181ecbcb3de8b9bba4e25be493e080f4e1a33f12c115cb7e939c0c46b7c7a62f"
+      },
+      "startup_virtual": {
+        "start": "0x52ead0ec",
+        "end": "0x52ead14c",
+        "sha256": "e784e89226646eeee01efd999b938fa5a1c2a180fb79af00524fd611d4d99cb7"
+      },
+      "load_gate": {
+        "start": "0x52ead0a8",
+        "end": "0x52ead0ec",
+        "sha256": "a6abf92192d7063ce4f8cfd40a05c812cd6fc194a6466628944aa43ea48e2bae"
+      },
+      "invalid_payload_policy": {
+        "start": "0x52eace24",
+        "end": "0x52eace7c",
+        "sha256": "4dbd911f133715cee312647ec940ca9c6da011c0d1c50fb3bb6f2f0208814bb9"
+      }
+    },
+    "rows": [
+      {
+        "local_index": 0,
+        "storage_index": 10,
+        "resource_slot": 7,
+        "name": "BootAdjustWork",
+        "base": "0x50b82100",
+        "bytes": 131072,
+        "startup_enabled": true,
+        "resolved_initial": false,
+        "dirty_initial": false
+      },
+      {
+        "local_index": 1,
+        "storage_index": 11,
+        "resource_slot": 8,
+        "name": "CaptureAdjustWork",
+        "base": "0x50ba2100",
+        "bytes": 2031616,
+        "startup_enabled": false,
+        "resolved_initial": false,
+        "dirty_initial": false
+      },
+      {
+        "local_index": 2,
+        "storage_index": 12,
+        "resource_slot": 9,
+        "name": "ImageAdjustWork",
+        "base": "0x50d92100",
+        "bytes": 18939904,
+        "startup_enabled": false,
+        "resolved_initial": false,
+        "dirty_initial": false
+      },
+      {
+        "local_index": 3,
+        "storage_index": 13,
+        "resource_slot": 10,
+        "name": "ModifiableAdjustWork",
+        "base": "0x51fa2100",
+        "bytes": 1179648,
+        "startup_enabled": true,
+        "resolved_initial": false,
+        "dirty_initial": false
+      }
+    ],
+    "startup_route": {
+      "events": [
+        {
+          "operation": "measure",
+          "local_index": 0
+        },
+        {
+          "operation": "load_validate",
+          "local_index": 0
+        },
+        {
+          "operation": "measure",
+          "local_index": 1
+        },
+        {
+          "operation": "measure",
+          "local_index": 2
+        },
+        {
+          "operation": "measure",
+          "local_index": 3
+        },
+        {
+          "operation": "load_validate",
+          "local_index": 3
+        }
+      ],
+      "return": 1
+    },
+    "load_gate_cases": [
+      {
+        "case": "resource_not_ready",
+        "resource_load_result": false,
+        "resolved_before": false,
+        "calls": [
+          "resource_load"
+        ],
+        "return": false
+      },
+      {
+        "case": "already_resolved",
+        "resource_load_result": true,
+        "resolved_before": true,
+        "calls": [
+          "resource_load"
+        ],
+        "return": true
+      },
+      {
+        "case": "newly_validated",
+        "resource_load_result": true,
+        "resolved_before": false,
+        "calls": [
+          "resource_load",
+          "payload_policy"
+        ],
+        "return": true
+      }
+    ],
+    "payload_policy_cases": [
+      {
+        "local_index": 0,
+        "payload_valid": true,
+        "calls": [
+          "validate"
+        ],
+        "resolved_after": true,
+        "return": true
+      },
+      {
+        "local_index": 1,
+        "payload_valid": true,
+        "calls": [
+          "validate"
+        ],
+        "resolved_after": true,
+        "return": true
+      },
+      {
+        "local_index": 2,
+        "payload_valid": true,
+        "calls": [
+          "validate"
+        ],
+        "resolved_after": true,
+        "return": true
+      },
+      {
+        "local_index": 3,
+        "payload_valid": true,
+        "calls": [
+          "validate"
+        ],
+        "resolved_after": true,
+        "return": true
+      },
+      {
+        "local_index": 0,
+        "payload_valid": false,
+        "calls": [
+          "validate",
+          "rebuild_and_store"
+        ],
+        "resolved_after": true,
+        "return": true
+      },
+      {
+        "local_index": 1,
+        "payload_valid": false,
+        "calls": [
+          "validate",
+          "rebuild_and_store"
+        ],
+        "resolved_after": true,
+        "return": true
+      },
+      {
+        "local_index": 2,
+        "payload_valid": false,
+        "calls": [
+          "validate",
+          "rebuild_and_store"
+        ],
+        "resolved_after": true,
+        "return": true
+      },
+      {
+        "local_index": 3,
+        "payload_valid": false,
+        "calls": [
+          "validate",
+          "salvage_records",
+          "rebuild_and_store"
+        ],
+        "resolved_after": true,
+        "return": true
+      }
+    ],
+    "scope": "Original RTOS row initializer, AdjustManager virtual startup, resource-load gate and payload-policy branches. Resource getters, locks, media load, per-record salvage and rebuild/store calls are modeled. This proves that normal manager startup measures all four work areas but activates only local 0 BootAdjustWork and local 3 ModifiableAdjustWork. It does not observe media bytes, registered adjustment-object effects, persistence, authentication, reset or camera behavior."
   }
 }
