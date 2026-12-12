@@ -648,6 +648,14 @@
 <p>632바이트 헤더를 기록하는 원본 RTOS 전송 함수는 2블록, 1,024바이트로 올리고 뒤 392바이트를 <code>0xff</code>로 채웠습니다. BOOT는 두 블록을 <code>0x18004000</code>에 읽은 뒤 <code>0x50b00bac</code>에서 버퍼 <code>+0x278</code>부터 104바이트를 <code>0x50b70020</code>으로 복사합니다. 26개 독립 워드 표식으로 읽기·쓰기 순서와 결과를 대조했습니다.</p>
 <p>따라서 <code>0x50b70020</code>을 부트 헤더 또는 BOOTPARA 사본이라고 한 기존 설명은 정정합니다. 이 영역을 읽는 RTOS 함수 <code>0x53323ce4</code>는 헤더 뒤 트레일러를 128바이트 장치 정보 출력에 투영합니다. 업데이트 기록에서 유도한 입력은 모두 <code>0xff</code>여서 출력 <code>+0x24 = 31</code>, <code>+0x28</code>~<code>+0x7c = 0xff</code>가 됐습니다. BOOT의 표 선택 구간은 별도로 헤더 <code>+0x40</code>·<code>+0x44</code>·<code>+0x48</code>만 읽었습니다.</p>
 <p>업데이트 쓰기와 나중 BOOT 읽기 사이의 매체·리셋 연결은 호스트가 수행했습니다. 실제 저장 지속성, Boot ROM, 실기 부팅과 장치 정보 필드의 물리적 의미는 미확인입니다. <a href="../tools/check_boot_header_trailer.py">검증 코드</a> · <a href="header-alias-consumer.html#source">상세 분석</a></p>
+<h4 id="boot-header-usage">M0와 BOOT는 생성 헤더의 앞 64바이트를 읽지 않습니다</h4>
+<p>업데이트의 원본 헤더 생성자를 읽기 감시한 결과 BOOTPARA에서 읽은 곳은 <code>+0xc</code>, <code>+0x10</code>, <code>+0x0</code>, <code>+0x4</code>, <code>+0x8</code>뿐이었습니다. 나머지 13워드에 독립 표식을 넣어도 생성 결과가 바뀌지 않았고, 별도 M0 기록 함수는 <code>+0x10</code>과 <code>+0xc</code>만 읽었습니다. 검증한 업데이트 경로 안에서는 BOOTPARA <code>+0x14</code>~<code>+0x47</code>의 다른 소비자를 찾지 못했습니다.</p>
+<div class="table-wrap"><table class="compact"><caption>원본 코드에서 감시한 생성 헤더 읽기 범위</caption><thead><tr><th>소비 단계</th><th>읽은 범위</th><th>고유 바이트</th><th><code>+0x0</code>~<code>+0x3f</code></th></tr></thead><tbody>
+<tr><th scope="row">M0</th><td><code>+0x40</code>~<code>+0x277</code></td><td>568</td><td>읽지 않음</td></tr>
+<tr><th scope="row">BOOT 제한 구간</th><td><code>+0x40</code>~<code>+0x4b</code>, 트레일러 <code>+0x278</code>~<code>+0x2df</code></td><td>116</td><td>읽지 않음</td></tr>
+</tbody></table></div>
+<p>M0에서는 헤더의 클록 12바이트, DRAM 설정 556바이트와 표 선택 세 워드가 합쳐져 <code>+0x40</code>부터 끝까지 빈틈없이 읽혔습니다. BOOT는 표 선택 세 워드와 헤더 뒤 104바이트만 읽었습니다. 생성 버퍼를 합성값 <code>0xa7</code>로 먼저 채운 대조군에서는 생성자가 쓰지 않는 <code>+0x14</code>~<code>+0x3f</code>가 그대로 남았습니다. 이 결과는 생성자의 쓰기 부재만 보이며 실제 카메라 할당기의 초기 내용을 뜻하지 않습니다.</p>
+<p>따라서 앞 5워드가 관찰한 M0·BOOT보다 앞선 Boot ROM을 향한다고 보는 것은 소비자 제거에 따른 추정입니다. Boot ROM 자체, 첫 워드 <code>0x10001</code>의 의미, 실제 저장·리셋·실기 부팅과 검증 범위 밖의 간접 소비자는 확인하지 않았습니다. <a href="../tools/check_boot_header_usage.py">검증 코드</a></p>
 <h4 id="drampara-channels">채널당 68워드 전부의 레지스터 대응을 확인했습니다</h4>
 <p>M0 초기화의 기준 실행은 모의 레지스터에 213회 썼습니다. 채널당 68워드 전부에 독립 합성 표식을 넣은 136건에서 0~66번은 각각 레지스터 한 곳에 표식이 그대로 기록됐고, 마지막 67번 워드는 9곳에 반복됐습니다. 따라서 설정 워드에서 유래한 쓰기는 채널당 76곳입니다. 두 채널은 기저 주소만 다르고 오프셋과 작성 명령 주소가 모두 같았습니다.</p>
 <div class="table-wrap"><table class="compact"><caption>채널 설정값과 채널 기저 주소로부터의 레지스터 오프셋</caption><thead><tr><th>워드</th><th>채널 0</th><th>채널 1</th><th>레지스터 오프셋</th></tr></thead><tbody>

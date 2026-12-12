@@ -15,6 +15,7 @@ def analyze(decoded: bytes) -> dict:
     import check_bootpara_header_map
     import check_bootpara_m0_layout
     import check_boot_header_trailer
+    import check_boot_header_usage
     import check_dl_af
     import check_dl_color
     import check_dl_decision
@@ -75,6 +76,7 @@ def analyze(decoded: bytes) -> dict:
               "bootpara_header_map": check_bootpara_header_map.verify(decoded),
               "bootpara_m0_layout": check_bootpara_m0_layout.verify(decoded),
               "boot_header_trailer": check_boot_header_trailer.verify(decoded),
+              "boot_header_usage": check_boot_header_usage.verify(decoded),
               "drampara_channel_map": check_drampara_channel_map.verify(decoded),
               "drampara_phase_protocol": check_drampara_phase_protocol.verify(decoded),
               "drampara_retry": check_drampara_retry.verify(decoded),

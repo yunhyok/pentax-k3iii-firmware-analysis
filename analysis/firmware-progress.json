@@ -4427,6 +4427,51 @@
     },
     "scope": "Original RTOS header constructor and transfer routine, original BOOT copy and selection fragments, and original RTOS device-info builder. Allocation and the lowest write are modeled; the captured two-block write is copied by the host to the later BOOT read buffer. No persistence, reset, physical storage, Boot ROM, device information, controller side effect or camera boot is observed."
   },
+  "boot_header_usage": {
+    "boot": {
+      "first_table_read_arguments": ["0x0", "0x87", "0x50b70100"],
+      "header_0x0_through_0x3f_read": false,
+      "read_operations": 29,
+      "read_ranges": [["0x40", "0x4c"], ["0x278", "0x2e0"]],
+      "start": "0x50b00bac",
+      "stop": "0x50b00c64",
+      "unique_bytes_read": 116
+    },
+    "consumer_boundary": {
+      "boot_rom_facing_is_inference_not_observation": true,
+      "bootpara_tail_other_consumers": "not found in verified updater path",
+      "first_word_meaning": "unverified",
+      "post_boot_rom_m0_and_boot_read_prefix": false,
+      "projected_bootpara_prefix": ["0x0", "0x14"]
+    },
+    "header_bytes": 632,
+    "m0": {
+      "header_0x0_through_0x3f_read": false,
+      "prefix_field_reads": [
+        {"bytes": 4, "count": 1, "offset": "0x54", "pc": "0x3ffe4798"},
+        {"bytes": 4, "count": 1, "offset": "0x4c", "pc": "0x3ffe47a2"},
+        {"bytes": 4, "count": 1, "offset": "0x50", "pc": "0x3ffe47c0"},
+        {"bytes": 4, "count": 1, "offset": "0x40", "pc": "0x3ffe4876"},
+        {"bytes": 4, "count": 1, "offset": "0x44", "pc": "0x3ffe487c"},
+        {"bytes": 4, "count": 1, "offset": "0x48", "pc": "0x3ffe4880"}
+      ],
+      "read_operations": 704,
+      "read_ranges": [["0x40", "0x278"]],
+      "start": "0x3ffe4834",
+      "stop": "0x3ffe4896",
+      "unique_bytes_read": 568
+    },
+    "scope": "Original RTOS header builder and M0 writer, original M0 header/clock/DRAM/selector path, and original BOOT trailer/selector fragment. Synthetic RAM, successful status values and storage boundaries are modeled. This proves the observed software read boundary, not Boot ROM semantics, allocator behavior on the camera, persistence, reset, physical storage or device boot.",
+    "updater": {
+      "allocator_poison_survives_gap": true,
+      "bootpara_read_offsets": ["0xc", "0x10", "0x0", "0x4", "0x8"],
+      "bootpara_read_pcs": ["0x52ff211c", "0x52ff2120", "0x52ff2128", "0x52ff212c", "0x52ff2130"],
+      "bootpara_tail_0x14_through_0x47_read": false,
+      "m0_writer_read_offsets": ["0x10", "0xc"],
+      "tail_marker_changes_header": false,
+      "unwritten_header_gap": ["0x14", "0x40"]
+    }
+  },
   "drampara_phase_protocol": {
     "register_offset": "0x8c08",
     "stage_field_bits": "6:4",

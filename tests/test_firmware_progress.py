@@ -396,6 +396,30 @@ class ProgressTests(unittest.TestCase):
                          ["0x0", "0x87", "0x50b70100"])
         self.assertFalse(selector["mutating_header_0x0_through_0x3f_changes_arguments"])
 
+    def test_boot_header_consumer_boundary(self):
+        result = self.data["boot_header_usage"]
+        updater = result["updater"]
+        self.assertEqual(updater["bootpara_read_offsets"],
+                         ["0xc", "0x10", "0x0", "0x4", "0x8"])
+        self.assertEqual(updater["m0_writer_read_offsets"], ["0x10", "0xc"])
+        self.assertFalse(updater["bootpara_tail_0x14_through_0x47_read"])
+        self.assertFalse(updater["tail_marker_changes_header"])
+        self.assertEqual(updater["unwritten_header_gap"], ["0x14", "0x40"])
+        self.assertTrue(updater["allocator_poison_survives_gap"])
+        m0 = result["m0"]
+        self.assertEqual((m0["read_ranges"], m0["unique_bytes_read"]),
+                         ([["0x40", "0x278"]], 568))
+        self.assertFalse(m0["header_0x0_through_0x3f_read"])
+        self.assertEqual([row["offset"] for row in m0["prefix_field_reads"]],
+                         ["0x54", "0x4c", "0x50", "0x40", "0x44", "0x48"])
+        boot = result["boot"]
+        self.assertEqual(boot["read_ranges"],
+                         [["0x40", "0x4c"], ["0x278", "0x2e0"]])
+        self.assertFalse(boot["header_0x0_through_0x3f_read"])
+        boundary = result["consumer_boundary"]
+        self.assertTrue(boundary["boot_rom_facing_is_inference_not_observation"])
+        self.assertEqual(boundary["first_word_meaning"], "unverified")
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]
