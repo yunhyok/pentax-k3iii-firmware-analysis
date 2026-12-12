@@ -2851,5 +2851,206 @@
     "expand_touches_zero": true,
     "zero_ends_at_initial_sp": true,
     "scope": "Derived from published SRIC startup replay results. It does not identify the MCU, prove physical RAM capacity, or re-run the firmware in this environment."
+  },
+  "sric_handoff": {
+    "boot": {
+      "entry": "0x13a8",
+      "stops": [
+        "0x1720",
+        "0xf7c0"
+      ],
+      "input_word": "0x400c0100",
+      "input_mask": 8,
+      "skip_read_marker": "0x5820582",
+      "low_byte_cases_per_marker": 256,
+      "second_entries_zero_then_marker": [
+        128,
+        0
+      ],
+      "second_entries_single_marker_bit_changed": 32,
+      "second_entries_single_upper_input_bit": 24,
+      "second_entry_sp": "0x2000bac8",
+      "second_main_sp": "0x20003d08",
+      "state_on_switch": "0x5820001",
+      "state_on_stay": "0x5820002",
+      "unready_stays_in_first_poll": true
+    },
+    "counters": {
+      "columns": [
+        "slot",
+        "handler",
+        "setting",
+        "increasing",
+        "decreasing"
+      ],
+      "rows": [
+        [
+          122,
+          "0x10104",
+          625,
+          "0x20000de4",
+          "0x20000df4"
+        ],
+        [
+          128,
+          "0x1028c",
+          62500,
+          "0x20000de8",
+          "0x20000df8"
+        ],
+        [
+          129,
+          "0x102e6",
+          6250,
+          "0x20000dec",
+          "0x20000dfc"
+        ],
+        [
+          130,
+          "0x10340",
+          62500,
+          "0x20000df0",
+          "0x20000e00"
+        ]
+      ],
+      "seeds_per_vector": 3
+    },
+    "handshake": {
+      "start": "0xf8a8",
+      "simulated_transfer": "0xc4d6",
+      "counter_vector": 128,
+      "counter_address": "0x20000de8",
+      "selectors": [
+        0,
+        7
+      ],
+      "first_count_switches": [
+        302,
+        102
+      ],
+      "optional_count_switch": 301,
+      "optional_timeout_still_calls_second": true,
+      "reply_cases_selector_zero": 256,
+      "replies_writing_skip_marker": [
+        127
+      ],
+      "limits": "Synthetic ports, vector call schedule and completed transfer. No reset or retention modeled."
+    }
+  },
+  "sric_gyro_path": {
+    "vector": 32,
+    "handler": "0xfcea",
+    "sample_addresses": [
+      "0x40214110",
+      "0x40214150"
+    ],
+    "signal": {
+      "source": "0x400c0700",
+      "initialize": "0xdb3c",
+      "mask": 7,
+      "selector": "0x20000ed4",
+      "cases": 1024,
+      "default": "0x400c0100 bit 6",
+      "selector_7": "0x400c0200 bit 3",
+      "transition": "rising",
+      "blocked_cases": 4
+    },
+    "history": {
+      "update": "0x12b7e",
+      "mean": "0x10cc0",
+      "initial_factor": 4,
+      "length": 4,
+      "inputs": [
+        [
+          31,
+          -43
+        ],
+        [
+          33,
+          -41
+        ],
+        [
+          35,
+          -39
+        ],
+        [
+          37,
+          -37
+        ],
+        [
+          39,
+          -35
+        ]
+      ],
+      "responses_first_two": [
+        [
+          124,
+          -172
+        ],
+        [
+          101,
+          -139
+        ],
+        [
+          79,
+          -106
+        ],
+        [
+          57,
+          -72
+        ],
+        [
+          36,
+          -38
+        ]
+      ],
+      "rounding": "toward zero",
+      "snapshot": "0x15ddc",
+      "field_offsets": [
+        20,
+        36,
+        52,
+        56
+      ],
+      "wrapped_seed": [
+        -2147483648,
+        2147483644
+      ],
+      "wide_sum_result": [
+        2147483647,
+        -2147483648
+      ]
+    },
+    "overlap": {
+      "continuous_calls": 2001,
+      "entry_counter": 1999,
+      "adjacent_controls": [
+        1998,
+        2000
+      ],
+      "before_restore": [
+        124,
+        -172,
+        23
+      ],
+      "after_restore": [
+        7,
+        -9,
+        23
+      ],
+      "third_only": [
+        0,
+        0,
+        23,
+        1
+      ],
+      "all_zero": [
+        124,
+        -172,
+        23,
+        0
+      ]
+    },
+    "limits": "Synthetic peripheral pages and RAM, direct calls to the vector target. No physical sensor identity, axes, timing or purpose of the third field established."
   }
 }

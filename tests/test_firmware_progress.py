@@ -341,6 +341,58 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((v[1]["start_sector"] - drive["partpara_start_sector"]) * 512,
                          drive["partpara_total_capacity_bytes"])
 
+    def test_sric_reset_and_polling(self):
+        boot = self.data["sric_handoff"]["boot"]
+        a, b = self.data["peripherals"]["sric"]["startup"]
+        self.assertEqual(int(boot["entry"], 16) + 1, int(a["reset_word"], 16))
+        self.assertEqual(boot["second_entry_sp"], a["initial_sp"])
+        self.assertEqual(boot["second_main_sp"], b["initial_sp"])
+        self.assertEqual(boot["input_mask"], 8)
+        n = boot["low_byte_cases_per_marker"]
+        self.assertEqual(n, 256)
+        self.assertEqual(boot["second_entries_zero_then_marker"],
+                         [sum(not x & 8 for x in range(n)), 0])
+        self.assertEqual(boot["second_entries_single_marker_bit_changed"], 32)
+        self.assertEqual(boot["second_entries_single_upper_input_bit"], 24)
+        self.assertTrue(boot["unready_stays_in_first_poll"])
+        self.assertEqual(len({boot[k] for k in ("skip_read_marker", "state_on_switch",
+                                                 "state_on_stay")}), 3)
+        h = self.data["sric_handoff"]["handshake"]
+        rows = self.data["sric_handoff"]["counters"]["rows"]
+        self.assertEqual([t[0] for t in rows], [122, 128, 129, 130])
+        self.assertEqual([t[2] for t in rows], [625, 62500, 6250, 62500])
+        self.assertEqual([int(t[4], 16) - int(t[3], 16) for t in rows], [16] * 4)
+        self.assertEqual([t[0] for t in rows if t[3] == h["counter_address"]], [h["counter_vector"]])
+        self.assertEqual(h["first_count_switches"], [302, 102])
+        self.assertEqual(h["optional_count_switch"], 301)
+        self.assertTrue(h["optional_timeout_still_calls_second"])
+        self.assertEqual(h["reply_cases_selector_zero"], 256)
+        self.assertEqual(h["replies_writing_skip_marker"], [127])
+
+    def test_sric_sample_history(self):
+        g = self.data["sric_gyro_path"]
+        self.assertEqual(g["signal"]["cases"], 256 * 2 * 2)
+        self.assertEqual(g["signal"]["mask"], 7)
+        self.assertEqual(g["signal"]["transition"], "rising")
+        m = g["history"]
+        self.assertEqual((m["initial_factor"], m["length"]), (4, 4))
+        samples = m["inputs"]
+        # Padded sequence computed separately from the emulator's sliding array.
+        series = [[4 * x for x in samples[0]]] * 4 + samples[1:]
+        expect = [[math.trunc(sum(seq) / 4) for seq in zip(*series[j:j+4])]
+                  for j in range(len(samples))]
+        self.assertEqual(m["responses_first_two"], expect)
+        self.assertEqual(m["field_offsets"], [20, 36, 52, 56])
+        self.assertEqual(m["wide_sum_result"], [2**31 - 1, -2**31])
+        overlap = g["overlap"]
+        self.assertEqual(overlap["entry_counter"], 1999)
+        self.assertEqual(overlap["continuous_calls"], 2001)
+        self.assertEqual(overlap["adjacent_controls"], [1998, 2000])
+        self.assertEqual(overlap["before_restore"][:2], expect[0])
+        self.assertEqual(overlap["after_restore"], [7, -9, 23])
+        self.assertEqual(overlap["third_only"], [0, 0, 23, 1])
+        self.assertEqual(overlap["all_zero"], overlap["before_restore"] + [0])
+
     def test_auxiliary_startup(self):
         p = self.data["peripherals"]
         self.assertEqual(p["decoded_sha256"], work.SHA)

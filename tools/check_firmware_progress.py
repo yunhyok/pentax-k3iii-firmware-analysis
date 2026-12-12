@@ -28,6 +28,8 @@ def analyze(decoded: bytes) -> dict:
     import check_parameter_records
     import check_peripheral_records
     import check_scene_context
+    import check_sric_gyro_path
+    import check_sric_handoff
     import check_sric_link
     import check_sric_memory_layout
     import check_volume_layout
@@ -79,6 +81,10 @@ def analyze(decoded: bytes) -> dict:
     result["paf_fallback"] = check_dl_af.verify(decoded, fallback=check_paf_fallback.verify)["fallback"]
     gc.collect()
     result["paf_combine"] = check_paf_combine.verify(decoded)
+    gc.collect()
+    result["sric_handoff"] = check_sric_handoff.verify(decoded)
+    gc.collect()
+    result["sric_gyro_path"] = check_sric_gyro_path.verify(decoded)
     return json.loads(json.dumps(result, allow_nan=False))
 
 
