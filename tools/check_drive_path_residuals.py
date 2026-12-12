@@ -433,6 +433,339 @@ def probe_extra_drive_gate_helper(rtos):
     }
 
 
+def probe_extra_drive_claim_argument_flow(rtos):
+    """Execute the caller slice that scales the optional numeric argument."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_FP, UC_ARM_REG_LR, UC_ARM_REG_PC,
+                                   UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+                                   UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_A15)
+
+    stack, frame, cell, text, input_object = (
+        0x1004E000, 0x1004D000, 0x10020000, 0x10020100, 0x10020200)
+    stop = 0x52551A78
+    rows = []
+
+    for parsed in (1, 3, 0xFFF):
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x60000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(cell, pack("<I", text))
+        machine.mem_write(text, b"1\0")
+        captured = []
+
+        def return_from_service(uc, value=0):
+            uc.reg_write(UC_ARM_REG_R0, value)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+        def hook(uc, address, size, data):
+            if address == stop:
+                uc.emu_stop()
+            elif address == 0x526AED20:
+                return_from_service(uc, parsed)
+            elif address == 0x52F394EC:
+                return_from_service(uc, input_object)
+            elif address == 0x530FCED4:
+                return_from_service(uc)
+            elif address == 0x52F450E0:
+                captured.append((uc.reg_read(UC_ARM_REG_R1),
+                                 uc.reg_read(UC_ARM_REG_R2)))
+                return_from_service(uc)
+
+        machine.hook_add(UC_HOOK_CODE, hook)
+        machine.reg_write(UC_ARM_REG_SP, stack)
+        machine.reg_write(UC_ARM_REG_FP, frame)
+        machine.reg_write(UC_ARM_REG_LR, 0x1004F000)
+        machine.reg_write(UC_ARM_REG_R2, cell)
+        machine.emu_start(0x52551D0C, stop, count=300)
+        require(machine.reg_read(UC_ARM_REG_PC) == stop, "claim argument caller return")
+        require(captured == [(input_object, (parsed << 20) & 0xFFFFFFFF)],
+                "claim argument scaling")
+        rows.append((parsed, captured[0][1]))
+
+    return {
+        "executed_cases": len(rows),
+        "numeric_argument_left_shift_bits": 20,
+        "claim_derived_right_shift_bits": 9,
+        "combined_argument_to_derived_shift_bits": 11,
+        "input_object_forwarded_unchanged": True,
+        "scope": (
+            "Original caller slice and claim helper. The power-of-two relation is confirmed; "
+            "capacity units and physical backing remain an inference."
+        ),
+    }
+
+
+def probe_extra_drive_slot_lifecycle(rtos):
+    """Execute the original claim/release helpers on synthetic slot state."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
+                                   UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_SP,
+                                   UC_CPU_ARM_CORTEX_A15)
+
+    context, stack, stop = 0x10020000, 0x1004E000, 0x1004F000
+    fields = (0x18, 0x24, 0x28)
+
+    def execute(start, initial, first=0, second=0):
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x60000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        for offset, value in zip(fields, initial):
+            machine.mem_write(context + offset, pack("<I", value))
+
+        def stop_at_return(uc, address, size, data):
+            if address == stop:
+                uc.emu_stop()
+
+        machine.hook_add(UC_HOOK_CODE, stop_at_return)
+        machine.reg_write(UC_ARM_REG_R0, context)
+        machine.reg_write(UC_ARM_REG_R1, first)
+        machine.reg_write(UC_ARM_REG_R2, second)
+        machine.reg_write(UC_ARM_REG_SP, stack)
+        machine.reg_write(UC_ARM_REG_LR, stop)
+        machine.emu_start(start, stop, count=100)
+        require(machine.reg_read(UC_ARM_REG_PC) == stop, "slot lifecycle return")
+        values = tuple(unpack_from("<I", machine.mem_read(context + offset, 4))[0]
+                       for offset in fields)
+        return machine.reg_read(UC_ARM_REG_R0), values
+
+    object_value, scaled_value = 0x10030000, 0x12300000
+    empty_claim = execute(0x53298400, (0, 0, 0), object_value, scaled_value)
+    occupied = (0x11111111, 0x10031000, 0x22200000)
+    occupied_claim = execute(0x53298400, occupied, object_value, scaled_value)
+    occupied_release = execute(0x53298428, occupied)
+    empty_release = execute(0x53298428, (0, 0, 0))
+
+    require(empty_claim == (1, (scaled_value >> 9, object_value, scaled_value)),
+            "empty slot claim")
+    require(occupied_claim == (0, occupied), "occupied slot preservation")
+    require(occupied_release == (1, (0, 0, 0)), "occupied slot release")
+    require(empty_release == (0, (0, 0, 0)), "empty slot release")
+    return {
+        "executed_cases": 4,
+        "empty_claim_succeeds_and_sets_three_fields": True,
+        "occupied_claim_fails_without_mutation": True,
+        "occupied_release_succeeds_and_clears_three_fields": True,
+        "empty_release_reports_no_change": True,
+    }
+
+
+def probe_extra_drive_cleanup_lifecycle(rtos):
+    """Execute cleanup with failing and succeeding modeled manager results."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
+                                   UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_A15)
+
+    holder, file_object, vtable = 0x10010000, 0x10010100, 0x10010200
+    table, context, cleanup_service = 0x10011000, 0x10012000, 0x10013000
+    stack, stop = 0x1004E000, 0x1004F000
+    initial = (0x11111111, 0x10030000, 0x22200000)
+    rows = []
+
+    for cleanup_result in (0, 1):
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x60000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(holder + 0x14, pack("<I", file_object))
+        machine.mem_write(file_object, pack("<I", vtable))
+        machine.mem_write(vtable + 0x18, pack("<I", cleanup_service))
+        machine.mem_write(table + 4 + 5 * 4, pack("<I", context))
+        for offset, value in zip((0x18, 0x24, 0x28), initial):
+            machine.mem_write(context + offset, pack("<I", value))
+
+        def return_from_service(uc, value):
+            uc.reg_write(UC_ARM_REG_R0, value)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+        def hook(uc, address, size, data):
+            if address == stop:
+                uc.emu_stop()
+            elif address == 0x52F3F764:
+                return_from_service(uc, holder)
+            elif address == cleanup_service:
+                return_from_service(uc, cleanup_result)
+            elif address == 0x5327F6B0:
+                return_from_service(uc, table)
+
+        machine.hook_add(UC_HOOK_CODE, hook)
+        machine.reg_write(UC_ARM_REG_SP, stack)
+        machine.reg_write(UC_ARM_REG_LR, stop)
+        machine.emu_start(0x52F451CC, stop, count=300)
+        require(machine.reg_read(UC_ARM_REG_PC) == stop, "cleanup lifecycle return")
+        values = tuple(unpack_from("<I", machine.mem_read(context + offset, 4))[0]
+                       for offset in (0x18, 0x24, 0x28))
+        rows.append((cleanup_result, machine.reg_read(UC_ARM_REG_R0), values))
+
+    require(rows == [(0, 0, initial), (1, 1, (0, 0, 0))],
+            "cleanup lifecycle outcomes")
+    return {
+        "executed_cases": 2,
+        "manager_failure_preserves_claim": True,
+        "manager_success_reaches_original_release": True,
+        "successful_cleanup_clears_three_fields": True,
+    }
+
+
+def probe_extra_drive_service_binding(rtos):
+    """Run the manager constructor and bind gate/transfer virtual slots."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
+                                   UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_A15)
+
+    object_address, stack, stop = 0x10020000, 0x1004E000, 0x1004F000
+    machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+    machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+    machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+    machine.mem_map(0x10000000, 0x60000)
+    machine.mem_write(namespace.RTOS_BASE, rtos)
+
+    def hook(uc, address, size, data):
+        if address == stop:
+            uc.emu_stop()
+        elif address == 0x52F51790:
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+    machine.hook_add(UC_HOOK_CODE, hook)
+    machine.reg_write(UC_ARM_REG_R0, object_address)
+    machine.reg_write(UC_ARM_REG_SP, stack)
+    machine.reg_write(UC_ARM_REG_LR, stop)
+    machine.emu_start(0x52F4E66C, stop, count=300)
+    require(machine.reg_read(UC_ARM_REG_PC) == stop, "manager constructor return")
+    primary = unpack_from("<I", machine.mem_read(object_address, 4))[0]
+    secondary = unpack_from("<I", machine.mem_read(object_address + 4, 4))[0]
+    zeroed = [unpack_from("<I", machine.mem_read(object_address + offset, 4))[0]
+              for offset in range(8, 0x30, 4)]
+    require(primary == 0x53901308 and secondary == 0x539013B0,
+            "manager constructor vtables")
+    require(zeroed == [0] * len(zeroed), "manager constructor state")
+
+    expected = {
+        0x14: 0x52F50144,
+        0x18: 0x52F4F714,
+        0x20: 0x52F50398,
+        0x24: 0x52F50864,
+        0x28: 0x52F4E7B4,
+        0x2C: 0x52F4E8A0,
+        0x34: 0x52F50A78,
+        0x84: 0x52F4FE18,
+    }
+    actual = {offset: unpack_from("<I", rtos, primary - namespace.RTOS_BASE + offset)[0]
+              for offset in expected}
+    require(actual == expected, "manager gate and transfer vslots")
+    return {
+        "executed_constructors": 1,
+        "constructor_state_words_zeroed": len(zeroed),
+        "gate_and_transfer_use_same_manager_vtable": True,
+        "bound_vslots": ["followup_0x14", "cleanup_0x18", "open_0x20", "close_0x24",
+                         "read_0x28", "transfer_0x2c", "size_0x34", "prepare_0x84"],
+        "scope": "Original constructor and ROM vtable entries; backend device effects are modeled.",
+    }
+
+
+def probe_extra_drive_manager_transitions(rtos):
+    """Execute three manager methods with modeled backend state transitions."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
+                                   UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
+                                   UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_A15)
+
+    manager, mapper = 0x10020000, 0x10021000
+    active_table, busy_table = 0x10022000, 0x10023000
+    backend, backend_vtable = 0x10024000, 0x10025000
+    key, error, stack, stop = 0x10026000, 0x10027000, 0x1004E000, 0x1004F000
+    backend_slots = {0x20: 0x10028020, 0x24: 0x10028024,
+                     0x28: 0x10028028, 0x80: 0x10028080}
+    names = {value: f"backend_{offset:02x}" for offset, value in backend_slots.items()}
+
+    def execute(start, active):
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x60000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(manager + 8, pack("<I", mapper))
+        machine.mem_write(manager + 0x18, pack("<I", active_table))
+        machine.mem_write(manager + 0x2C, pack("<I", busy_table))
+        machine.mem_write(active_table, pack("<I", backend))
+        machine.mem_write(busy_table, pack("<I", 0))
+        machine.mem_write(backend, pack("<I", backend_vtable))
+        for offset, address in backend_slots.items():
+            machine.mem_write(backend_vtable + offset, pack("<I", address))
+        machine.mem_write(key, b"X\0")
+        machine.mem_write(error, pack("<I", 0xFFFFFFFF))
+        events = []
+
+        def return_from_service(uc, value=0):
+            uc.reg_write(UC_ARM_REG_R0, value)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+        def hook(uc, address, size, data):
+            if address == stop:
+                uc.emu_stop()
+            elif address in names:
+                events.append(names[address])
+                return_from_service(uc, 1)
+            elif address == 0x52F52744:
+                return_from_service(uc, active)
+            elif address == 0x52F52554:
+                return_from_service(uc, 0)
+            elif address == 0x52F52674:
+                return_from_service(uc, 1)
+            elif address == 0x52F52630:
+                return_from_service(uc, backend)
+            elif address in (0x52F4FD70, 0x52F4E750, 0x530F1A68, 0x530F1BBC,
+                             0x52F500F8, 0x52F526F4):
+                return_from_service(uc)
+
+        machine.hook_add(UC_HOOK_CODE, hook)
+        machine.reg_write(UC_ARM_REG_R0, manager)
+        machine.reg_write(UC_ARM_REG_R1, key)
+        machine.reg_write(UC_ARM_REG_R2, error)
+        machine.reg_write(UC_ARM_REG_R3, error)
+        machine.reg_write(UC_ARM_REG_SP, stack)
+        machine.reg_write(UC_ARM_REG_LR, stop)
+        machine.emu_start(start, stop, count=1000)
+        require(machine.reg_read(UC_ARM_REG_PC) == stop, "manager transition return")
+        return machine.reg_read(UC_ARM_REG_R0), events, unpack_from(
+            "<I", machine.mem_read(active_table, 4))[0]
+
+    rows = {
+        "followup_inactive": execute(0x52F50144, 0),
+        "followup_active": execute(0x52F50144, 1),
+        "cleanup_active": execute(0x52F4F714, 1),
+        "prepare_inactive": execute(0x52F4FE18, 0),
+        "prepare_active": execute(0x52F4FE18, 1),
+    }
+    require(rows["followup_inactive"][:2] == (1, ["backend_20", "backend_24"]),
+            "inactive followup backend sequence")
+    require(rows["followup_active"][:2] == (1, []), "active followup short circuit")
+    require(rows["cleanup_active"] == (1, ["backend_28"], 0),
+            "active cleanup backend sequence")
+    require(rows["prepare_inactive"][:2] == (1, ["backend_80"]),
+            "inactive prepare backend sequence")
+    require(rows["prepare_active"][:2] == (
+        1, ["backend_28", "backend_80", "backend_24"]),
+        "active prepare backend sequence")
+    return {
+        "executed_cases": len(rows),
+        "followup_inactive_backend_sequence": rows["followup_inactive"][1],
+        "followup_active_backend_sequence": rows["followup_active"][1],
+        "cleanup_active_backend_sequence": rows["cleanup_active"][1],
+        "prepare_inactive_backend_sequence": rows["prepare_inactive"][1],
+        "prepare_active_backend_sequence": rows["prepare_active"][1],
+        "cleanup_success_clears_active_table_entry": True,
+        "scope": (
+            "Original manager methods with modeled mapper, lock and backend returns. The sequences "
+            "support attach/detach/reinitialize-like roles but do not prove physical device effects."
+        ),
+    }
+
+
 def verify(decoded):
     rtos = namespace._rtos(decoded)
     rows = namespace._path_rows(rtos)
@@ -524,6 +857,11 @@ def verify(decoded):
         "single_extra_drive_transfer_probe": probe_extra_drive_transfer(rtos, extra_path),
         "extra_drive_normal_gate_probe": probe_extra_drive_normal_gate(rtos, extra_path),
         "extra_drive_gate_helper_probe": probe_extra_drive_gate_helper(rtos),
+        "extra_drive_claim_argument_flow_probe": probe_extra_drive_claim_argument_flow(rtos),
+        "extra_drive_slot_lifecycle_probe": probe_extra_drive_slot_lifecycle(rtos),
+        "extra_drive_cleanup_lifecycle_probe": probe_extra_drive_cleanup_lifecycle(rtos),
+        "extra_drive_service_binding_probe": probe_extra_drive_service_binding(rtos),
+        "extra_drive_manager_transition_probe": probe_extra_drive_manager_transitions(rtos),
         "scope": (
             "Counts, direct A32 reference forms and modeled argument flow only. Interior references "
             "are independently terminated tail tokens, not references to whole path templates. "
@@ -561,6 +899,26 @@ def verify(decoded):
     ], "normal extra-drive branch")
     require(result["extra_drive_gate_helper_probe"]["return_values"] == [0, 0, 0, 7],
             "extra-drive gate helper")
+    require(result["extra_drive_claim_argument_flow_probe"] == {
+        "executed_cases": 3,
+        "numeric_argument_left_shift_bits": 20,
+        "claim_derived_right_shift_bits": 9,
+        "combined_argument_to_derived_shift_bits": 11,
+        "input_object_forwarded_unchanged": True,
+        "scope": (
+            "Original caller slice and claim helper. The power-of-two relation is confirmed; "
+            "capacity units and physical backing remain an inference."
+        ),
+    }, "extra-drive claim argument flow")
+    require(result["extra_drive_slot_lifecycle_probe"][
+        "occupied_release_succeeds_and_clears_three_fields"], "extra-drive slot release")
+    require(result["extra_drive_cleanup_lifecycle_probe"][
+        "manager_success_reaches_original_release"], "extra-drive cleanup release")
+    require(result["extra_drive_service_binding_probe"][
+        "gate_and_transfer_use_same_manager_vtable"], "extra-drive manager binding")
+    require(result["extra_drive_manager_transition_probe"][
+        "prepare_active_backend_sequence"] == ["backend_28", "backend_80", "backend_24"],
+            "extra-drive active prepare sequence")
     return result
 
 

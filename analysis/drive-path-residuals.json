@@ -47,5 +47,43 @@
     "nonzero_requires_upstream_predicate_probe_and_final_result": true,
     "scope": "Original helper with modeled upstream selector and two virtual services. The fixed service key and its real state are not reported or interpreted."
   },
+  "extra_drive_claim_argument_flow_probe": {
+    "executed_cases": 3,
+    "numeric_argument_left_shift_bits": 20,
+    "claim_derived_right_shift_bits": 9,
+    "combined_argument_to_derived_shift_bits": 11,
+    "input_object_forwarded_unchanged": true,
+    "scope": "Original caller slice and claim helper. The power-of-two relation is confirmed; capacity units and physical backing remain an inference."
+  },
+  "extra_drive_slot_lifecycle_probe": {
+    "executed_cases": 4,
+    "empty_claim_succeeds_and_sets_three_fields": true,
+    "occupied_claim_fails_without_mutation": true,
+    "occupied_release_succeeds_and_clears_three_fields": true,
+    "empty_release_reports_no_change": true
+  },
+  "extra_drive_cleanup_lifecycle_probe": {
+    "executed_cases": 2,
+    "manager_failure_preserves_claim": true,
+    "manager_success_reaches_original_release": true,
+    "successful_cleanup_clears_three_fields": true
+  },
+  "extra_drive_service_binding_probe": {
+    "executed_constructors": 1,
+    "constructor_state_words_zeroed": 10,
+    "gate_and_transfer_use_same_manager_vtable": true,
+    "bound_vslots": ["followup_0x14", "cleanup_0x18", "open_0x20", "close_0x24", "read_0x28", "transfer_0x2c", "size_0x34", "prepare_0x84"],
+    "scope": "Original constructor and ROM vtable entries; backend device effects are modeled."
+  },
+  "extra_drive_manager_transition_probe": {
+    "executed_cases": 5,
+    "followup_inactive_backend_sequence": ["backend_20", "backend_24"],
+    "followup_active_backend_sequence": [],
+    "cleanup_active_backend_sequence": ["backend_28"],
+    "prepare_inactive_backend_sequence": ["backend_80"],
+    "prepare_active_backend_sequence": ["backend_28", "backend_80", "backend_24"],
+    "cleanup_success_clears_active_table_entry": true,
+    "scope": "Original manager methods with modeled mapper, lock and backend returns. The sequences support attach/detach/reinitialize-like roles but do not prove physical device effects."
+  },
   "scope": "Counts, direct A32 reference forms and modeled argument flow only. Interior references are independently terminated tail tokens, not references to whole path templates. Absence from the fixed-literal audit does not exclude computed, table-relative, Thumb or indirect consumers. No path text, file content, extracted resource or camera/storage operation is included."
 }

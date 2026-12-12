@@ -71,6 +71,48 @@ class DrivePathResidualEvidence(unittest.TestCase):
         self.assertEqual(helper["short_circuit_event_counts"], [1, 2, 3, 3])
         self.assertTrue(helper["nonzero_requires_upstream_predicate_probe_and_final_result"])
 
+    def test_extra_drive_claim_cleanup_and_manager_binding(self):
+        flow = self.data["extra_drive_claim_argument_flow_probe"]
+        self.assertEqual(flow["executed_cases"], 3)
+        self.assertEqual(flow["numeric_argument_left_shift_bits"], 20)
+        self.assertEqual(flow["claim_derived_right_shift_bits"], 9)
+        self.assertEqual(flow["combined_argument_to_derived_shift_bits"], 11)
+        self.assertTrue(flow["input_object_forwarded_unchanged"])
+
+        lifecycle = self.data["extra_drive_slot_lifecycle_probe"]
+        self.assertEqual(lifecycle["executed_cases"], 4)
+        for key in ("empty_claim_succeeds_and_sets_three_fields",
+                    "occupied_claim_fails_without_mutation",
+                    "occupied_release_succeeds_and_clears_three_fields",
+                    "empty_release_reports_no_change"):
+            self.assertTrue(lifecycle[key])
+
+        cleanup = self.data["extra_drive_cleanup_lifecycle_probe"]
+        self.assertEqual(cleanup["executed_cases"], 2)
+        self.assertTrue(cleanup["manager_failure_preserves_claim"])
+        self.assertTrue(cleanup["manager_success_reaches_original_release"])
+        self.assertTrue(cleanup["successful_cleanup_clears_three_fields"])
+
+        binding = self.data["extra_drive_service_binding_probe"]
+        self.assertEqual(binding["executed_constructors"], 1)
+        self.assertEqual(binding["constructor_state_words_zeroed"], 10)
+        self.assertTrue(binding["gate_and_transfer_use_same_manager_vtable"])
+        self.assertEqual(binding["bound_vslots"], [
+            "followup_0x14", "cleanup_0x18", "open_0x20", "close_0x24",
+            "read_0x28", "transfer_0x2c", "size_0x34", "prepare_0x84",
+        ])
+
+        transitions = self.data["extra_drive_manager_transition_probe"]
+        self.assertEqual(transitions["executed_cases"], 5)
+        self.assertEqual(transitions["followup_inactive_backend_sequence"],
+                         ["backend_20", "backend_24"])
+        self.assertEqual(transitions["followup_active_backend_sequence"], [])
+        self.assertEqual(transitions["cleanup_active_backend_sequence"], ["backend_28"])
+        self.assertEqual(transitions["prepare_inactive_backend_sequence"], ["backend_80"])
+        self.assertEqual(transitions["prepare_active_backend_sequence"],
+                         ["backend_28", "backend_80", "backend_24"])
+        self.assertTrue(transitions["cleanup_success_clears_active_table_entry"])
+
 
 if __name__ == "__main__":
     unittest.main()
