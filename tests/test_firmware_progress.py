@@ -375,6 +375,27 @@ class ProgressTests(unittest.TestCase):
                           original["padding_value"]), (92672, 508, "0xff"))
         self.assertEqual(original["unwritten_gap_lbas_between_header_and_m0"], [2, 3])
 
+    def test_boot_post_header_trailer_handoff(self):
+        result = self.data["boot_header_trailer"]
+        self.assertEqual((result["updater_header_bytes"], result["boot1_write_blocks"],
+                          result["boot1_write_bytes"]), (632, 2, 1024))
+        self.assertEqual((result["updater_padding_bytes"], result["updater_padding_value"]),
+                         (392, "0xff"))
+        copied = result["boot_copy"]
+        self.assertEqual((copied["source_offset"], copied["destination"], copied["bytes"]),
+                         ("0x278", "0x50b70020", 104))
+        self.assertEqual((copied["word_reads"], copied["word_writes"]), (26, 26))
+        self.assertEqual(result["updater_derived_handoff"]["unique_byte_values"], [255])
+        self.assertTrue(result["marker_control"]["exact_copy"])
+        builder = result["rtos_device_info_builder"]
+        self.assertTrue(builder["source_is_post_header_trailer_not_bootpara"])
+        self.assertEqual(builder["updater_derived_output_0x24"], 31)
+        selector = result["boot_selector_fragment"]
+        self.assertEqual(selector["header_read_offsets"], ["0x40", "0x44", "0x48"])
+        self.assertEqual(selector["first_table_read_arguments"],
+                         ["0x0", "0x87", "0x50b70100"])
+        self.assertFalse(selector["mutating_header_0x0_through_0x3f_changes_arguments"])
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]

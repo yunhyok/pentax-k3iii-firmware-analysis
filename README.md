@@ -37,6 +37,8 @@
 
 **[BOOTPARA의 M0 저장 배치](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#bootpara-m0-layout)** — 업데이트 처리기가 M0 길이를 <code>+0xc</code>에 넣고 <code>+0x10</code>을 바이트 단위 시작 위치로 쓰는 경로를 원본 코드로 대조했습니다. 원본은 LBA 4부터 181블록을 기록하고 마지막 508바이트를 <code>0xff</code>로 채웁니다. 실제 매체와 Boot ROM 실행은 미확인입니다.
 
+**[부트 헤더 뒤 104바이트의 전달](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#boot-header-trailer)** — BOOT는 632바이트 헤더 뒤 <code>+0x278</code>에서 104바이트를 <code>0x50b70020</code>으로 복사합니다. 이 주소를 “부트 헤더”라고 부른 기존 설명을 정정하고, 업데이트 기록에서 유도한 값과 RTOS 장치 정보 구성 결과를 원본 코드로 대조했습니다. 실제 저장·리셋·Boot ROM은 미확인입니다.
+
 **[FDRVPARA 논리 주소 연속성](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#storage-layout)** — 8개 범위는 1 MiB 정렬로 0부터 3,728 MiB까지 이어집니다. 4 GiB와 비교한 나머지는 368 MiB이지만 실제 저장 장치 용량이나 물리 파티션 표를 뜻하지 않습니다. [공개 기록 전용 검증기](tools/check_volume_layout.py)는 펌웨어 원본 없이 재현할 수 있습니다.
 
 **[DRAMPARA 채널별 레지스터 대응](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#drampara-channels)** — 채널당 68워드 전부를 독립 표식으로 대조했습니다. 0~66번은 각각 한 곳, 67번은 9곳에 기록되며 두 채널은 기저 주소만 다릅니다. 레지스터 비트 의미와 실제 DRAM 타이밍은 미확인입니다.
