@@ -334,12 +334,13 @@ def verify(decoded: bytes) -> dict:
         "double_failure_index5": {k: double_failure[k] for k in
                                   ("return", "table_lbas", "resource_indices")},
         "identified_kind4_indices": mapped,
-        "partition_only_unidentified_indices": [10, 13],
+        "partition_only_without_kind4_header_indices": [10, 13],
         "scope": "Original RTOS kind-4 dispatch and complete original BOOT cold loader. "
                  "Synthetic partition/header RAM, successful initialization helpers and modeled "
                  "storage returns. Package headers and PARTPARA are parsed from the verified "
                  "decoded carrier. This proves software order, gates, retry and four kind-4 "
-                 "identities; it does not identify partition-only indices 10/13 or observe media, "
+                 "identities; indices 10/13 have no kind-4 package header in this route and are "
+                 "identified separately by check_boot_adjust_identity. It does not observe media, "
                  "reset, authentication, target execution or camera boot.",
     }
 

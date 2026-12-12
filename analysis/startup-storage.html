@@ -638,14 +638,14 @@
 <div class="table-wrap"><table class="compact"><caption>BOOT가 읽는 파티션 표 레코드와 PARTPARA 초기 배치</caption><thead><tr><th>순서</th><th>index</th><th>확인한 패키지 이름</th><th>초기 목적지</th><th>용량</th></tr></thead><tbody>
 <tr><td>1</td><td>1</td><td>RTOS</td><td><code>0x52500000</code></td><td>64 MiB</td></tr>
 <tr><td>2</td><td>3</td><td>SHELLCMD</td><td><code>0x520f0000</code></td><td>64 KiB</td></tr>
-<tr><td>3</td><td>10</td><td><span class="badge open">미확인</span></td><td><code>0x50b82100</code></td><td>128 KiB</td></tr>
-<tr><td>4</td><td>13</td><td><span class="badge open">미확인</span></td><td><code>0x51fa2100</code></td><td>1,152 KiB</td></tr>
+<tr><td>3</td><td>10</td><td>BootAdjustWork</td><td><code>0x50b82100</code></td><td>128 KiB</td></tr>
+<tr><td>4</td><td>13</td><td>ModifiableAdjustWork</td><td><code>0x51fa2100</code></td><td>1,152 KiB</td></tr>
 <tr><td>5</td><td>5</td><td>LINUX</td><td><code>0x41000000</code></td><td>32 MiB</td></tr>
 <tr><td>6</td><td>6</td><td>INITFS</td><td><code>0x43000000</code></td><td>128 MiB</td></tr>
 </tbody></table></div>
-<p>이름 연결은 문자열 추정이 아닙니다. 배포 스트림의 kind 4 헤더 7개를 원본 RTOS 디스패처 <code>0x52ff2a24</code>에 각각 넣었고, 공통 writer <code>0x52ff225c</code>에 전달된 index·길이·본문 포인터를 확인했습니다. 이 결과로 index 1·3·5·6을 RTOS·SHELLCMD·LINUX·INITFS와 연결했습니다. index 10·13에 대응하는 kind 4 헤더는 이 패키지에 없으므로 두 이름은 보류합니다.</p>
+<p>이름 연결은 문자열 추정이 아닙니다. 배포 스트림의 kind 4 헤더 7개를 원본 RTOS 디스패처 <code>0x52ff2a24</code>에 각각 넣어 index 1·3·5·6을 RTOS·SHELLCMD·LINUX·INITFS와 연결했습니다. index 10·13에는 kind 4 헤더가 없지만, 원본 RTOS 시작 코드가 리소스 슬롯 표를 RAM에 복사하는 구간과 AdjustManager의 생산 구간을 실행했습니다. PARTPARA의 용량·목적지가 슬롯 7 <code>BootAdjustWork</code>와 슬롯 10 <code>ModifiableAdjustWork</code>에 각각 일치하고, AdjustManager local index 0·3이 저장소 index 10·13으로 전달되는 것을 확인했습니다.</p>
 <p>각 용량 워드를 하나씩 0으로 만든 6건에서는 그 레코드만 읽지 않았습니다. 블록 수가 0인 시험에서는 바이트 길이의 <code>ceil(bytes / 512)</code>를 사용했고, 비영 블록 수를 넣으면 저장값을 우선했습니다. 여섯 읽기 위치에서 첫 호출만 실패시킨 6건은 다음 표 사본을 읽은 뒤 index 1부터 재시작했습니다. index 5가 두 사본에서 모두 실패한 대조군은 <code>1,3,10,13,5</code>를 두 번 시도하고 <code>0x50b01018</code>의 오류 루프에 들어갔습니다.</p>
-<p>초기 LBA·목적지·용량은 패키지 PARTPARA에서 계산했고 실행 시험의 길이·반환값은 합성 입력입니다. 실제 저장 매체의 표 내용, index 10·13의 생산자, 저장 지속성·리셋·인증, 적재 대상 실행과 카메라 부팅은 확인하지 않았습니다. <a href="../tools/check_boot_resource_sequence.py">검증 코드</a> · <a href="firmware-progress.json">실행 결과</a></p>
+<p>index 10·13의 원본 payload 생산 함수는 각각 같은 이름의 버퍼를 저장소 index 10·13으로 넘겼습니다. PARTPARA로 표를 만든 뒤 저장 길이를 용량으로 넣은 대조군에서 BOOT는 같은 목적지로 읽고 준비 표식 <code>0x50adf010</code>·<code>0x50adf01c</code>에 <code>0xa55a5aa5</code>를 썼습니다. 원본 검증 함수에 넣은 두 payload별 5개 대조군에서는 표식·길이·체크섬·4바이트 태그 오류가 거부됐습니다. <code>+4</code> local index는 바꾸고 체크섬을 다시 맞추면 수락되어, 이 검증 함수가 요청 index와 직접 비교하지 않는 것도 확인했습니다. 이 시험의 조정 payload·저장 길이·반환값은 합성 입력입니다. 실제 저장 매체의 표와 데이터 내용·길이, 저장 지속성·리셋·인증, 적재 대상 실행과 카메라 부팅은 확인하지 않았습니다. <a href="../tools/check_boot_resource_sequence.py">순서 검증</a> · <a href="../tools/check_boot_adjust_identity.py">조정 버퍼 연결·검증 경계</a> · <a href="firmware-progress.json">실행 결과</a></p>
 
 <h3 id="boot-auth">RTOS를 읽고 대기하던 코어를 깨운다</h3>
 <p class="takeaway">BOOT는 표의 레코드 index 1에서 고른 설명자로 RTOS를 읽고 성공하면 진입 주소와 공유 표식을 쓴 뒤 다른 코어를 깨웁니다. 기록한 범위에서 본 조건은 저장소 반환 상태, 설명자 유무, 진입 주소가 0이 아닌지였고 암호학적 검증으로 볼 연산은 찾지 못했습니다.</p>
@@ -1276,7 +1276,7 @@
 <tr><th scope="row">RTOS의 0이 아닌 bank 생산자</th><td>제외한 후보 밖에 남은 alias, 넓은 단위의 저장, 초기화 복사, 다른 CPU의 생산자. <code>FwPartition</code> 밖의 계산된 alias와 표를 공급하는 매체 내용의 생성 경로</td><td><a href="#bank-producers">bank 생산자</a></td></tr>
 <tr><th scope="row">표·bank의 영속 상태 전환</th><td>0이 아닌 선택값의 계산, 외부에서 읽은 레코드 <code>+4</code>의 실제 기록자와 전환 정책, 매체 flush와 전원 차단 복구, 오류 뒤 장치와 캐시의 재동기화</td><td><a href="#write-order">기록 순서</a>, <a href="#cache-resync">재초기화</a></td></tr>
 <tr><th scope="row">읽을 때의 eMMC 영역</th><td>M0와 BOOT가 부트 헤더와 표를 읽는 시점에 어느 eMMC 영역이 선택되어 있는지는 이 문서의 근거에 적혀 있지 않습니다.</td><td><a href="#slot2">슬롯 2</a></td></tr>
-<tr><th scope="row">표 index 10·13의 정체</th><td>BOOT cold 로더가 읽지만 이 배포 패키지의 kind 4 헤더와 직접 대응하지 않습니다. 생산자와 실제 내용은 미확인입니다.</td><td><a href="#boot-resource-sequence">리소스 순서</a></td></tr>
+<tr><th scope="row">조정 작업 데이터의 실제 상태</th><td>index 10·13을 BootAdjustWork·ModifiableAdjustWork와 연결하고 생산·적재 함수까지 확인했습니다. 실제 매체의 내용·저장 길이·bank, 리셋 뒤 지속성과 카메라에서 적용되는 조건은 미확인입니다.</td><td><a href="#boot-resource-sequence">리소스 순서</a></td></tr>
 <tr><th scope="row">실제 메시지 전달</th><td>이어 놓은 mailbox 뒤의 커널 SVC 내부, 실행 중 객체가 유지되는지, 메시지 전달의 성공</td><td><a href="#queue-link">메시지 경로</a></td></tr>
 </tbody></table></div>
 <p>빌드·플래시와 카메라 실행은 분석이 끝난 뒤에 진행합니다. 현재 자료는 다시 빌드할 수 있는 원본 소스 프로젝트가 아니고 수정 펌웨어의 동작을 보증하지도 않습니다. 수정 전에 확인할 항목 전체는 <a href="research-roadmap.html">수정·이식 선행 연구</a>에 있습니다.</p>

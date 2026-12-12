@@ -4571,7 +4571,7 @@
         "payload_offset": "0x2d6ad4c"
       }
     ],
-    "partition_only_unidentified_indices": [
+    "partition_only_without_kind4_header_indices": [
       10,
       13
     ],
@@ -4633,7 +4633,7 @@
     ],
     "record_stride": "0x870",
     "rtos_sha256": "342d2f35405e8daf1797dfe431d2e4aa70f4b52a2c242a29df48206672f1dfb4",
-    "scope": "Original RTOS kind-4 dispatch and complete original BOOT cold loader. Synthetic partition/header RAM, successful initialization helpers and modeled storage returns. Package headers and PARTPARA are parsed from the verified decoded carrier. This proves software order, gates, retry and four kind-4 identities; it does not identify partition-only indices 10/13 or observe media, reset, authentication, target execution or camera boot.",
+    "scope": "Original RTOS kind-4 dispatch and complete original BOOT cold loader. Synthetic partition/header RAM, successful initialization helpers and modeled storage returns. Package headers and PARTPARA are parsed from the verified decoded carrier. This proves software order, gates, retry and four kind-4 identities; indices 10/13 have no kind-4 package header in this route and are identified separately by check_boot_adjust_identity. It does not observe media, reset, authentication, target execution or camera boot.",
     "single_failure_fallback_cases": [
       {
         "failed_index": 1,
@@ -4957,5 +4957,168 @@
     ],
     "persistent_command_echo": {"completed": false, "status_reads_before_bound": 331, "stop_pc": "0x3ffe361a"},
     "scope": "Original M0 five-stage helper with synthetic status sequences in RAM-backed MMIO. Bit roles describe software command and comparison encoding only. Phase names, controller side effects, timing and live DDR training remain unverified."
+  },
+  "boot_adjust_identity": {
+    "rtos_startup_copy": {
+      "start": "0x5250038c",
+      "source": "0x53ce7d40",
+      "destination": "0x54500000",
+      "bytes": 416384,
+      "copied_sha256": "741f144beceec6184e1a569d043bdd363902e9366515c68400b5c576fc9fd1e6"
+    },
+    "partition_identities": [
+      {
+        "partition_index": 10,
+        "initial_lba": "0x11ea00",
+        "capacity": 131072,
+        "destination": "0x50b82100",
+        "resource_slot": 7,
+        "name": "BootAdjustWork",
+        "adjust_local_index": 0,
+        "producer": "0x52eac328",
+        "consumer": "0x50b00a48",
+        "ready_marker": {
+          "address": "0x50adf010",
+          "value": "0xa55a5aa5"
+        }
+      },
+      {
+        "partition_index": 13,
+        "initial_lba": "0x128b00",
+        "capacity": 1179648,
+        "destination": "0x51fa2100",
+        "resource_slot": 10,
+        "name": "ModifiableAdjustWork",
+        "adjust_local_index": 3,
+        "producer": "0x52eac328",
+        "consumer": "0x50b00a48",
+        "ready_marker": {
+          "address": "0x50adf01c",
+          "value": "0xa55a5aa5"
+        }
+      }
+    ],
+    "adjust_producers": [
+      {
+        "local_index": 0,
+        "storage_index": 10,
+        "resource_slot": 7,
+        "name": "BootAdjustWork",
+        "base": "0x50b82100",
+        "bytes": 131072,
+        "header_local_index": 0,
+        "marker": "0xa55a5aa5",
+        "checksum_sum32": 0,
+        "storage_write_captured": true
+      },
+      {
+        "local_index": 3,
+        "storage_index": 13,
+        "resource_slot": 10,
+        "name": "ModifiableAdjustWork",
+        "base": "0x51fa2100",
+        "bytes": 1179648,
+        "header_local_index": 3,
+        "marker": "0xa55a5aa5",
+        "checksum_sum32": 0,
+        "storage_write_captured": true
+      }
+    ],
+    "adjust_validation": [
+      {
+        "local_index": 0,
+        "storage_index": 10,
+        "name": "BootAdjustWork",
+        "cases": [
+          {
+            "case": "wrong_marker",
+            "accepted": false
+          },
+          {
+            "case": "wrong_length",
+            "accepted": false
+          },
+          {
+            "case": "wrong_checksum",
+            "accepted": false
+          },
+          {
+            "case": "wrong_tag_checksum_repaired",
+            "accepted": false
+          },
+          {
+            "case": "different_local_index_checksum_repaired",
+            "accepted": true
+          }
+        ]
+      },
+      {
+        "local_index": 3,
+        "storage_index": 13,
+        "name": "ModifiableAdjustWork",
+        "cases": [
+          {
+            "case": "wrong_marker",
+            "accepted": false
+          },
+          {
+            "case": "wrong_length",
+            "accepted": false
+          },
+          {
+            "case": "wrong_checksum",
+            "accepted": false
+          },
+          {
+            "case": "wrong_tag_checksum_repaired",
+            "accepted": false
+          },
+          {
+            "case": "different_local_index_checksum_repaired",
+            "accepted": true
+          }
+        ]
+      }
+    ],
+    "boot_loads": [
+      {
+        "index": 1,
+        "lba": "0x980",
+        "blocks": 131072,
+        "destination": "0x52500000"
+      },
+      {
+        "index": 3,
+        "lba": "0x22980",
+        "blocks": 128,
+        "destination": "0x520f0000"
+      },
+      {
+        "index": 10,
+        "lba": "0x11ea00",
+        "blocks": 256,
+        "destination": "0x50b82100"
+      },
+      {
+        "index": 13,
+        "lba": "0x128b00",
+        "blocks": 2304,
+        "destination": "0x51fa2100"
+      },
+      {
+        "index": 5,
+        "lba": "0x62a00",
+        "blocks": 65536,
+        "destination": "0x41000000"
+      },
+      {
+        "index": 6,
+        "lba": "0x72a00",
+        "blocks": 262144,
+        "destination": "0x43000000"
+      }
+    ],
+    "boot_length_fixture": "PARTPARA capacities seeded as persisted byte lengths; block counts left zero",
+    "scope": "Original RTOS initialized-data copy, PARTPARA layout, AdjustManager binding, payload-header producer and validator plus complete original BOOT cold loader. Synthetic adjustment bytes, persisted lengths, diagnostics and storage returns. This resolves software-owned names and producer/consumer indices; it does not observe media contents, reset persistence, authentication, target execution or camera boot."
   }
 }

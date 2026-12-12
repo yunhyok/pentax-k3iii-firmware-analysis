@@ -7,6 +7,17 @@ from pathlib import Path
 
 SHA = "7ff301d585ef7adcd620a15575faa39b4227cc5a27eaa8d754efe50f667a30f9"
 ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE_ORDER = (
+    "camera", "version", "decoded_bytes", "decoded_sha256", "properties", "af",
+    "decision", "color", "parameters", "peripherals", "paf_records", "scene_context",
+    "sric_link", "paf_points", "paf_axes", "paf_cost", "paf_refine", "paf_rank",
+    "paf_fallback", "paf_combine", "storage_layout", "sric_memory_layout",
+    "sric_handoff", "sric_gyro_path", "paf_conversion", "paf_dispatch", "paf_retry",
+    "paf_temperature", "paf_service", "paf_inverse", "sric_third_field",
+    "drampara_channel_map", "drampara_retry", "bootpara_header_map",
+    "bootpara_m0_layout", "boot_header_trailer", "boot_header_usage",
+    "boot_resource_sequence", "drampara_phase_protocol", "boot_adjust_identity",
+)
 
 
 def analyze(decoded: bytes) -> dict:
@@ -16,6 +27,7 @@ def analyze(decoded: bytes) -> dict:
     import check_bootpara_m0_layout
     import check_boot_header_trailer
     import check_boot_header_usage
+    import check_boot_adjust_identity
     import check_boot_resource_sequence
     import check_dl_af
     import check_dl_color
@@ -78,6 +90,7 @@ def analyze(decoded: bytes) -> dict:
               "bootpara_m0_layout": check_bootpara_m0_layout.verify(decoded),
               "boot_header_trailer": check_boot_header_trailer.verify(decoded),
               "boot_header_usage": check_boot_header_usage.verify(decoded),
+              "boot_adjust_identity": check_boot_adjust_identity.verify(decoded),
               "boot_resource_sequence": check_boot_resource_sequence.verify(decoded),
               "drampara_channel_map": check_drampara_channel_map.verify(decoded),
               "drampara_phase_protocol": check_drampara_phase_protocol.verify(decoded),
@@ -122,6 +135,9 @@ def analyze(decoded: bytes) -> dict:
     result["paf_temperature"] = check_paf_temperature.verify(decoded)
     gc.collect()
     result["paf_inverse"] = check_paf_inverse.verify(decoded, result)
+    if set(result) != set(EVIDENCE_ORDER):
+        raise ValueError("Aggregate evidence order does not cover every route")
+    result = {key: result[key] for key in EVIDENCE_ORDER}
     return json.loads(json.dumps(result, allow_nan=False))
 
 

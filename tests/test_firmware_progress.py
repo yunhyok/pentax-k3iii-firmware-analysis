@@ -427,7 +427,7 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual([row["kind4_name"] for row in sequence],
                          ["RTOS", "SHELLCMD", None, None, "LINUX", "INITFS"])
         self.assertEqual(result["identified_kind4_indices"], [1, 3, 5, 6])
-        self.assertEqual(result["partition_only_unidentified_indices"], [10, 13])
+        self.assertEqual(result["partition_only_without_kind4_header_indices"], [10, 13])
         zero = result["zero_count_case"]
         self.assertEqual(zero["resource_indices"], [1, 3, 10, 13, 5, 6])
         self.assertEqual([row["blocks"] for row in zero["read_arguments"]],
@@ -442,6 +442,35 @@ class ProgressTests(unittest.TestCase):
         double = result["double_failure_index5"]
         self.assertEqual(double["return"], "fatal_loop")
         self.assertEqual(double["table_lbas"], ["0x100", "0x200"])
+
+    def test_boot_adjust_identity(self):
+        result = self.data["boot_adjust_identity"]
+        identities = result["partition_identities"]
+        self.assertEqual([row["partition_index"] for row in identities], [10, 13])
+        self.assertEqual([row["name"] for row in identities],
+                         ["BootAdjustWork", "ModifiableAdjustWork"])
+        self.assertEqual([row["resource_slot"] for row in identities], [7, 10])
+        self.assertEqual([row["adjust_local_index"] for row in identities], [0, 3])
+        self.assertEqual([row["destination"] for row in identities],
+                         ["0x50b82100", "0x51fa2100"])
+        self.assertEqual([row["capacity"] for row in identities], [0x20000, 0x120000])
+        self.assertEqual([row["ready_marker"]["value"] for row in identities],
+                         ["0xa55a5aa5", "0xa55a5aa5"])
+        producers = result["adjust_producers"]
+        self.assertEqual([row["storage_index"] for row in producers], [10, 13])
+        self.assertTrue(all(row["storage_write_captured"] for row in producers))
+        self.assertTrue(all(row["checksum_sum32"] == 0 for row in producers))
+        validation = result["adjust_validation"]
+        self.assertEqual([row["storage_index"] for row in validation], [10, 13])
+        self.assertEqual([[case["accepted"] for case in row["cases"]]
+                          for row in validation],
+                         [[False, False, False, False, True]] * 2)
+        self.assertEqual([case["case"] for case in validation[0]["cases"]],
+                         ["wrong_marker", "wrong_length", "wrong_checksum",
+                          "wrong_tag_checksum_repaired",
+                          "different_local_index_checksum_repaired"])
+        self.assertEqual([row["index"] for row in result["boot_loads"]],
+                         [1, 3, 10, 13, 5, 6])
 
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
