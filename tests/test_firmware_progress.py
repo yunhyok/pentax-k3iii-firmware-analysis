@@ -452,6 +452,33 @@ class ProgressTests(unittest.TestCase):
                 self.assertEqual([fit[0] for fit in fits], [history["sf_examples"][str(candidate)]])
         self.assertEqual(count, {0: 1, 12: 1, 26: 1, 28: 1, 135: 2, 153: 2, 180: 1, 185: 4, 188: 2})
 
+    def test_paf_three_settings(self):
+        from itertools import combinations
+
+        from tools import check_paf_inverse as inv
+
+        result = self.data["paf_inverse"]
+        readings = result["slot2_by_candidate"]
+        self.assertEqual(inv.analyze(self.data, readings), result)
+        self.assertEqual(result["joint_possibilities_before"], 32)
+        self.assertEqual(result["minimum_settings"], 3)
+        self.assertEqual(result["grid_size"], 51 * 3)
+        self.assertEqual(result["separating_triples"], 12)
+        self.assertEqual(result["unique_after"], 9)
+        self.assertEqual(readings[2], [185, 19, 19, -24])
+        # Check injectivity of the selected experiment and remove each
+        # setting in turn. This does not depend on the bitset search.
+        fits = inv.candidates(self.data)
+        for n in (2, 3):
+            for settings in combinations(result["settings"], n):
+                sizes = [len({tuple(inv.predict(p, *x) for x in settings) for p in group})
+                         for group in fits.values()]
+                self.assertEqual(sizes == list(map(len, fits.values())), n == 3)
+        changed = [row[:] for row in readings]
+        changed[0][1] += 3
+        with self.assertRaisesRegex(ValueError, "rounded reading"):
+            inv.analyze(self.data, changed)
+
     def test_sric_reset_and_polling(self):
         boot = self.data["sric_handoff"]["boot"]
         a, b = self.data["peripherals"]["sric"]["startup"]

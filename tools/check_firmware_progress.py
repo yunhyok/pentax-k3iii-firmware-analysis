@@ -23,6 +23,7 @@ def analyze(decoded: bytes) -> dict:
     import check_paf_dispatch
     import check_paf_fallback
     import check_paf_history
+    import check_paf_inverse
     import check_paf_points
     import check_paf_rank
     import check_paf_records
@@ -100,6 +101,8 @@ def analyze(decoded: bytes) -> dict:
     result["paf_service"] = check_paf_service.verify(decoded)
     gc.collect()
     result["paf_temperature"] = check_paf_temperature.verify(decoded)
+    gc.collect()
+    result["paf_inverse"] = check_paf_inverse.verify(decoded, result)
     return json.loads(json.dumps(result, allow_nan=False))
 
 

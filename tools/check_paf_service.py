@@ -60,7 +60,7 @@ def verify(decoded: bytes) -> dict:
     }
 
 
-def trial(rtos, i):
+def trial(rtos, i, probes=None):
     import k3iii_tuning_emulator as fw
 
     e = fw.Emulator(rtos)
@@ -181,10 +181,18 @@ def trial(rtos, i):
             signed(c.reg("r1" if addr == 0x52CDE7E4 else "r0"))
         )
     outputs = []
-    for step in (100, 0):
-        for bias in (-10, 0, 10, 25):
+    signals = [
+        (-10, (15, 25, 35)),
+        (0, (15, 25, 35)),
+        (10, (15, 25, 35)),
+        (25, (15, 25, 35)),
+    ]
+    if probes is not None:
+        signals = [(bias, (t,)) for bias, t in probes]
+    for step in (100, 0) if probes is None else (100,):
+        for bias, readings in signals:
             row = []
-            for t in (15, 25, 35):
+            for t in readings:
                 trace.clear()
                 stages.clear()
                 slots.clear()
