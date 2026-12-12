@@ -766,6 +766,149 @@ def probe_extra_drive_manager_transitions(rtos):
     }
 
 
+def probe_extra_drive_registered_volume_binding(rtos):
+    """Join provider slot 5 to the factory record and backend selector."""
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_ARM, Uc
+    from unicorn.arm_const import (UC_ARM_REG_FP, UC_ARM_REG_LR, UC_ARM_REG_PC,
+                                   UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+                                   UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R5,
+                                   UC_ARM_REG_SL, UC_ARM_REG_SP,
+                                   UC_CPU_ARM_CORTEX_A15)
+
+    provider, descriptor = 0x10010000, 0x10011000
+    factory, manager, manager_vtable = 0x10012000, 0x10013000, 0x10014000
+    volume_manager, records = 0x10015000, 0x10016000
+    file_system, route_table = 0x10018000, 0x10019000
+    holder, input_object = 0x1001A000, 0x1001B000
+    fat_backend, exfat_backend, virtual_backend = 0x1001C000, 0x1001D000, 0x1001E000
+    prepare_service, followup_service = 0x10020000, 0x10020100
+    stack, frame, stop = 0x1004C000, 0x1004D000, 0x1004F000
+    hidden_selector = 0x53CAC4C8
+    w_letter = 0x539014A0
+    exfat_threshold = 0x0403FFFF
+    cases = []
+
+    def execute(scaled_value):
+        machine = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        machine.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
+        machine.mem_map(namespace.RTOS_BASE, (len(rtos) + 0xFFF) & ~0xFFF)
+        machine.mem_map(0x10000000, 0x60000)
+        machine.mem_write(namespace.RTOS_BASE, rtos)
+        machine.mem_write(provider + 4 + 5 * 4, pack("<I", descriptor))
+        machine.mem_write(factory + 4, pack("<I", volume_manager))
+        machine.mem_write(volume_manager + 0x14, pack("<I", records))
+        machine.mem_write(volume_manager + 0x20, pack("<I", 12))
+        for index in range(11):
+            machine.mem_write(records + 0x18 * index, pack("<I", 0x11000000 + index * 4))
+        machine.mem_write(holder + 0x14, pack("<I", manager))
+        machine.mem_write(manager, pack("<I", manager_vtable))
+        machine.mem_write(manager_vtable + 0x14, pack("<I", followup_service))
+        machine.mem_write(manager_vtable + 0x84, pack("<I", prepare_service))
+        machine.mem_write(file_system + 8, pack("<I", volume_manager))
+        machine.mem_write(file_system + 0x0C, pack("<I", fat_backend))
+        machine.mem_write(file_system + 0x10, pack("<I", exfat_backend))
+        machine.mem_write(file_system + 0x14, pack("<I", virtual_backend))
+        machine.mem_write(file_system + 0x18, pack("<I", route_table))
+
+        def read_word(address):
+            return unpack_from("<I", machine.mem_read(address, 4))[0]
+
+        def return_from_service(uc, value=0):
+            uc.reg_write(UC_ARM_REG_R0, value)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+        def hook(uc, address, size, data):
+            if address in (stop, 0x52F514A8):
+                uc.emu_stop()
+            elif address == 0x52F13E70:
+                return_from_service(uc, uc.reg_read(UC_ARM_REG_R0))
+            elif address == 0x5327F6B0:
+                return_from_service(uc, provider)
+            elif address == 0x530FDFC4:
+                require(uc.reg_read(UC_ARM_REG_R0) != 0, "factory assertion")
+                return_from_service(uc)
+            elif address == 0x52F3F764:
+                return_from_service(uc, holder)
+            elif address in (prepare_service, followup_service):
+                return_from_service(uc, 1)
+
+        machine.hook_add(UC_HOOK_CODE, hook)
+
+        def run(start, args=(), fragment=False):
+            for register in (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+                             UC_ARM_REG_R3):
+                machine.reg_write(register, 0)
+            for register, value in zip((UC_ARM_REG_R0, UC_ARM_REG_R1,
+                                        UC_ARM_REG_R2, UC_ARM_REG_R3), args):
+                machine.reg_write(register, value)
+            machine.reg_write(UC_ARM_REG_SP, stack)
+            machine.reg_write(UC_ARM_REG_FP, frame)
+            machine.reg_write(UC_ARM_REG_LR, stop)
+            if fragment:
+                machine.reg_write(UC_ARM_REG_R4, factory)
+                machine.reg_write(UC_ARM_REG_R5, 0)
+                machine.reg_write(UC_ARM_REG_SL, 0)
+            machine.emu_start(start, stop + 4, count=5000)
+            expected = 0x52F514A8 if fragment else stop
+            require(machine.reg_read(UC_ARM_REG_PC) == expected,
+                    "registered-volume execution return")
+            return machine.reg_read(UC_ARM_REG_R0)
+
+        run(0x532983C8, (descriptor,))
+        require(machine.mem_read(descriptor + 0x14, 1)[0] == 5,
+                "extra-drive descriptor kind")
+        run(0x52F51458, fragment=True)
+        record = records + 11 * 0x18
+        require(read_word(record) == descriptor, "extra-drive record descriptor")
+        require(machine.mem_read(record + 4, 1) == machine.mem_read(w_letter, 1),
+                "extra-drive record letter")
+        require(machine.mem_read(hidden_selector, 1) == machine.mem_read(record + 4, 1),
+                "hidden selector and registered volume")
+
+        claimed = run(0x52F450E0, (0, input_object, scaled_value))
+        require(claimed == 1, "registered-volume claim")
+        derived = scaled_value >> 9
+        require(read_word(descriptor + 0x18) == derived,
+                "registered-volume derived value")
+        require(read_word(descriptor + 0x24) == input_object,
+                "registered-volume object value")
+        require(read_word(descriptor + 0x28) == scaled_value,
+                "registered-volume scaled value")
+
+        run(0x52F4FD70, (file_system, hidden_selector))
+        selected = read_word(route_table + 11 * 4)
+        require(selected == fat_backend, "claimed extra-drive FAT route")
+        run(0x53298428, (descriptor,))
+        run(0x52F4FD70, (file_system, hidden_selector))
+        released = read_word(route_table + 11 * 4)
+        require(released == fat_backend, "released extra-drive FAT route")
+        return derived, selected, released
+
+    for value in (0, 0x12300000, 0xFFFFFFFF):
+        cases.append(execute(value))
+    maximum_derived = 0xFFFFFFFF >> 9
+    require(maximum_derived < exfat_threshold, "extra-drive route bound")
+    require(all(row[1:] == (fat_backend, fat_backend) for row in cases),
+            "extra-drive backend selection cases")
+    return {
+        "executed_claim_values": len(cases),
+        "factory_record_index": 11,
+        "provider_slot_index": 5,
+        "descriptor_kind": 5,
+        "factory_registration_and_claim_use_same_descriptor": True,
+        "hidden_selector_matches_registered_record": True,
+        "maximum_claim_derived_value": maximum_derived,
+        "exfat_selector_threshold": exfat_threshold,
+        "all_u32_claim_values_below_exfat_threshold": True,
+        "claimed_and_released_backend": "FatFileSystem",
+        "scope": (
+            "Original descriptor constructor, factory registration slice, provider getter, "
+            "claim/release helpers and FileSystem selector. The selector text is omitted; "
+            "physical medium, mount success and on-camera behavior remain unverified."
+        ),
+    }
+
+
 def verify(decoded):
     rtos = namespace._rtos(decoded)
     rows = namespace._path_rows(rtos)
@@ -862,6 +1005,7 @@ def verify(decoded):
         "extra_drive_cleanup_lifecycle_probe": probe_extra_drive_cleanup_lifecycle(rtos),
         "extra_drive_service_binding_probe": probe_extra_drive_service_binding(rtos),
         "extra_drive_manager_transition_probe": probe_extra_drive_manager_transitions(rtos),
+        "extra_drive_registered_volume_probe": probe_extra_drive_registered_volume_binding(rtos),
         "scope": (
             "Counts, direct A32 reference forms and modeled argument flow only. Interior references "
             "are independently terminated tail tokens, not references to whole path templates. "
@@ -919,6 +1063,23 @@ def verify(decoded):
     require(result["extra_drive_manager_transition_probe"][
         "prepare_active_backend_sequence"] == ["backend_28", "backend_80", "backend_24"],
             "extra-drive active prepare sequence")
+    require(result["extra_drive_registered_volume_probe"] == {
+        "executed_claim_values": 3,
+        "factory_record_index": 11,
+        "provider_slot_index": 5,
+        "descriptor_kind": 5,
+        "factory_registration_and_claim_use_same_descriptor": True,
+        "hidden_selector_matches_registered_record": True,
+        "maximum_claim_derived_value": 0x7FFFFF,
+        "exfat_selector_threshold": 0x0403FFFF,
+        "all_u32_claim_values_below_exfat_threshold": True,
+        "claimed_and_released_backend": "FatFileSystem",
+        "scope": (
+            "Original descriptor constructor, factory registration slice, provider getter, "
+            "claim/release helpers and FileSystem selector. The selector text is omitted; "
+            "physical medium, mount success and on-camera behavior remain unverified."
+        ),
+    }, "extra-drive registered volume binding")
     return result
 
 

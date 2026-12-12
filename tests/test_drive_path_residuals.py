@@ -113,6 +113,51 @@ class DrivePathResidualEvidence(unittest.TestCase):
                          ["backend_28", "backend_80", "backend_24"])
         self.assertTrue(transitions["cleanup_success_clears_active_table_entry"])
 
+        registered = self.data["extra_drive_registered_volume_probe"]
+        self.assertEqual(registered["executed_claim_values"], 3)
+        self.assertEqual(registered["factory_record_index"], 11)
+        self.assertEqual(registered["provider_slot_index"], 5)
+        self.assertEqual(registered["descriptor_kind"], 5)
+        self.assertTrue(registered["factory_registration_and_claim_use_same_descriptor"])
+        self.assertTrue(registered["hidden_selector_matches_registered_record"])
+        self.assertEqual(registered["maximum_claim_derived_value"], 0x7FFFFF)
+        self.assertEqual(registered["exfat_selector_threshold"], 0x0403FFFF)
+        self.assertLess(registered["maximum_claim_derived_value"],
+                        registered["exfat_selector_threshold"])
+        self.assertTrue(registered["all_u32_claim_values_below_exfat_threshold"])
+        self.assertEqual(registered["claimed_and_released_backend"], "FatFileSystem")
+
+    def test_registered_volume_matches_independent_update_records(self):
+        volume = json.loads(
+            (ROOT / "analysis" / "update-volume-path-checks.json").read_text(
+                encoding="utf-8")
+        )
+        registration = next(
+            row for row in volume["results"]
+            if row["group"] == "factory-entry-to-volume-registration"
+        )["observed"]
+        registered = self.data["extra_drive_registered_volume_probe"]
+        self.assertEqual(registration["capacity"], 12)
+        self.assertEqual(registration["letters"][-1:], "W")
+        self.assertEqual(registration["provider_indices"][-1],
+                         registered["provider_slot_index"])
+        self.assertEqual(len(registration["letters"]) - 1,
+                         registered["factory_record_index"])
+
+        interface = json.loads(
+            (ROOT / "analysis" / "update-file-interface-checks.json").read_text(
+                encoding="utf-8")
+        )
+        selector_inputs = {
+            (row["inputs"]["descriptor_byte14"],
+             row["inputs"]["descriptor_word18"])
+            for row in interface["results"]
+            if row["group"] == "backend-numeric-selector"
+        }
+        boundary = registered["exfat_selector_threshold"]
+        self.assertIn((0, boundary), selector_inputs)
+        self.assertIn((0, boundary + 1), selector_inputs)
+
 
 if __name__ == "__main__":
     unittest.main()
