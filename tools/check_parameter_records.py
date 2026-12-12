@@ -128,10 +128,22 @@ def _arm(decoded, dram, drives):
 
 
 def _m0(blob, header):
-    from unicorn import (Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE,
-                         UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE)
-    from unicorn.arm_const import (UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_LR,
-                                   UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2)
+    from unicorn import (
+        UC_ARCH_ARM,
+        UC_HOOK_CODE,
+        UC_HOOK_MEM_READ,
+        UC_HOOK_MEM_WRITE,
+        UC_MODE_THUMB,
+        Uc,
+    )
+    from unicorn.arm_const import (
+        UC_ARM_REG_LR,
+        UC_ARM_REG_PC,
+        UC_ARM_REG_R0,
+        UC_ARM_REG_R1,
+        UC_ARM_REG_R2,
+        UC_ARM_REG_SP,
+    )
     u = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
     for start, size in ((0x3FFE0000, 0x20000), (0x10000000, 0x10000),
                         (0x58820000, 0x40000), (0x4D020000, 0x2000), (HEADER, 0x1000)):

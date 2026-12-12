@@ -8,7 +8,6 @@ import gc
 from hashlib import sha256
 from struct import unpack
 
-
 ON_SET = 0x52EDE598
 SNAPSHOT = 0x52D3B368
 SELECT = 0x53127B28

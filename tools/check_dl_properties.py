@@ -25,8 +25,8 @@ def require(ok, label):
 
 
 def verify(decoded: bytes, *, capture=None) -> dict:
-    import k3iii_tuning_emulator as fw
     import check_dsp_scores as scores
+    import k3iii_tuning_emulator as fw
 
     rtos = decoded[fw.RTOS_OFFSET:fw.RTOS_OFFSET + fw.RTOS_SIZE]
     require(sha256(rtos).hexdigest() == fw.RTOS_SHA256, "expected K-3 III 2.20 RTOS")

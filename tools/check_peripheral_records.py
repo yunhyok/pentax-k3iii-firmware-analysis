@@ -62,9 +62,15 @@ def expand(data, expected):
 
 
 def startup(image, offset, init, runtime, end):
-    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE
-    from unicorn.arm_const import (UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_LR,
-                                   UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2)
+    from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
+    from unicorn.arm_const import (
+        UC_ARM_REG_LR,
+        UC_ARM_REG_PC,
+        UC_ARM_REG_R0,
+        UC_ARM_REG_R1,
+        UC_ARM_REG_R2,
+        UC_ARM_REG_SP,
+    )
 
     # Inspect the observed words through the last nonzero slot at +0x270.
     words = unpack_from("<157I", image, offset)
@@ -127,8 +133,8 @@ def startup(image, offset, init, runtime, end):
 
 
 def handoff(image):
-    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS
-    from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_LR
+    from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
+    from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC
 
     em = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
     em.mem_map(0, len(image))
@@ -146,7 +152,7 @@ def handoff(image):
 
 def sric_labels(image):
     # Execute the original PC-relative argument setup only, without logging.
-    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS
+    from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
     from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_R0
     em = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
     em.mem_map(0, len(image))

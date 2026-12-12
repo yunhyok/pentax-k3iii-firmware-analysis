@@ -12,7 +12,6 @@ from itertools import product
 from math import nextafter
 from struct import pack, unpack_from
 
-
 FORWARD = 0x5302C5F0
 DECIDE = 0x5312C15C
 LATE = 0x5312C04C

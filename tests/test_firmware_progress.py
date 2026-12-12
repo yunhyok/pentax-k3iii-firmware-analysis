@@ -1,10 +1,11 @@
 """Consistency checks for the public record. Does not read or execute firmware."""
-from collections import Counter
 import json
 import math
-from pathlib import Path
 import struct
 import unittest
+from collections import Counter
+from itertools import pairwise
+from pathlib import Path
 
 from tools import check_dl_decision as scene
 from tools import check_firmware_progress as work
@@ -62,6 +63,20 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(af["center_state"]["150"], [1, 4])
         self.assertEqual(af["center_state"]["151"], [0, 0])
 
+    def test_candidate_handoff(self):
+        result = self.data["af"]["handoff"]
+        cases = result["cases"]
+        self.assertEqual(len(cases), 13)
+        for row in cases.values():
+            self.assertEqual(row["saved"], row["pair"][0])
+            self.assertEqual(row["selected_reads"], int(row["saved"] != 208))
+        self.assertEqual(result["disabled_in_order"], [12, 26, 40])
+        for field, ids in (("reliability", [26, 40, 208]), ("execution", [26, 40, 10])):
+            self.assertEqual([cases[f"{field}_off_{n}"]["saved"] for n in (1, 2, 3)], ids)
+        self.assertEqual([cases[key]["signed_value"] for key in (
+            "distinct_both", "distinct_bird", "negative_both", "negative_bird", "empty"
+        )], [70, 30, -70, -70, 0])
+
     def test_decision_boundaries(self):
         d = self.data["decision"]
         self.assertEqual(d["cases"], 818)
@@ -108,7 +123,7 @@ class ProgressTests(unittest.TestCase):
         drive = self.data["parameters"]["FDRVPARA"]
         v = drive["volumes"]
         self.assertEqual("".join(r["drive"] for r in v), "JABEFGHR")
-        for left, right in zip(v, v[1:]):
+        for left, right in pairwise(v):
             self.assertEqual(left["start_sector"] + left["sectors"], right["start_sector"])
         self.assertEqual(v[1]["start_sector"], drive["partpara_end_sector_exclusive"])
         self.assertEqual(drive["partpara_start_sector"], 0x600)

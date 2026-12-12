@@ -263,5 +263,110 @@ def verify(decoded: bytes, *, maps=None) -> dict:
     rejected = run_caller(3, True, False)
     _require(rejected["provisional"] == [12, 26] and rejected["pair"] == [208, 208], "post-selection gate")
     result["mode0_caller"]["p104_51_b100_76_rejected"] = rejected
+    # This second series starts at the caller, with the same AE/PAF buffers.
+    # The earlier monitors apply only inside run_caller.
+    for pc in (0x52CE4DC0, 0x52CE0F54, 0x52CE7CFC):
+        del e.watch[pc]
+    # Use the real per-candidate accessors and a synthetic record bank.
+    for a in (0x52CA78CC, 0x52CA9CD4, 0x52CAA160):
+        del e.stubs[a]
+    for address, label in ((0x53888B78, b"IsExeAfOperation"), (0x53888770, b"IsReliabilityOkStore"),
+                           (0x53889034, b"GetSignDefocusStore")):
+        _require(e.read(address, len(label)+1) == label + b"\0", "PAF accessor label")
+    _require([table[i] for i in (12, 26, 40)] == [104, 104, 104], "shared centre")
+    # Stream 1 is bank + 0x28 + 4*id. Slot 2 reads the reliability byte
+    # at 0x371+2*0x244, and the signed value at 0xa08+2*0x24.
+    bank = e.alloc(0x700)
+    e.w32(0x545E3D88, bank)
+    records = [e.alloc(0xB00) for _ in range(207)]
+    for i, rec in enumerate(records):
+        e.w32(bank + 0x28 + 4*i, rec)
+        e.w8(rec + 4, 1)
+        e.w8(rec + 0x7F9, 1)
+        e.w32(rec + 0xA50, 10)
+    summary, flow, filters, acc = (e.alloc(0x100) for _ in range(4))
+    e.w32(bank + 0x6A0, summary)
+    e.w32(bank + 0x6A8, flow)
+    e.w32(bank + 0x6B0, acc)
+    e.w32(0x545F6660, flow)
+    e.w32(flow + 0x18, filters)
+    e.w32(filters + 8, bank)
+    e.w32(acc + 0x2C, bank)
+    obj2 = e.alloc(0x1000)
+    e.w32(0x545E1F24, obj2)
+    # Fix history and service flags, and use a unit scale (256/256).
+    # No lens, real unit calibration, or AF mode identification is assumed.
+    e.stubs.update({0x52CAADF0: 0, 0x52CDD454: 0, 0x52CD9684: 0, 0x52CDD440: 0,
+                    0x52CDD3F0: 256, 0x52CD96D8: 0})
+    # Enter just before the real call to 0x52ce76e8. Supply the caller's
+    # local frame and register state. Stop after 0x52ca6e94 stores the ID.
+    fr = e.alloc(0x400) + 0x380
+
+    def enter(cpu):
+        cpu.u.reg_write(cpu._reg.UC_ARM_REG_R4, 0x545E3D88)
+        cpu.u.reg_write(cpu._reg.UC_ARM_REG_R5, obj2)
+        cpu.u.reg_write(cpu._reg.UC_ARM_REG_R11, fr)
+
+    e.watch[0x52CC2D00] = enter
+    e.watch[0x52CC2D80] = stop
+
+    def signed(v):
+        return v - (1 << 32) if v & (1 << 31) else v
+
+    evidence = {}
+    lookups = []
+    e.watch[0x52CAA160] = lambda c: lookups.append((c.reg("lr"), c.reg("r1"), c.reg("r2"), c.reg("r3")))
+
+    def follow(label, frame, expected, value):
+        e.stubs[0x52CAAD0C] = stamps[frame] + 1
+        e.u.mem_write(obj2, bytes(0x1000))
+        e.u.mem_write(obj2 + 0x1C5, bytes([208, 208]))
+        e.u.mem_write(report, bytes(0x300))
+        e.w8(summary + 0xD, 255)
+        e.w8(flow + 0x35, 255)
+        e.w8(fr - 0x35, 255)
+        e.w32(fr - 0x34, 123456)
+        lookups.clear()
+        e.call(0x52CC2D00, limit=650000)
+        first = expected[0]
+        actual = list(e.read(report + 0x26A, 2))
+        _require(actual == expected, label + " pair")
+        _require(first == e.r8(fr - 0x35) == e.r8(summary + 0xD), label + " saved ID")
+        _require(e.r8(flow + 0x35) == (first if first != 208 else 255), label + " history ID")
+        reads = [item[1:] for item in lookups if item[0] == 0x52CC2D38]
+        _require(reads == ([(first, 1, 2)] if first != 208 else []), label + " selected read")
+        _require(signed(e.r32(fr - 0x34)) == signed(e.reg("r7")) == value, label + " defocus")
+        evidence[label] = {"pair": actual, "saved": e.r8(summary + 0xD),
+                           "signed_value": signed(e.reg("r7")), "selected_reads": len(reads)}
+
+    follow("empty", 2, [208, 208], 0)
+    follow("both", 3, [12, 26], 10)
+    follow("bird", 4, [10, 38], 10)
+    for field, name, expected in (
+        (0x7F9, "reliability", ([26, 40], [40, 12], [208, 208])),
+        (4, "execution", ([26, 40], [40, 208], [10, 38])),
+    ):
+        # Disable the same three IDs cumulatively, restoring them between sweeps.
+        for n, i in enumerate((12, 26, 40)):
+            e.w8(records[i] + field, 0)
+            follow(f"{name}_off_{n+1}", 3, expected[n], 0 if expected[n][0] == 208 else 10)
+        for i in (12, 26, 40):
+            e.w8(records[i] + field, 1)
+    for i, delta in ((12, 70), (10, 30)):
+        e.w32(records[i] + 0xA50, delta)
+    follow("distinct_both", 3, [12, 26], 70)
+    follow("distinct_bird", 4, [10, 38], 30)
+    for rec in records:
+        e.w32(rec + 0xA50, (-70) & 0xFFFFFFFF)
+    follow("negative_both", 3, [12, 26], -70)
+    follow("negative_bird", 4, [10, 38], -70)
+    result["handoff"] = {
+        "start": "0x52cc2d00", "stop_before": "0x52cc2d80",
+        "stream": 1, "slot": 2, "record_fields": {"execution": "0x4", "reliability": "0x7f9",
+                                                  "signed_defocus": "0xa50"},
+        "disabled_in_order": [12, 26, 40], "grid_index": 104, "cases": evidence,
+        "scope": "Synthetic candidate records, no history, fixed scale and flags. Original ARM "
+                 "accessors, selection and consumer slice. No hardware units or final motor action.",
+    }
     _require(not e.asserts and not e.bad_access, "asserts or memory")
     return result
