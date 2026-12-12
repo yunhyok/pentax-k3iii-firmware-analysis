@@ -343,12 +343,12 @@
 <p class="takeaway">같은 위치의 사람 점수만 51에서 50으로 낮추자 위상차 AF가 고른 내부 후보가 달라졌습니다. 별도로 계산한 여섯 점수는 렌즈 정보 등과 함께 장면 판정에 쓰입니다. 이 판정에 따라 커스텀 이미지 자동 선택의 색 계수가 바뀌었습니다.</p>
 <h4>두 맵이 AF 후보에 미치는 영향</h4>
 <p>합성 입력을 원본 ARM 후처리에 넣었습니다. 개발용 화면에서 확인한 사람·새 맵은 공통 속성에 저장한 뒤에도 각각 3,136바이트의 해시가 같았습니다. 같은 데이터를 측광 완료 처리에 넣고 AE 대기열 8칸을 거쳐 위상차 AF(PAF)가 읽는 것까지 대조했습니다. 원본 코드는 각 맵에서 가로 19개, 세로 11개 좌표를 골라 <strong>사람 50 초과, 새 75 초과, 새 50 초과</strong>에 해당하는 위치를 각각 기록합니다.</p>
-<figure class="diagram">
-<figcaption>19×11 격자에서 후보가 참조하는 위치 101개</figcaption>
+<figure class="diagram" id="af-points">
+<figcaption>AF 위치 101곳 중 선택 가능한 41곳과 양방향 후보가 있는 25곳</figcaption>
 <div class="dg-scroll">
 <svg class="dg" viewBox="0 0 800 385" role="img" aria-labelledby="dg-afmap-title dg-afmap-desc">
-<title id="dg-afmap-title">펌웨어의 AF 후보와 56×56 맵 좌표의 관계</title>
-<desc id="dg-afmap-desc">209개 좌표 중 101개가 후보 표에 있습니다. 위아래 끝 행을 제외한 아홉 행에 13개와 9개가 번갈아 나옵니다. 가운데 행의 100번과 104번은 사람 점수를 51에서 50으로 바꿔 비교한 위치입니다.</desc>
+<title id="dg-afmap-title">광학 뷰파인더 AF 영역과 56×56 맵 좌표의 관계</title>
+<desc id="dg-afmap-desc">가로 19칸, 세로 11칸 가운데 AF 영역이 있는 101곳을 표시했습니다. 선택 가능한 41곳은 7, 9, 9, 9, 7개씩 다섯 줄입니다. 가운데 다섯 열의 25곳에는 수평과 수직 후보가 모두 있습니다. 나머지 60곳은 작은 점으로 표시합니다.</desc>
 <text x="26" y="23" class="n mid">Y / X</text>
 <g class="mid">
 <text class="n" x="66" y="23">0</text><text class="n" x="103" y="23">2</text><text class="n" x="140" y="23">5</text><text class="n" x="177" y="23">8</text><text class="n" x="214" y="23">11</text><text class="n" x="251" y="23">15</text><text class="n" x="288" y="23">18</text><text class="n" x="325" y="23">21</text><text class="n" x="362" y="23">24</text><text class="n" x="399" y="23">28</text><text class="n" x="436" y="23">31</text><text class="n" x="473" y="23">34</text><text class="n" x="510" y="23">37</text><text class="n" x="547" y="23">40</text><text class="n" x="584" y="23">44</text><text class="n" x="621" y="23">47</text><text class="n" x="658" y="23">50</text><text class="n" x="695" y="23">53</text><text class="n" x="732" y="23">55</text>
@@ -357,17 +357,33 @@
 <rect x="46" y="32" width="707" height="312" rx="8" class="gf"/>
 <g stroke-linecap="round" fill="none">
 <path d="M66 48h.01 M103 48h.01 M140 48h.01 M177 48h.01 M214 48h.01 M251 48h.01 M288 48h.01 M325 48h.01 M362 48h.01 M399 48h.01 M436 48h.01 M473 48h.01 M510 48h.01 M547 48h.01 M584 48h.01 M621 48h.01 M658 48h.01 M695 48h.01 M732 48h.01 M66 76h.01 M140 76h.01 M214 76h.01 M584 76h.01 M658 76h.01 M732 76h.01 M66 104h.01 M140 104h.01 M214 104h.01 M288 104h.01 M362 104h.01 M436 104h.01 M510 104h.01 M584 104h.01 M658 104h.01 M732 104h.01 M66 132h.01 M140 132h.01 M214 132h.01 M584 132h.01 M658 132h.01 M732 132h.01 M66 160h.01 M140 160h.01 M214 160h.01 M288 160h.01 M362 160h.01 M436 160h.01 M510 160h.01 M584 160h.01 M658 160h.01 M732 160h.01 M66 188h.01 M140 188h.01 M214 188h.01 M584 188h.01 M658 188h.01 M732 188h.01 M66 216h.01 M140 216h.01 M214 216h.01 M288 216h.01 M362 216h.01 M436 216h.01 M510 216h.01 M584 216h.01 M658 216h.01 M732 216h.01 M66 244h.01 M140 244h.01 M214 244h.01 M584 244h.01 M658 244h.01 M732 244h.01 M66 272h.01 M140 272h.01 M214 272h.01 M288 272h.01 M362 272h.01 M436 272h.01 M510 272h.01 M584 272h.01 M658 272h.01 M732 272h.01 M66 300h.01 M140 300h.01 M214 300h.01 M584 300h.01 M658 300h.01 M732 300h.01 M66 328h.01 M103 328h.01 M140 328h.01 M177 328h.01 M214 328h.01 M251 328h.01 M288 328h.01 M325 328h.01 M362 328h.01 M399 328h.01 M436 328h.01 M473 328h.01 M510 328h.01 M547 328h.01 M584 328h.01 M621 328h.01 M658 328h.01 M695 328h.01 M732 328h.01" stroke="var(--muted)" stroke-width="4"/>
-<path d="M103 76h.01 M177 76h.01 M251 76h.01 M288 76h.01 M325 76h.01 M362 76h.01 M399 76h.01 M436 76h.01 M473 76h.01 M510 76h.01 M547 76h.01 M621 76h.01 M695 76h.01 M103 104h.01 M177 104h.01 M251 104h.01 M325 104h.01 M399 104h.01 M473 104h.01 M547 104h.01 M621 104h.01 M695 104h.01 M103 132h.01 M177 132h.01 M251 132h.01 M288 132h.01 M325 132h.01 M362 132h.01 M399 132h.01 M436 132h.01 M473 132h.01 M510 132h.01 M547 132h.01 M621 132h.01 M695 132h.01 M103 160h.01 M177 160h.01 M251 160h.01 M325 160h.01 M399 160h.01 M473 160h.01 M547 160h.01 M621 160h.01 M695 160h.01 M103 188h.01 M177 188h.01 M251 188h.01 M288 188h.01 M325 188h.01 M362 188h.01 M399 188h.01 M436 188h.01 M473 188h.01 M510 188h.01 M547 188h.01 M621 188h.01 M695 188h.01 M103 216h.01 M177 216h.01 M251 216h.01 M325 216h.01 M399 216h.01 M473 216h.01 M547 216h.01 M621 216h.01 M695 216h.01 M103 244h.01 M177 244h.01 M251 244h.01 M288 244h.01 M325 244h.01 M362 244h.01 M399 244h.01 M436 244h.01 M473 244h.01 M510 244h.01 M547 244h.01 M621 244h.01 M695 244h.01 M103 272h.01 M177 272h.01 M251 272h.01 M325 272h.01 M399 272h.01 M473 272h.01 M547 272h.01 M621 272h.01 M695 272h.01 M103 300h.01 M177 300h.01 M251 300h.01 M288 300h.01 M325 300h.01 M362 300h.01 M399 300h.01 M436 300h.01 M473 300h.01 M510 300h.01 M547 300h.01 M621 300h.01 M695 300h.01" stroke="var(--brand)" stroke-width="14"/>
-<circle cx="251" cy="188" r="11.5" stroke="var(--ink)" stroke-width="1.8"/>
-<circle cx="399" cy="188" r="11.5" stroke="var(--ink)" stroke-width="1.8"/>
+<path d="M103 76h.01 M103 104h.01 M103 160h.01 M103 216h.01 M103 272h.01 M103 300h.01 M177 104h.01 M177 160h.01 M177 216h.01 M177 272h.01 M251 104h.01 M251 160h.01 M251 216h.01 M251 272h.01 M288 76h.01 M288 132h.01 M288 188h.01 M288 244h.01 M288 300h.01 M325 104h.01 M325 160h.01 M325 216h.01 M325 272h.01 M362 76h.01 M362 132h.01 M362 188h.01 M362 244h.01 M362 300h.01 M399 104h.01 M399 160h.01 M399 216h.01 M399 272h.01 M436 76h.01 M436 132h.01 M436 188h.01 M436 244h.01 M436 300h.01 M473 104h.01 M473 160h.01 M473 216h.01 M473 272h.01 M510 76h.01 M510 132h.01 M510 188h.01 M510 244h.01 M510 300h.01 M547 104h.01 M547 160h.01 M547 216h.01 M547 272h.01 M621 104h.01 M621 160h.01 M621 216h.01 M621 272h.01 M695 76h.01 M695 104h.01 M695 160h.01 M695 216h.01 M695 272h.01 M695 300h.01" stroke="var(--brand)" stroke-width="10"/>
+<path d="M94 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M94 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M94 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M168 76a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M168 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M168 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M168 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M168 300a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M242 76a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M242 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M242 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M242 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M242 300a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M316 76a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M316 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M316 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M316 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M316 300a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M390 76a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M390 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M390 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M390 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M390 300a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M464 76a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M464 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M464 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M464 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M464 300a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M538 76a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M538 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M538 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M538 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M538 300a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M612 76a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M612 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M612 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M612 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M612 300a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M686 132a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M686 188a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M686 244a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" stroke="var(--brand)" stroke-width="2.5"/>
+<path d="M247 76h8 M251 72v8 M247 132h8 M251 128v8 M247 188h8 M251 184v8 M247 244h8 M251 240v8 M247 300h8 M251 296v8 M321 76h8 M325 72v8 M321 132h8 M325 128v8 M321 188h8 M325 184v8 M321 244h8 M325 240v8 M321 300h8 M325 296v8 M395 76h8 M399 72v8 M395 132h8 M399 128v8 M395 188h8 M399 184v8 M395 244h8 M399 240v8 M395 300h8 M399 296v8 M469 76h8 M473 72v8 M469 132h8 M473 128v8 M469 188h8 M473 184v8 M469 244h8 M473 240v8 M469 300h8 M473 296v8 M543 76h8 M547 72v8 M543 132h8 M547 128v8 M543 188h8 M547 184v8 M543 244h8 M547 240v8 M543 300h8 M547 296v8" stroke="var(--ink)" stroke-width="2.5"/>
+
+
 </g>
-<circle cx="67" cy="366" r="7" fill="var(--brand)"/><text x="83" y="371" class="s">후보 표가 참조하는 101개 위치</text>
-<circle cx="317" cy="366" r="2" fill="var(--muted)"/><text x="332" y="371" class="s">그 외 108개 위치</text>
-<circle cx="503" cy="366" r="10" fill="none" stroke="var(--ink)" stroke-width="1.8"/><text x="521" y="371" class="s">시험 위치 100번(새) · 104번(사람)</text>
+<circle cx="63" cy="365" r="5" fill="var(--brand)"/><text x="78" y="370" class="s">선택 범위 밖 60곳</text>
+<circle cx="282" cy="365" r="9" fill="none" stroke="var(--brand)" stroke-width="2.5"/><text x="300" y="370" class="s">선택 가능한 41곳</text>
+<circle cx="507" cy="365" r="9" fill="none" stroke="var(--brand)" stroke-width="2.5"/><path d="M503 365h8 M507 361v8" stroke="var(--ink)" stroke-width="2.5"/><text x="525" y="370" class="s">그중 수평·수직이 겹치는 25곳</text>
 </svg></div>
-<p>숫자는 56×56 맵에서 읽은 열과 행입니다. 간격은 읽기 쉽게 균등하게 표시했습니다. 원은 시험에서 바꾼 두 위치를 나타냅니다.</p>
+<p>숫자는 56×56 인식 맵의 열과 행 번호입니다. 좌표 간격은 읽기 쉽게 균등하게 표시했습니다. 회색 점 108곳은 위치 마스크에는 있으나 AF 후보가 직접 참조하지 않습니다.</p>
 </figure>
-<p>후보 207개가 가리키는 서로 다른 위치는 101개입니다. 가운데는 한 위치를 후보 9개가 공유합니다. <a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/03.html">리코의 SAFOX 13 사양</a>은 측거점 101개, 사용자가 선택할 수 있는 점 41개입니다. <a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/img/03-af-img-01.png">공개 배치도</a>와 비교하면 점이 있는 아홉 줄에 13개와 9개가 번갈아 놓인다는 점도 일치합니다. 각 후보 번호와 실제 센서 번호의 대응, 41개를 고르는 규칙은 아직 확인하지 못했습니다.</p>
+<p><strong>207개는 내부 후보 수, 101개는 AF 영역 수, 41개는 직접 선택할 수 있는 위치 수</strong>입니다. 중앙 한 곳에만 후보가 9개 있습니다. 위의 도표는 펌웨어에서 읽은 좌표와 선택 조건을 조합해 그렸습니다. <a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/feature/03.html">리코의 SAFOX 13 설명</a>도 101점, 사용자 선택 41점, 크로스 타입 25점으로 명시하며 장착 렌즈에 따라 선택할 수 있는 점 수가 달라진다고 설명합니다.</p>
+<p>광학 뷰파인더(OVF)에서 방향을 바꾸는 원본 코드를 두 가지 내부 설정에서 실행했습니다. 41개 위치마다 8방향씩 총 656건을 시험했습니다. 설정별로 256건은 이동했고 72건은 제자리에 남았습니다. 양쪽 모두 중앙에서 시작해 41곳 전부에 도달했습니다. 방향 이벤트는 직접 전달했으며 이후 알림과 LCD 표시는 확인하지 않았습니다.</p>
+<details class="evidence"><summary>101개 좌표와 수평·수직, F2.8 후보 분류를 검증한 방법</summary>
+<p>후보 번호를 바로 격자 번호로 바꾼 결과와, <code>0x52f12690</code>에서 영역 번호로 바꾼 뒤 <code>0x5389b1d0</code>을 거친 결과가 207건 전부 일치했습니다. OVF의 17×9칸도 정방향·역방향으로 변환했습니다. 101개 유효 위치는 열과 행에 각각 1을 더하면 19×11 격자의 동일 위치가 됩니다. 좌표 52개는 빈칸입니다.</p>
+<p>선택 마스크 <code>0x5366c2e4</code>가 허용한 위치는 영역 번호 0~40입니다. 별도의 변환 함수 <code>0x52f12774</code>는 이 41개를 그대로 유지합니다. 나머지 60개를 가로·세로의 좌표 차로 비교하면 56개는 한 칸, 4개는 두 칸 거리의 가장 가까운 선택점으로 대응했습니다. 동률 처리 규칙과 실제 센서 간격은 미확인입니다.</p>
+<div class="table-wrap"><table class="compact"><caption>점수 계산 직전까지 통과한 후보와 그 후보가 속한 고유 영역</caption>
+<thead><tr><th>필터 설정</th><th>후보 수</th><th>영역 수</th><th>관찰한 특성</th></tr></thead><tbody>
+<tr><th scope="row">제한 없음</th><td>207</td><td>101</td><td>공통 영역 25, 수평만 20, 수직만 56</td></tr>
+<tr><th scope="row">수평만</th><td>90</td><td>45</td><td>영역 0~24, 41~60</td></tr>
+<tr><th scope="row">수직만</th><td>117</td><td>81</td><td>영역 0~40, 61~100</td></tr>
+<tr><th scope="row">F2.8 후보 제외</th><td>192</td><td>101</td><td>15개 후보가 빠져도 101곳에 다른 후보가 남음</td></tr>
+</tbody></table></div>
+<p>표시 함수가 읽은 <code>horizontalOnly</code>, <code>verticalOnly</code>, <code>f28Disable</code> 설정과 <code>0x52cc3b08</code> 이후의 실제 분기를 연결했습니다. 영역 101개를 차례로 조회하면 이웃 영역에서 같은 후보를 다시 참조해 415회가 됩니다. 위 표는 중복을 제거한 값입니다. 수평과 수직의 교집합은 영역 0~24입니다. 방향은 펌웨어의 분류이며 물리적인 센서 선의 방향은 확인하지 않았습니다.</p>
+<p>F2.8로 분류된 15개 후보는 영역 9곳에 속합니다. 그중 직접 선택 범위에는 중앙 열의 7, 12, 17번만 들어갑니다. 이것으로 물리적인 F2.8 센서가 9개라고 판단할 수 없습니다. 렌즈별 활성 조건과 <code>f28Only</code>에서의 최종 순위는 별도 과제입니다.</p>
+</details>
 <div class="table-wrap"><table class="compact">
 <caption>다른 점수와 후보 유효성을 고정한 시험. 위치는 원본 맵에서 0부터 센 좌표입니다.</caption>
 <thead><tr><th>사람 (28, 28)</th><th>새 (15, 28)</th><th>후보 번호 두 개</th><th>후보가 참조한 격자 위치</th></tr></thead>
@@ -392,6 +408,13 @@
 <p>측광 완료 <code>0x52d8da54</code>에 이벤트 <code>0x04310001</code>을 주고 <code>0x52cd60e4</code>에서 대기열을 읽었습니다. <code>0x52ce4dc0</code>의 마스크, <code>0x52ce6ae8</code>의 후보별 상태, <code>0x52ce0f54</code>의 선택 결과를 대조했습니다. 좌표 표는 <code>0x5389b160</code>과 <code>0x5388f978</code>, 후보 대응표는 <code>0x5389b090</code>입니다. 후처리에서 넘긴 합성 맵으로 활성 위치가 각각 57·34·56개였습니다. 위 표의 단일 위치 시험은 이와 별개입니다.</p>
 <p>카메라의 서비스 응답과 큐 전달 시점은 모의 처리했습니다. 실제 사진의 인식 정확도, 촬영 모드별 활성 조건, 최종 합초점과 렌즈 이동, 별도의 조류 추적 기능 유무는 이 시험으로 결정할 수 없습니다.</p>
 </details>
+<h4 id="af-reliability">후보별 신뢰도와 고대비 판정</h4>
+<p>후보를 계산할지, 계산된 값을 신뢰할지, 대비가 높은지를 따로 판정합니다. 61·26·48·62·10비트로 구성된 마스크 5개의 비트를 모두 켜도 두 설정 바이트가 (1, 0)이면 135~196번을 제외한 145개만 실행 대상으로 남습니다. (0, 0)과 (1, 1)에서는 207개 전부가 남았습니다.</p>
+<details class="evidence"><summary>신뢰도 시험 42건과 두 결과를 합치는 경계 조건</summary>
+<p>길이 9인 합성 신호 두 개에서 각각 이웃 표본의 차이 절댓값을 더하고 두 합의 평균을 내림한 값을 D라고 두었습니다. 시험한 분기에서 신뢰도 지표는 <code>⌊64 × max(중앙 비용 − 3, 0) / D⌋</code>입니다. D가 0이면 65,535입니다. 중앙 비용은 별도 입력으로 주었습니다. 상관 탐색이 실제 신호에서 그 비용을 산출하는 과정은 미확인입니다.</p>
+<p>신뢰도 통과 상한은 기본 16이고, 연산 유형 6 또는 시험한 두 설정에서는 32, 엄격한 조건을 켜면 8이었습니다. D가 63과 64일 때 지표는 모두 16으로 기본 신뢰도 검사를 통과했습니다. 고대비 판정은 64일 때만 켜졌습니다. <code>0x52cc9bec</code>의 결과와 최종 후보 기록의 두 플래그를 대조했습니다.</p>
+<p>유형 7의 합성 경로에서는 −71과 10을 합쳐 −30을 기록했습니다. 별도의 재판정 경로 <code>0x52cd1d20</code>에서는 차이가 59·60일 때 두 값의 평균으로 덮어썼고, 61에서는 기존 값을 유지했습니다. 두 시험은 진입 조건이 다릅니다.</p>
+</details>
 <h4 id="af-handoff">선택한 후보에서 어떤 초점 오차값을 가져오는가</h4>
 <p>후보 207개에 각각 별도의 합성 기록을 배정하고 원본 코드가 직접 읽도록 했습니다. 12번의 부호 있는 디포커스값을 70, 10번의 값을 30으로 두었습니다. 새 맵을 고정하고 사람 점수만 51에서 50으로 낮추자, 선택 번호는 12에서 10으로, 다음 계산에 전달된 값은 <strong>70에서 30</strong>으로 바뀌었습니다. 모든 후보에 −70을 주면 두 경우 모두 부호가 유지됐습니다. 이 값의 물리 단위와 실제 렌즈 이동량은 미확인입니다.</p>
 <p>중앙 위치 104번을 공유하는 세 후보를 순서대로 제외해 보았습니다. 실행 여부를 끄는 시험과 신뢰도만 낮추는 시험에서 서로 다른 결과가 나옵니다. 아래 표에서 두 조건은 각각 처음 상태로 돌린 뒤 독립적으로 바꿨습니다.</p>
@@ -409,8 +432,38 @@
 <p>이번에는 <code>0x52cc2d00</code>부터 <code>0x52cc2d80</code> 직전까지 원본 코드를 실행했습니다. 호출 전의 레지스터와 스택 상태, 과거 프레임 조건을 고정하고 환산 배율은 1로 설정했습니다. 첫 후보가 208이 아니면 <code>0x52cc2d34</code>에서 해당 후보의 디포커스값을 읽습니다. <code>0x52cd21f4</code>와 <code>0x52ca6f74</code>를 거친 뒤 <code>0x52ca6e94</code>가 기록한 번호를 확인했습니다.</p>
 <p>시험 경로의 스트림 인수는 1, 슬롯 인수는 2입니다. 후보 레코드의 <code>+0x04</code>는 <code>IsExeAfOperation</code>, <code>+0x7f9</code>는 <code>IsReliabilityOkStore</code>, <code>+0xa50</code>은 <code>GetSignDefocusStore</code>에서 읽었습니다. 마지막 두 위치는 각각 <code>0x371 + 2 × 0x244</code>와 <code>0xa08 + 2 × 0x24</code>입니다. 이들 값을 만드는 물리 센서 처리 과정은 재현하지 않았습니다.</p>
 </details>
-<h4>여섯 점수에서 자동 색 설정까지</h4>
-<p><code>AutoPictureService</code>의 원본 판정과 독립 계산이 <strong>818건 모두 일치</strong>했습니다. 점수를 (1, 0, 0, 0, 0, 0)으로 고정한 상태에서 렌즈 정보 176바이트 중 <code>+0x32</code> 한 바이트를 7, 64, 112로 바꾸면 판정 코드는 차례로 5, 0, 2가 됩니다. 각 코드를 자동 선택에 넣으면 내추럴, 브라이트, 풍경이 선택됩니다. 이 값의 물리 단위와 점수별 학습 분류명은 모릅니다.</p>
+<h4 id="af-history">직전 후보와 같은 경우에만 디포커스 이력을 이어 씁니다</h4>
+<p>앞선 단일 입력 시험에서 배율을 1로 가정했습니다. 후속 시험에서는 원본 초기화 코드로 207개 후보의 배율을 채우고 이전 선택 번호를 다음 계산에 전달했습니다. <strong>직전과 같은 후보이고 새 값의 절댓값이 256 이하이며 이력이 있을 때</strong> 새 값과 이전 값 3개의 평균을 구합니다. 소수 부분은 0 방향으로 버립니다. 나머지 경우에는 새 값으로 네 칸을 모두 채웁니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>연산 유형 3으로 고정하고 후보를 12 → 10 → 12로 바꾼 합성 시험</caption>
+<thead><tr><th>후보</th><th>새 값</th><th>최근 값부터 네 칸</th><th>평균</th><th>환산값</th></tr></thead>
+<tbody>
+<tr><th scope="row">12</th><td>50</td><td>50, 50, 50, 50</td><td>50</td><td>80</td></tr>
+<tr><th scope="row">12</th><td>40</td><td>40, 50, 50, 50</td><td>47</td><td>75</td></tr>
+<tr><th scope="row">12</th><td>20</td><td>20, 40, 50, 50</td><td>40</td><td>64</td></tr>
+<tr><th scope="row">12</th><td>−8</td><td>−8, 20, 40, 50</td><td>25</td><td>40</td></tr>
+<tr><th scope="row">10</th><td>80</td><td>80, 80, 80, 80</td><td>80</td><td>132</td></tr>
+<tr><th scope="row">12</th><td>15</td><td>15, 15, 15, 15</td><td>15</td><td>24</td></tr>
+</tbody></table></div>
+<p>마지막 행에서 12번으로 돌아와도 과거의 12번 이력을 이어 쓰지 않았습니다. 미선택 값 208이 나오면 별도의 루프가 207개 기록의 이력을 전부 지웁니다. 각 기록에 0이 아닌 값을 채운 뒤 후보별 17바이트가 모두 0이 되는지 확인했습니다.</p>
+<details class="evidence"><summary>이전 후보 번호와 배율 환산 4,347건 대조</summary>
+<p><code>0x52cd5bfc</code>에서 직전 번호를 복사하고 <code>0x52cd8f48</code>에서 현재 후보와 대조합니다. 18회 동안 플래그 3,726개를 확인했습니다. <code>0x52ccf458</code>의 이력 갱신, <code>0x52ca7160</code>의 대표 기록 복사, <code>0x52cc3014</code>의 일괄 초기화도 실행했습니다. 각 코드 구간의 호출 순서와 입력은 시험 환경에서 지정했습니다.</p>
+<p>후보별 배율 SF는 18종입니다. 후보 12번은 317, 10번은 310입니다. <code>0x52cddc30</code>은 입력 절댓값에 유형 3이면 512, 시험한 유형 0과 7이면 256을 곱해 SF로 나눈 정수 몫을 32,767로 제한한 뒤 원래 부호를 붙였습니다. 207개 후보 × 3개 유형 × 입력 7개가 독립 계산과 일치했습니다. 환산값의 물리 단위 및 렌즈 구동량은 아직 모릅니다.</p>
+</details>
+<h4 id="lens-context">렌즈 정보가 장면 판정과 자동 색 설정에 미치는 영향</h4>
+<p>점수 여섯 개가 같아도 렌즈 정보에 따라 장면 판정이 달라집니다. 여섯 점수를 (1, 0, 1, 0, 0, 0)으로, 나머지 네 정수 입력을 모두 0으로 고정했습니다. 이 조건에서 렌즈 코드가 95mm에서 98mm에 해당하는 값으로 바뀌자 판정 코드가 4에서 0으로 바뀌었습니다. 자동 선택에 적용하면 각각 풍경과 브라이트입니다. 이 두 초점거리는 이번 시험의 입력 예시입니다. 다른 촬영 조건에서도 같은 지점에서 모드가 바뀐다고 단정할 수 없습니다.</p>
+<details class="evidence"><summary>기존 818건의 범위 정정과 렌즈 입력 284건의 대조</summary>
+<p>기존 <code>AutoPictureService</code> 판정 818건은 임의로 만든 내부 입력에서 독립 계산과 일치했습니다. 종전 예시에서 <code>+0x32</code>만 7, 64, 112로 바꿨지만 렌즈 통신 구조를 만드는 <code>0x5315f56c</code>를 실행해 보니 <code>+0x1f</code>도 함께 변했습니다. 따라서 종전 예시는 내부 분기 시험에만 해당합니다.</p>
+<p>통신 객체 <code>+0x40</code>의 한 바이트 p로부터 <code>+0x1e = p &amp; 7</code>, <code>+0x1f = p &gt;&gt; 3</code>, <code>+0x32 = p</code>가 만들어집니다. <code>+0x46</code>의 q는 <code>+0x20</code>과 <code>+0x38</code>에 들어갑니다. 두 값의 배치는 <a href="https://exiftool.org/TagNames/Pentax.html#LensData">ExifTool의 Pentax LensData</a>와도 부합합니다. p의 거리 단위는 미확인입니다.</p>
+<div class="table-wrap"><table class="compact"><caption>같은 점수로 원본 렌즈 정보 생성부터 메시지 0x62까지 대조한 5건</caption><thead><tr><th>p</th><th>q</th><th>초점거리</th><th>내부 비교값</th><th>판정 코드</th></tr></thead><tbody>
+<tr><td>87</td><td>65</td><td>40 mm</td><td>별도 분기</td><td>5</td></tr>
+<tr><td>81</td><td>65</td><td>40 mm</td><td>67</td><td>0</td></tr>
+<tr><td>82</td><td>65</td><td>40 mm</td><td>77</td><td>4</td></tr>
+<tr><td>82</td><td>153</td><td>95 mm</td><td>65</td><td>4</td></tr>
+<tr><td>82</td><td>157</td><td>98 mm</td><td>64</td><td>0</td></tr>
+</tbody></table></div>
+<p>렌즈 계열 3, 식별값 0으로 합성한 대조군입니다. 284건에는 p와 q를 같은 값으로 0부터 255까지 바꾼 시험, 렌즈 식별자별 예외 4종과 인접 조건, 배율 시험이 포함됩니다. 초점거리 보정표의 0~255 구간은 <code>⌊256 × log₂(max(1, 초점거리))⌋</code>와 일치했습니다. 이 범위 밖의 값과 여섯 점수의 분류명은 확인하지 않았습니다.</p>
+</details>
 <div class="table-wrap"><table class="compact">
 <caption>판정 코드별 커스텀 이미지 자동 선택 결과. 조정값은 중립 기준입니다.</caption>
 <thead><tr><th>판정 코드</th><th>커스텀 이미지</th><th>색상</th><th>콘트라스트</th></tr></thead>
@@ -459,6 +512,13 @@
 <tr><th scope="row">R</th><td>3,440,640</td><td>4,194,304</td><td>2048</td></tr>
 </tbody></table></div>
 <p>PARTPARA의 시작 섹터는 1,536입니다. 여기에 880,017,408바이트를 512로 나눈 1,718,784섹터를 더하면 1,720,320입니다. J의 끝 다음 섹터이자 A의 시작점과 정확히 같습니다. 앞의 1,536섹터까지 포함한 J 전체가 840 MiB입니다. 계산에 사용한 RTOS 함수는 <code>0x52ff2364</code>, <code>0x53298148</code>, <code>0x532981ec</code>입니다.</p>
+</details>
+<h4 id="sric-gyro">손떨림 보정 제어부가 자이로 필터값을 다시 사용하는 조건</h4>
+<p>RTOS와 SRIC 양쪽의 원본 코드에 같은 합성 데이터를 전달했습니다. SRIC가 <code>0x42</code>에 응답한 값 세 개를 RTOS가 저장했다가 <code>0x1e</code>로 돌려보내는 경로를 확인했습니다. 저장 길이가 16바이트이고 온도 입력의 정수 차이가 −5에서 +5까지인 경우 값 세 개를 유지했습니다. ±6 또는 길이 15·17바이트에서는 모두 0을 보냈습니다.</p>
+<details class="evidence"><summary>상태 비트와 SRIC 적용·재조회 시험</summary>
+<p>응답은 빅엔디언 32비트 값 세 개, 상태 1바이트, 0 세 바이트입니다. 상태 비트가 켜진 경우 RTOS는 세 값과 온도 입력 2번의 정수부를 저장했습니다. 표시 코드의 명칭은 <code>M100</code>입니다. 물리적인 센서 위치나 섭씨 단위는 확인하지 않았습니다.</p>
+<p>합성 입력 8종으로 확인한 SRIC 수신 경로는 세 값을 모두 임시 보관합니다. 시험한 적용 조건에서 하나라도 0이 아니면 첫 두 값을 갱신하고 세 번째는 기존 값을 유지했습니다. 그 뒤 두 값은 199를 곱해 부호 있는 32비트 범위로 제한됩니다. 응답을 다시 읽어 결과를 대조했습니다. 첫 두 값을 특정 회전축으로 해석할 근거는 부족합니다.</p>
+<p>SRIC 본문 상대 위치는 명령 분기 <code>0xbb20</code>, 응답 <code>0xcaf8</code>, 수신 <code>0xca26</code>, 적용 <code>0x12986</code>입니다. RTOS는 <code>0x52f36450</code>과 <code>0x52f363a4</code>에서 저장과 재사용을 처리합니다. 실제 전송선, 저장 장치, 온도 입력과 하드웨어 출력은 모의 처리했습니다.</p>
 </details>
 <p><a href="firmware-progress.json">통합 검증 결과</a> · <a href="#routes-reproduce">검증 명령</a> · <a href="https://github.com/yunhyok/pentax-k3iii-firmware-analysis/blob/main/analysis/firmware-progress.md">레코드별 미해석 항목과 다음 시험</a></p>
 
@@ -740,6 +800,7 @@ python decompile_sample.py .private/my-decode/decoded.bin register-write</code><
 <li><a href="dsp.json">DSP 등록표와 대조 기록</a> · <a href="../tools/check_dsp.py">전체 검증</a> · <a href="../tools/check_dsp_load.py">적재</a> · <a href="../tools/check_dsp_requests.py">영상 처리 요청</a></li>
 <li><a href="../tools/check_dsp_ai.py">딥러닝 요청</a> · <a href="../tools/check_dsp_tensors.py">계수 배열</a> · <a href="../tools/check_dsp_scores.py">후처리</a> · <a href="../tools/check_dsp_labels.py">사람·새 화면 대조</a></li>
 <li><a href="firmware-progress.json">후속 대조 기록</a> · <a href="../tools/check_firmware_progress.py">통합 검증</a> · <a href="../tools/check_dl_properties.py">공통 속성</a> · <a href="../tools/check_dl_af.py">AF 후보</a> · <a href="../tools/check_dl_decision.py">장면 판정</a> · <a href="../tools/check_dl_color.py">자동 색 설정</a> · <a href="../tools/check_parameter_records.py">메모리와 드라이브</a> · <a href="../tools/check_peripheral_records.py">보조 제어 프로그램</a></li>
+<li><a href="../tools/check_paf_points.py">OVF 좌표와 41점 조작</a> · <a href="../tools/check_paf_axes.py">수평·수직과 F2.8 분류</a> · <a href="../tools/check_paf_records.py">후보 기록과 신뢰도</a> · <a href="../tools/check_paf_history.py">디포커스 이력</a> · <a href="../tools/check_scene_context.py">렌즈 정보 생성</a> · <a href="../tools/check_sric_link.py">SRIC 필터값 교환</a></li>
 <li><a href="res-files.json">res-files.json</a> — RES 전체와 파일 36개의 위치·크기·해시, 체크섬, 에뮬레이션 결과</li>
 <li><a href="../tools/check_res_files.py">RES 구조 검사</a> · <a href="../tools/check_res_reader.py">ARM 파일 읽기 대조</a> · <a href="../tools/check_res_beeps.py">비프음 변환 대조</a></li>
 <li><a href="../inspect_firmware.py">inspect_firmware.py</a> — 압축 해제와 레코드 나누기</li>

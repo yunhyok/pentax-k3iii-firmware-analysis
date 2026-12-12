@@ -16,13 +16,19 @@ def analyze(decoded: bytes) -> dict:
     import check_dl_color
     import check_dl_decision
     import check_dl_properties
+    import check_paf_axes
+    import check_paf_history
+    import check_paf_points
+    import check_paf_records
     import check_parameter_records
     import check_peripheral_records
+    import check_scene_context
+    import check_sric_link
 
     maps = []
     props = check_dl_properties.verify(decoded, capture=maps)
     gc.collect()
-    af = check_dl_af.verify(decoded, maps=tuple(maps))
+    af = check_dl_af.verify(decoded, maps=tuple(maps), after_selection=check_paf_history.verify)
     diagnostic = json.loads((ROOT / "analysis/dsp.json").read_text(encoding="utf-8"))
     references = diagnostic["diagnostic_views"]["maps"]
     if ([m["label"] for m in references] != ["Person", "Bird"]
@@ -44,6 +50,16 @@ def analyze(decoded: bytes) -> dict:
     result = {"camera": "PENTAX K-3 Mark III", "version": "2.20", "decoded_bytes": len(decoded),
               "decoded_sha256": SHA, "properties": props, "af": af, "decision": decision,
               "color": color, "parameters": parameters, "peripherals": peripherals}
+    gc.collect()
+    result["paf_records"] = check_paf_records.verify(decoded)
+    gc.collect()
+    result["scene_context"] = check_scene_context.verify(decoded)
+    gc.collect()
+    result["sric_link"] = check_sric_link.verify(decoded)
+    gc.collect()
+    result["paf_points"] = check_paf_points.verify(decoded)
+    gc.collect()
+    result["paf_axes"] = check_paf_axes.verify(decoded)
     return json.loads(json.dumps(result, allow_nan=False))
 
 
@@ -56,7 +72,7 @@ def main():
     if args.compare:
         if result != json.loads(args.compare.read_text(encoding="utf-8")):
             raise SystemExit("Aggregate evidence differs")
-        print("K-3 III 2.20 property, AF, scene, colour and four auxiliary records matched")
+        print("K-3 III 2.20 evidence matched for all verified routes")
     else:
         print(json.dumps(result, indent=2))
 

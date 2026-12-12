@@ -23,6 +23,8 @@
 
 세 기종을 나란히 비교한 현황은 [세 기종 연구 본부](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/research-program.html)에 있습니다.
 
+**[101개 AF 영역과 41개 선택점](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-points)** — 광학 뷰파인더의 8방향 입력 656건과 수평·수직 양쪽이 겹치는 25곳을 확인했습니다. [디포커스 이력과 배율](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-history), [렌즈 정보와 장면 판정의 관계](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#lens-context), [SRIC의 자이로 필터값 재사용](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-gyro)도 원본 코드에 합성 입력을 넣어 대조했습니다.
+
 **[AF 후보와 장면별 색 설정](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#vision-routes)** — 원본 ARM 함수에서 사람 맵의 한 값을 51에서 50으로 바꾸자 첫 AF 후보가 12에서 10으로 바뀌었습니다. 207개 후보는 101개 위치를 참조합니다. 장면 판정 818건과 자동 선택 색 계수도 대조했습니다. 합성 시험이며 최종 합초와 실기 인식률은 미확인입니다.
 
 **[15개 레코드의 진행표와 후속 과제](analysis/firmware-progress.md)** — [DRAMPARA·FDRVPARA·SRIC·CPU 분석](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#aux-records)을 추가했습니다. [실측 기록](analysis/firmware-progress.json)과 [재현 도구](tools/check_firmware_progress.py)에서 확인할 수 있습니다.

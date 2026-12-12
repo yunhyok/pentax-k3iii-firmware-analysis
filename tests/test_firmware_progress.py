@@ -77,6 +77,102 @@ class ProgressTests(unittest.TestCase):
             "distinct_both", "distinct_bird", "negative_both", "negative_bird", "empty"
         )], [70, 30, -70, -70, 0])
 
+    def test_paf_points(self):
+        af = self.data["af"]
+        p = self.data["paf_points"]
+        self.assertEqual((p["blocks"], p["areas"]), (af["candidate_ids"], af["unique_grid_bits"]))
+        self.assertEqual(p["areas"] + p["unused_ovf_cells"], math.prod(p["ovf_shape_rows_columns"]))
+        self.assertEqual(p["selectable_by_row"], [7, 0, 9, 0, 9, 0, 9, 0, 7])
+        self.assertEqual(p["blocks_on_selectable_points"], 131)
+        self.assertEqual(p["reduction_squared_grid_distance"], {"0": 41, "1": 56, "4": 4})
+        self.assertEqual(p["center"], {"column": 8, "row": 4, "grid_bit": 104, "area": 12})
+        self.assertEqual(len(p["direction_events"]), 2)
+        for row in p["direction_events"]:
+            self.assertEqual((row["changed"], row["unchanged"], row["reachable"]), (256, 72, 41))
+        axes = self.data["paf_axes"]
+        counts = axes["filters"]
+        self.assertEqual(counts["all"], [415, 207, 101])
+        self.assertEqual(counts["horizontalOnly"], [172, 90, 45])
+        self.assertEqual(counts["verticalOnly"], [243, 117, 81])
+        self.assertEqual(counts["f28Disable"], [388, 192, 101])
+        self.assertEqual(counts["horizontalOnly"][2]+counts["verticalOnly"][2]-axes["both"], p["areas"])
+        self.assertEqual((axes["both"], axes["horizontal_alone"], axes["vertical_alone"]), (25, 20, 56))
+        self.assertEqual([v for v in axes["f28_areas"] if v < 41], [7, 12, 17])
+        self.assertEqual(sum(int(n)*count for n, count in axes["search_area_multiplicity"].items()), 415)
+
+    def test_paf_inputs(self):
+        r = self.data["paf_records"]
+        self.assertEqual(sum(r["execution"]["group_lengths"]), 207)
+        self.assertEqual(r["execution"]["all_set_by_f3_fa"], {"10": 145, "11": 207, "00": 207})
+        rel = r["reliability"]
+        for k, results in rel["ok"].items():
+            limit = 8 if k.startswith("strict") else 16 if k == "base" else 32
+            self.assertEqual(results, [int(x <= limit) for x in rel["metric"]])
+        self.assertEqual(rel["den_metric_high_ok"][2:4], [[63,16,0,1],[64,16,1,1]])
+        self.assertEqual(r["type7"]["signed_by_slot"], [-71, 10, -30])
+        self.assertEqual(r["recheck_diff_before_after"], [[59,-12,-41],[60,-11,-41],[61,-10,-10]])
+
+    def test_paf_history_and_scale(self):
+        from tools.check_paf_history import history, predictor
+
+        result = self.data["af"]["history"]
+        sf = result["sf_examples"]
+        self.assertEqual(sum(result["sf_histogram"].values()), 207)
+        self.assertEqual(sum(n for k,n in result["sf_histogram"].items() if int(k)<=125), 15)
+        self.assertEqual(result["predictor_comparisons"], 207*3*7)
+        self.assertEqual(result["flags_checked"], 207*len(result["cases"]))
+        self.assertEqual(result["cleared_nonempty_records"], 207)
+        prev_id, windows, counts = 208, {}, {}
+        for key, x, keep, kind, n, mean, predicted in result["cases"]:
+            self.assertEqual(keep, int(key==prev_id and key!=208))
+            prev_id = key
+            if key==208:
+                self.assertEqual((n,mean,predicted), (0,0,0))
+                windows.clear()
+                counts.clear()
+                continue
+            window, value = history(windows.get(key, []), x, keep)
+            self.assertEqual(value, mean)
+            self.assertEqual(value, math.trunc(sum(window)/4))
+            self.assertEqual(predictor(value, sf[str(key)], kind), predicted)
+            windows[key] = window
+            counts[key] = min(counts.get(key, 0)+1, 4) if keep and abs(x)<=256 else 1
+            self.assertEqual(n, counts[key])
+        self.assertEqual([v[-2] for v in result["cases"][:6]], [50,47,40,25,80,15])
+        for x in (-50000,50000):
+            self.assertEqual(predictor(x,120,3), 32767 if x>0 else -32767)
+
+    def test_lens_context(self):
+        from tools.check_scene_context import nominal
+
+        ctx = self.data["scene_context"]
+        self.assertEqual(ctx["cases"], {"producer": 284, "decision": 5})
+        self.assertEqual(sum(ctx["range_counts_family3"]), 256)
+        self.assertEqual([r[-1] for r in ctx["controls"]], [5,0,4,4,0])
+        self.assertEqual([r[2:] for r in ctx["controls"][-2:]], [[95,0,60,65,4],[98,0,60,64,0]])
+        for p, q, mm, first, second, delta, code in ctx["controls"]:
+            self.assertEqual(nominal(q), mm)
+            self.assertEqual(first, (p>>3)*5-50)
+            adjustment = int(256*math.log2(mm))
+            if delta is not None:
+                self.assertEqual(delta, (second+200)//2 - (10*adjustment >> 8))
+            pred, _ = scene.predict(ctx["synthetic"]["scores"], a=0, b=0, c=0, d=0,
+                                    meta_a=p>>3, meta_b=p, adjustment=adjustment)
+            self.assertEqual(code,pred)
+        for _,_,code,before,after in ctx["special"]:
+            self.assertEqual(before,nominal(code))
+            self.assertNotEqual(before,after)
+
+    def test_sric_filter(self):
+        link = self.data["sric_link"]
+        self.assertEqual(link["decoded_sha256"],work.SHA)
+        self.assertEqual((link["temperature"]["selector"],link["temperature"]["label"]), (2,"M100"))
+        self.assertTrue(link["readback_verified"])
+        self.assertEqual(link["triples"],8)
+        self.assertEqual(link["reuse"]["required_length"],16)
+        self.assertEqual(link["reuse"]["accepted_inclusive"],[-5,5])
+        self.assertEqual(link["scale_boundary"], ((1<<31)-1)//199)
+
     def test_decision_boundaries(self):
         d = self.data["decision"]
         self.assertEqual(d["cases"], 818)
