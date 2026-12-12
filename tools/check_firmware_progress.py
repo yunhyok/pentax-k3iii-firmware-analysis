@@ -12,11 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def analyze(decoded: bytes) -> dict:
     if hashlib.sha256(decoded).hexdigest() != SHA:
         raise ValueError("Expected uncompressed PENTAX K-3 III 2.20 payload")
+    import check_bootpara_header_map
     import check_dl_af
     import check_dl_color
     import check_dl_decision
     import check_dl_properties
     import check_drampara_channel_map
+    import check_drampara_phase_protocol
     import check_drampara_retry
     import check_paf_axes
     import check_paf_combine
@@ -68,7 +70,9 @@ def analyze(decoded: bytes) -> dict:
     result = {"camera": "PENTAX K-3 Mark III", "version": "2.20", "decoded_bytes": len(decoded),
               "decoded_sha256": SHA, "properties": props, "af": af, "decision": decision,
               "color": color, "parameters": parameters, "peripherals": peripherals,
+              "bootpara_header_map": check_bootpara_header_map.verify(decoded),
               "drampara_channel_map": check_drampara_channel_map.verify(decoded),
+              "drampara_phase_protocol": check_drampara_phase_protocol.verify(decoded),
               "drampara_retry": check_drampara_retry.verify(decoded),
               "storage_layout": check_volume_layout.verify(parameters),
               "sric_memory_layout": check_sric_memory_layout.verify(peripherals)}

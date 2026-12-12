@@ -4319,5 +4319,60 @@
     "third_call_failure_return": "0xffffffff",
     "third_result_discarded": true,
     "scope": "Original 41-word scatter and channel setup with actual DRAMPARA values and independent source markers. Only five-phase helper returns are substituted. Register names, phase meanings, hardware responses and live DDR training remain unverified."
+  },
+  "bootpara_header_map": {
+    "record_bytes": 72,
+    "record_words": 18,
+    "header_bytes": 632,
+    "constructor_probe_cases": 18,
+    "header_projected_word_indices_zero_based": [0, 1, 2, 3, 4],
+    "header_projected_offsets": ["0x0", "0x4", "0x8", "0xc", "0x10"],
+    "no_effect_on_constructor_word_indices_zero_based": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+    "no_effect_on_constructor_input_range": ["0x14", "0x47"],
+    "original_nonzero_words": [
+      {"word_index": 0, "offset": "0x0", "value": "0x10001"},
+      {"word_index": 1, "offset": "0x4", "value": "0x3ffe0300"},
+      {"word_index": 2, "offset": "0x8", "value": "0x3ffe0300"},
+      {"word_index": 4, "offset": "0x10", "value": "0x800"},
+      {"word_index": 14, "offset": "0x38", "value": "0x2"}
+    ],
+    "tail_nonzero_word_not_projected": {"word_index": 14, "offset": "0x38", "value": "0x2"},
+    "scope": "Original RTOS record dispatch and boot-header constructor. Each of 18 BOOTPARA words received an independent marker. This maps effects on the selected 632-byte constructor output only; other consumers, Boot ROM semantics, field units, allocator contents and the updater's separate size replacement remain outside this result."
+  },
+  "drampara_phase_protocol": {
+    "register_offset": "0x8c08",
+    "stage_field_bits": "6:4",
+    "request_bit": 0,
+    "error_bit": 8,
+    "commands": ["0x1", "0x11", "0x21", "0x31", "0x41"],
+    "success_statuses": ["0x0", "0x10", "0x20", "0x30", "0x40"],
+    "error_statuses": ["0x100", "0x110", "0x120", "0x130", "0x140"],
+    "command_store_pcs": ["0x3ffe3616", "0x3ffe362c", "0x3ffe3642", "0x3ffe3658", "0x3ffe366e"],
+    "success_read_pcs": ["0x3ffe3620", "0x3ffe3638", "0x3ffe364e", "0x3ffe3664", "0x3ffe367a"],
+    "error_read_pcs": ["0x3ffe361a", "0x3ffe3632", "0x3ffe3648", "0x3ffe365e", "0x3ffe3674"],
+    "completed_cases": 21,
+    "direct_success": {"return_value": "0x0", "status_reads": 5},
+    "stable_error_each_phase": [
+      {"phase": 0, "status_reads": 6}, {"phase": 1, "status_reads": 6},
+      {"phase": 2, "status_reads": 6}, {"phase": 3, "status_reads": 6},
+      {"phase": 4, "status_reads": 6}
+    ],
+    "transient_nonterminal_each_phase": [
+      {"phase": 0, "status_reads": 9}, {"phase": 1, "status_reads": 9},
+      {"phase": 2, "status_reads": 9}, {"phase": 3, "status_reads": 9},
+      {"phase": 4, "status_reads": 9}
+    ],
+    "error_on_first_sample_only": [
+      {"phase": 0, "status_reads": 7}, {"phase": 1, "status_reads": 7},
+      {"phase": 2, "status_reads": 7}, {"phase": 3, "status_reads": 7},
+      {"phase": 4, "status_reads": 7}
+    ],
+    "error_on_second_sample": [
+      {"phase": 0, "status_reads": 6}, {"phase": 1, "status_reads": 6},
+      {"phase": 2, "status_reads": 6}, {"phase": 3, "status_reads": 6},
+      {"phase": 4, "status_reads": 6}
+    ],
+    "persistent_command_echo": {"completed": false, "status_reads_before_bound": 331, "stop_pc": "0x3ffe361a"},
+    "scope": "Original M0 five-stage helper with synthetic status sequences in RAM-backed MMIO. Bit roles describe software command and comparison encoding only. Phase names, controller side effects, timing and live DDR training remain unverified."
   }
 }

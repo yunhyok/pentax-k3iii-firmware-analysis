@@ -33,11 +33,15 @@
 
 **[15개 레코드의 진행표와 후속 과제](analysis/firmware-progress.md)** — [DRAMPARA·FDRVPARA·SRIC·CPU 분석](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#aux-records)을 추가했습니다. [실측 기록](analysis/firmware-progress.json)과 [재현 도구](tools/check_firmware_progress.py)에서 확인할 수 있습니다.
 
+**[BOOTPARA의 부트 헤더 투영 범위](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#bootpara-header-map)** — 18워드에 독립 표식을 넣어 앞 5워드만 선택한 632바이트 생성 결과를 바꾸고, 원본의 <code>+0x38 = 2</code>를 포함한 뒤 13워드는 바꾸지 않음을 확인했습니다. 다른 소비자와 Boot ROM 의미는 미확인입니다.
+
 **[FDRVPARA 논리 주소 연속성](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#storage-layout)** — 8개 범위는 1 MiB 정렬로 0부터 3,728 MiB까지 이어집니다. 4 GiB와 비교한 나머지는 368 MiB이지만 실제 저장 장치 용량이나 물리 파티션 표를 뜻하지 않습니다. [공개 기록 전용 검증기](tools/check_volume_layout.py)는 펌웨어 원본 없이 재현할 수 있습니다.
 
 **[DRAMPARA 채널별 레지스터 대응](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#drampara-channels)** — 채널당 68워드 전부를 독립 표식으로 대조했습니다. 0~66번은 각각 한 곳, 67번은 9곳에 기록되며 두 채널은 기저 주소만 다릅니다. 레지스터 비트 의미와 실제 DRAM 타이밍은 미확인입니다.
 
 **[DRAMPARA 실패 재시도 값](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#drampara-retry)** — 첫 실패와 두 번째 실패 뒤 29~32번 워드의 네 레지스터가 채널·모드별 고정값으로 교체되는 경로를 원본 코드로 대조했습니다. 모드는 MMIO 입력의 bits 31:28이며, 세 번째 호출 결과는 성공이어도 채택되지 않습니다.
+
+**[DRAMPARA 5단계 상태 프로토콜](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#drampara-phase-protocol)** — bits 6:4가 단계, bit 0이 요청, bit 8이 오류인 소프트웨어 인코딩과 각 단계가 상태를 두 번 읽는 방식을 원본 M0 합성 실행 21건으로 대조했습니다. 물리적 단계 이름과 실기 DDR 훈련은 미확인입니다.
 
 **[SRIC 실행 이미지의 전환 조건](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-handoff)** — 첫 리셋부터 두 번째 프로그램 진입까지 실행하고 RAM 표지와 입력 비트의 영향을 구분했습니다. [자이로 필터 시험](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-samples)에서는 2,000번째 호출에 측정값과 보류값 중 무엇이 남는지 확인했습니다.
 

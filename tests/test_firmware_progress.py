@@ -341,6 +341,19 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((v[1]["start_sector"] - drive["partpara_start_sector"]) * 512,
                          drive["partpara_total_capacity_bytes"])
 
+    def test_bootpara_header_projection(self):
+        result = self.data["bootpara_header_map"]
+        self.assertEqual((result["record_bytes"], result["record_words"]), (72, 18))
+        self.assertEqual(result["header_bytes"], 632)
+        self.assertEqual(result["constructor_probe_cases"], 18)
+        self.assertEqual(result["header_projected_word_indices_zero_based"], list(range(5)))
+        self.assertEqual(result["header_projected_offsets"],
+                         ["0x0", "0x4", "0x8", "0xc", "0x10"])
+        self.assertEqual(result["no_effect_on_constructor_word_indices_zero_based"],
+                         list(range(5, 18)))
+        self.assertEqual(result["tail_nonzero_word_not_projected"],
+                         {"word_index": 14, "offset": "0x38", "value": "0x2"})
+
     def test_drampara_channel_register_map(self):
         mapping = self.data["drampara_channel_map"]
         rows = mapping["rows"]
@@ -406,6 +419,26 @@ class ProgressTests(unittest.TestCase):
                 self.assertEqual(len(channel[mode]["second_retry"]), 4)
                 self.assertNotEqual(channel[mode]["first_retry"],
                                     channel[mode]["second_retry"])
+
+    def test_drampara_phase_protocol(self):
+        result = self.data["drampara_phase_protocol"]
+        self.assertEqual(result["register_offset"], "0x8c08")
+        self.assertEqual(result["stage_field_bits"], "6:4")
+        self.assertEqual((result["request_bit"], result["error_bit"]), (0, 8))
+        self.assertEqual(result["commands"], [hex((stage << 4) | 1) for stage in range(5)])
+        self.assertEqual(result["success_statuses"], [hex(stage << 4) for stage in range(5)])
+        self.assertEqual(result["error_statuses"],
+                         [hex((stage << 4) | 0x100) for stage in range(5)])
+        self.assertEqual(result["completed_cases"], 21)
+        self.assertEqual(result["direct_success"], {"return_value": "0x0", "status_reads": 5})
+        for key, reads in (("stable_error_each_phase", 6),
+                           ("transient_nonterminal_each_phase", 9),
+                           ("error_on_first_sample_only", 7),
+                           ("error_on_second_sample", 6)):
+            self.assertEqual([row["phase"] for row in result[key]], list(range(5)))
+            self.assertEqual([row["status_reads"] for row in result[key]], [reads] * 5)
+        self.assertFalse(result["persistent_command_echo"]["completed"])
+        self.assertGreater(result["persistent_command_echo"]["status_reads_before_bound"], 100)
 
     def test_paf_signal_layout(self):
         d = self.data["paf_dispatch"]
