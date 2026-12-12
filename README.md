@@ -37,6 +37,8 @@
 
 **[DRAMPARA 채널별 레지스터 대응](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#drampara-channels)** — 채널당 68워드 전부를 독립 표식으로 대조했습니다. 0~66번은 각각 한 곳, 67번은 9곳에 기록되며 두 채널은 기저 주소만 다릅니다. 레지스터 비트 의미와 실제 DRAM 타이밍은 미확인입니다.
 
+**[DRAMPARA 실패 재시도 값](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#drampara-retry)** — 첫 실패와 두 번째 실패 뒤 29~32번 워드의 네 레지스터가 채널·모드별 고정값으로 교체되는 경로를 원본 코드로 대조했습니다. 모드는 MMIO 입력의 bits 31:28이며, 세 번째 호출 결과는 성공이어도 채택되지 않습니다.
+
 **[SRIC 실행 이미지의 전환 조건](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-handoff)** — 첫 리셋부터 두 번째 프로그램 진입까지 실행하고 RAM 표지와 입력 비트의 영향을 구분했습니다. [자이로 필터 시험](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-samples)에서는 2,000번째 호출에 측정값과 보류값 중 무엇이 남는지 확인했습니다.
 
 **[SRIC 응답의 셋째 워드](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-third)** — 앞 두 워드는 4표본 평균 함수와 보류값 적용 경로가 갱신하지만, 셋째 워드는 초기화 후 조사한 경로에서 보존되고 0x42 응답에서만 읽혔습니다. 직접 주소 참조와 선택 실행 경로의 결론이며 물리적 의미와 간접 작성 가능성은 미확인입니다.

@@ -4249,5 +4249,75 @@
       }
     ],
     "scope": "Original M0 setup with the ARM-built header, synthetic RAM registers and success responses. All 68 words per channel received independent markers; the 13 channel differences were also swapped one at a time. Register names, bit meanings, physical timing and live DRAM training remain unverified."
+  },
+  "drampara_retry": {
+    "source_word_indices_zero_based": [29, 30, 31, 32],
+    "register_offsets": ["0x100e4", "0x100e8", "0x100ec", "0x100f0"],
+    "channels": [
+      {
+        "channel": 0,
+        "base": "0x58820000",
+        "original_words_29_to_32": ["0x1420d2", "0x1410d1", "0x1430d3", "0x14f0df"],
+        "mode_not_3": {
+          "first_retry": ["0x189119", "0x188118", "0x18a11a", "0x194124"],
+          "second_retry": ["0x19d161", "0x19c160", "0x19d162", "0x1a516c"]
+        },
+        "mode_3": {
+          "first_retry": ["0x18a11a", "0x189119", "0x18b11b", "0x197127"],
+          "second_retry": ["0x19d162", "0x19c161", "0x19d163", "0x1a916f"]
+        }
+      },
+      {
+        "channel": 1,
+        "base": "0x58840000",
+        "original_words_29_to_32": ["0x1390c9", "0x1390c9", "0x13e0ce", "0x1380c8"],
+        "mode_not_3": {
+          "first_retry": ["0x17e10e", "0x17e10e", "0x183113", "0x17e10e"],
+          "second_retry": ["0x192156", "0x192156", "0x19615b", "0x192156"]
+        },
+        "mode_3": {
+          "first_retry": ["0x181111", "0x181111", "0x186116", "0x180110"],
+          "second_retry": ["0x194159", "0x194159", "0x19915e", "0x194158"]
+        }
+      }
+    ],
+    "non_three_mode_controls": [0, 1, 2, 4],
+    "original_code_cases": 26,
+    "static_literal_loads": 26,
+    "static_literal_unique_values": [
+      "0x17e10e", "0x180110", "0x181111", "0x183113", "0x186116", "0x188118",
+      "0x189119", "0x18a11a", "0x18b11b", "0x192156", "0x194124", "0x194158",
+      "0x194159", "0x19615b", "0x197127", "0x19915e", "0x19c160", "0x19c161",
+      "0x19d161", "0x19d162", "0x19d163", "0x1a516c", "0x1a916f"
+    ],
+    "retry_mode_source": {
+      "function": "0x3ffe4974",
+      "source_register": "0x4dff4000",
+      "source_read_pcs": ["0x3ffe497e", "0x3ffe4986"],
+      "retry_mode_destination": "0x3fff7454",
+      "retry_mode_source_bits": "31:28",
+      "low_six_bits_destination": "0x3fff7100",
+      "cases": [
+        {"input": "0x0", "low_six_bits": 0, "retry_mode": 0},
+        {"input": "0x1", "low_six_bits": 1, "retry_mode": 0},
+        {"input": "0x2", "low_six_bits": 2, "retry_mode": 0},
+        {"input": "0x3", "low_six_bits": 3, "retry_mode": 0},
+        {"input": "0x4", "low_six_bits": 4, "retry_mode": 0},
+        {"input": "0x5", "low_six_bits": 5, "retry_mode": 0},
+        {"input": "0x8", "low_six_bits": 8, "retry_mode": 0},
+        {"input": "0x9", "low_six_bits": 9, "retry_mode": 0},
+        {"input": "0x3f", "low_six_bits": 63, "retry_mode": 0},
+        {"input": "0x40", "low_six_bits": 0, "retry_mode": 0},
+        {"input": "0x30000000", "low_six_bits": 0, "retry_mode": 3},
+        {"input": "0x3000003f", "low_six_bits": 63, "retry_mode": 3},
+        {"input": "0xa0000003", "low_six_bits": 3, "retry_mode": 10},
+        {"input": "0xffffffff", "low_six_bits": 63, "retry_mode": 15}
+      ]
+    },
+    "first_retry_success_return": "0x0",
+    "third_call_success_return": "0xffffffff",
+    "third_call_failure_return": "0xffffffff",
+    "third_result_discarded": true,
+    "scope": "Original 41-word scatter and channel setup with actual DRAMPARA values and independent source markers. Only five-phase helper returns are substituted. Register names, phase meanings, hardware responses and live DDR training remain unverified."
   }
 }

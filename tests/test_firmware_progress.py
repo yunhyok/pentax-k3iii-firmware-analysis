@@ -373,6 +373,40 @@ class ProgressTests(unittest.TestCase):
                          list(range(0x354, 0x378, 4)))
         self.assertTrue(all(row["stores_per_channel"] == 1 for row in rows[:-1]))
 
+    def test_drampara_retry_replacements(self):
+        retry = self.data["drampara_retry"]
+        self.assertEqual(retry["source_word_indices_zero_based"], [29, 30, 31, 32])
+        self.assertEqual(retry["register_offsets"],
+                         ["0x100e4", "0x100e8", "0x100ec", "0x100f0"])
+        self.assertEqual(retry["non_three_mode_controls"], [0, 1, 2, 4])
+        self.assertEqual(retry["original_code_cases"], 26)
+        self.assertEqual(retry["static_literal_loads"], 26)
+        self.assertEqual(len(retry["static_literal_unique_values"]), 23)
+        source = retry["retry_mode_source"]
+        self.assertEqual(source["source_register"], "0x4dff4000")
+        self.assertEqual(source["retry_mode_source_bits"], "31:28")
+        self.assertEqual(source["retry_mode_destination"], "0x3fff7454")
+        self.assertEqual(source["low_six_bits_destination"], "0x3fff7100")
+        for row in source["cases"]:
+            value = int(row["input"], 16)
+            self.assertEqual(row["retry_mode"], value >> 28)
+            self.assertEqual(row["low_six_bits"], value & 0x3f)
+        self.assertTrue(retry["third_result_discarded"])
+        self.assertEqual(retry["first_retry_success_return"], "0x0")
+        self.assertEqual(retry["third_call_success_return"], "0xffffffff")
+        self.assertEqual(retry["third_call_failure_return"], "0xffffffff")
+        mapping = {row["word_index"]: row
+                   for row in self.data["drampara_channel_map"]["rows"]}
+        for channel in retry["channels"]:
+            self.assertEqual(channel["original_words_29_to_32"],
+                             [mapping[i]["values"][channel["channel"]] for i in range(29, 33)])
+            self.assertNotEqual(channel["mode_not_3"], channel["mode_3"])
+            for mode in ("mode_not_3", "mode_3"):
+                self.assertEqual(len(channel[mode]["first_retry"]), 4)
+                self.assertEqual(len(channel[mode]["second_retry"]), 4)
+                self.assertNotEqual(channel[mode]["first_retry"],
+                                    channel[mode]["second_retry"])
+
     def test_paf_signal_layout(self):
         d = self.data["paf_dispatch"]
         self.assertEqual(sorted(d["full_windows_in_address_order"]), list(range(180, 197)))
