@@ -463,7 +463,25 @@
 <p>이번에는 <code>0x52cc2d00</code>부터 <code>0x52cc2d80</code> 직전까지 원본 코드를 실행했습니다. 호출 전의 레지스터와 스택 상태, 과거 프레임 조건을 고정하고 환산 배율은 1로 설정했습니다. 첫 후보가 208이 아니면 <code>0x52cc2d34</code>에서 해당 후보의 디포커스값을 읽습니다. <code>0x52cd21f4</code>와 <code>0x52ca6f74</code>를 거친 뒤 <code>0x52ca6e94</code>가 기록한 번호를 확인했습니다.</p>
 <p>시험 경로의 스트림 인수는 1, 슬롯 인수는 2입니다. 후보 레코드의 <code>+0x04</code>는 <code>IsExeAfOperation</code>, <code>+0x7f9</code>는 <code>IsReliabilityOkStore</code>, <code>+0xa50</code>은 <code>GetSignDefocusStore</code>에서 읽었습니다. 마지막 두 위치는 각각 <code>0x371 + 2 × 0x244</code>와 <code>0xa08 + 2 × 0x24</code>입니다. 이들 값을 만드는 물리 센서 처리 과정은 재현하지 않았습니다.</p>
 </details>
-<h4 id="af-history">직전 후보와 같은 경우에만 디포커스 이력을 이어 씁니다</h4>
+<h4 id="af-fallback">대체 후보를 실제로 사용할 때만 순위 차이가 전달됩니다</h4>
+<p>앞선 시험의 채점 함수와 사람·새 인식 맵을 읽는 상위 함수를 함께 실행했습니다. 사람 점수 51, 새 점수 76에서 임시 선택은 12번과 26번입니다. <strong>12번이 검사를 통과하면 F2.8 우선 옵션을 켜도 12번을 유지합니다.</strong> 12번의 저역통과 필터 신뢰도 표시를 끄면 대체 후보를 다시 고릅니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>같은 인식 맵에서 12번의 필터 검사와 두 옵션만 바꾼 결과. 208은 빈칸을 의미합니다.</caption>
+<thead><tr><th>12번 필터 검사</th><th>옵션</th><th>대체 순위</th><th>기록된 번호</th><th>전달값</th></tr></thead>
+<tbody>
+<tr><th scope="row">통과</th><td>세 설정 모두</td><td>호출 안 함</td><td>12, 26</td><td>70</td></tr>
+<tr><th scope="row">실패</th><td>둘 다 끔</td><td>12, 26, 208</td><td>12, 208</td><td>70</td></tr>
+<tr><th scope="row">실패</th><td>F2.8 우선</td><td>26, 12, 208</td><td>26, 208</td><td>30</td></tr>
+<tr><th scope="row">실패</th><td>F2.8 우선과 제외</td><td>12, 208, 208</td><td>12, 208</td><td>70</td></tr>
+</tbody></table></div>
+<p>합성 기록에서 12번과 26번에 미리 넣은 디포커스값은 각각 70과 30입니다. 임시 후보가 없는 빈 맵에서도 대체 순위 함수를 호출했습니다. 반대로 사람 점수만 50으로 낮추고 10번과 38번이 유효한 경우에는 세 설정 모두 10번의 값 20을 읽었습니다. 12건 모두 출력 기록, 저장 번호와 다음 연산이 읽은 값을 대조했습니다.</p>
+<p>이 시험에서는 내부 모드 0, 환산 배율 1, 이력 비활성, 대체 검색 영역 12로 설정했습니다. <code>0x54523061</code>은 0으로 고정해 추가 재검사를 건너뜁니다. 앞서 13건을 대조할 때와 후보별 예측 유효 조건과 부호 있는 입력값이 다릅니다.</p>
+<h4 id="af-combine">내부 모드 1에서는 두 입력의 부호와 크기도 비교합니다</h4>
+<p>같은 후보 12번을 유지하고 두 입력 경로의 슬롯 2를 읽게 했습니다. <code>0x52cd21f4</code>에서 확인한 한 분기는 첫 입력의 절댓값이 기준값보다 크고 두 입력의 절댓값이 각각 51 이하이며 부호가 반대일 때 평균을 냅니다. 소수점 이하는 0 쪽으로 버립니다. 첫 경로의 고대비 표시가 켜지면 시험한 조건에서 저장값은 0으로 초기화됐습니다.</p>
+<p>기준값을 7로 둔 예에서 +40과 −15의 평균은 +12로 저장됩니다. 이어서 저장값 비교를 켜면 새 값이 −13일 때 출력은 0입니다. 새 값이 −39이면 저장값과의 차이가 51이라 평균 −13을 반환합니다. −40이면 차이가 52라 절댓값이 작은 +12를 반환합니다. 이 세 번의 비교에서 저장값은 계속 +12였습니다.</p>
+<details class="evidence"><summary>모드 1의 검증 범위와 제약</summary>
+<p><code>0x52cd2140</code>의 두 입력 비교 722건과 <code>0x52cd2058</code>의 저장값 비교 1,444건을 원본 상위 함수에서 실행했습니다. 비교 기준을 반환하는 <code>0x52cbbbcc</code>만 0 또는 7로 대체했습니다. 차이가 51 이하인 분기에서는 별도 설정으로 현재 값을 그대로 반환할 수도 있습니다. 모드 번호, 설정 바이트와 실제 카메라 메뉴의 대응은 아직 모릅니다.</p></details>
+<h4 id="af-history">내부 모드 0에서 같은 후보의 디포커스 이력을 이어 쓰는 조건</h4>
 <p>앞선 단일 입력 시험에서 배율을 1로 가정했습니다. 후속 시험에서는 원본 초기화 코드로 207개 후보의 배율을 채우고 이전 선택 번호를 다음 계산에 전달했습니다. <strong>직전과 같은 후보이고 새 값의 절댓값이 256 이하이며 이력이 있을 때</strong> 새 값과 이전 값 3개의 평균을 구합니다. 소수 부분은 0 방향으로 버립니다. 나머지 경우에는 새 값으로 네 칸을 모두 채웁니다.</p>
 <div class="table-wrap"><table class="compact">
 <caption>연산 유형 3으로 고정하고 후보를 12 → 10 → 12로 바꾼 합성 시험</caption>
@@ -831,6 +849,7 @@ python decompile_sample.py .private/my-decode/decoded.bin register-write</code><
 <li><a href="dsp.json">DSP 등록표와 대조 기록</a> · <a href="../tools/check_dsp.py">전체 검증</a> · <a href="../tools/check_dsp_load.py">적재</a> · <a href="../tools/check_dsp_requests.py">영상 처리 요청</a></li>
 <li><a href="../tools/check_dsp_ai.py">딥러닝 요청</a> · <a href="../tools/check_dsp_tensors.py">계수 배열</a> · <a href="../tools/check_dsp_scores.py">후처리</a> · <a href="../tools/check_dsp_labels.py">사람·새 화면 대조</a></li>
 <li><a href="firmware-progress.json">후속 대조 기록</a> · <a href="../tools/check_firmware_progress.py">통합 검증</a> · <a href="../tools/check_dl_properties.py">공통 속성</a> · <a href="../tools/check_dl_af.py">AF 후보</a> · <a href="../tools/check_dl_decision.py">장면 판정</a> · <a href="../tools/check_dl_color.py">자동 색 설정</a> · <a href="../tools/check_parameter_records.py">메모리와 드라이브</a> · <a href="../tools/check_peripheral_records.py">보조 제어 프로그램</a></li>
+<li><a href="../tools/check_paf_fallback.py">인식 맵에서 대체 후보 전달까지</a> · <a href="../tools/check_paf_combine.py">두 입력과 저장값 비교</a></li>
 <li><a href="../tools/check_paf_cost.py">위상차 탐색</a> · <a href="../tools/check_paf_refine.py">표본 사이의 보간</a> · <a href="../tools/check_paf_rank.py">원본 채점과 대체 후보 선택</a></li>
 <li><a href="../tools/check_paf_points.py">OVF 좌표와 41점 조작</a> · <a href="../tools/check_paf_axes.py">수평·수직과 F2.8 분류</a> · <a href="../tools/check_paf_records.py">후보 기록과 신뢰도</a> · <a href="../tools/check_paf_history.py">디포커스 이력</a> · <a href="../tools/check_scene_context.py">렌즈 정보 생성</a> · <a href="../tools/check_sric_link.py">SRIC 필터값 교환</a></li>
 <li><a href="res-files.json">res-files.json</a> — RES 전체와 파일 36개의 위치·크기·해시, 체크섬, 에뮬레이션 결과</li>

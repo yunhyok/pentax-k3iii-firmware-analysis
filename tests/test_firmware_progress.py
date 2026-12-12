@@ -217,6 +217,28 @@ class ProgressTests(unittest.TestCase):
             self.assertEqual(row["metric"], 64 * max(row["reliability_input"][1] - 3, 0) // row["den"])
             self.assertEqual((row["metric"], row["ok"]), (m, ok))
 
+    def test_paf_fallback_and_combination(self):
+        rows = self.data["paf_fallback"]["cases"]
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(len({(r["frame"], r["lpf12"], r["f28Only"], r["f28Disable"]) for r in rows}), 12)
+        for row in rows:
+            frame = row["frame"]
+            self.assertEqual(row["provisional"], {2: [208, 208], 3: [12, 26], 4: [10, 38]}[frame])
+            if frame == 2 or not row["lpf12"]:
+                k = 2 if row["f28Disable"] else row["f28Only"]
+                expected = self.data["paf_rank"]["control_off_on_on_disabled"][k]
+                self.assertEqual(row["ranked"], expected)
+                self.assertEqual(row["report"], [expected[0], 208])
+            else:
+                self.assertIsNone(row["ranked"])
+                self.assertEqual(row["report"], row["provisional"])
+            self.assertEqual(row["value"], {10: 20, 12: 70, 26: 30}[row["report"][0]])
+        mode = self.data["paf_combine"]
+        pairs = len(mode["grid"])**2 * len(mode["thresholds"])
+        self.assertEqual((mode["stream_cases"], mode["stored_cases"]), (pairs, 2 * pairs))
+        self.assertEqual(mode["example_output_and_store"], [[12, 12], [0, 12], [-13, 12], [12, 12]])
+        self.assertEqual(mode["high_contrast"], [40, 0])
+
     def test_decision_boundaries(self):
         d = self.data["decision"]
         self.assertEqual(d["cases"], 818)

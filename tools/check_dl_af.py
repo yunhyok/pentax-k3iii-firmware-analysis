@@ -16,7 +16,7 @@ def _require(ok, label):
         raise ValueError(f"DL/PAF check failed: {label}")
 
 
-def verify(decoded: bytes, *, maps=None, after_selection=None) -> dict:
+def verify(decoded: bytes, *, maps=None, after_selection=None, fallback=None) -> dict:
     rtos = decoded[fw.RTOS_OFFSET : fw.RTOS_OFFSET + fw.RTOS_SIZE]
     _require(sha256(rtos).hexdigest() == fw.RTOS_SHA256, "RTOS SHA-256")
     e = fw.Emulator(rtos)
@@ -368,6 +368,9 @@ def verify(decoded: bytes, *, maps=None, after_selection=None) -> dict:
         "scope": "Synthetic candidate records, no history, fixed scale and flags. Original ARM "
                  "accessors, selection and consumer slice. No hardware units or final motor action.",
     }
+    if fallback is not None:
+        _require(after_selection is None, "Use a fresh replay for the fallback sequence")
+        result["fallback"] = fallback(e, records, obj2, stamps, fr, report, summary, flow, lookups)
     if after_selection is not None:
         result["history"] = after_selection(e, bank, records, flow, filters, acc, obj2, stamps, fr, report, stop)
     _require(not e.asserts and not e.bad_access, "asserts or memory")

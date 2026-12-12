@@ -17,7 +17,9 @@ def analyze(decoded: bytes) -> dict:
     import check_dl_decision
     import check_dl_properties
     import check_paf_axes
+    import check_paf_combine
     import check_paf_cost
+    import check_paf_fallback
     import check_paf_history
     import check_paf_points
     import check_paf_rank
@@ -69,6 +71,10 @@ def analyze(decoded: bytes) -> dict:
     result["paf_refine"] = check_paf_refine.verify(decoded)
     gc.collect()
     result["paf_rank"] = check_paf_rank.verify(decoded)
+    gc.collect()
+    result["paf_fallback"] = check_dl_af.verify(decoded, fallback=check_paf_fallback.verify)["fallback"]
+    gc.collect()
+    result["paf_combine"] = check_paf_combine.verify(decoded)
     return json.loads(json.dumps(result, allow_nan=False))
 
 
