@@ -1,8 +1,8 @@
 """K-3 III 2.20. Match the named PAF filters to logical positions.
 
 The harness supplies initialized control objects, enumerates every area,
-and records candidates immediately before scoring. The score and subsequent
-ranking (including f28Only) are deliberately skipped. No physical sensor test.
+records pre-score candidates and tests f28Only priority with controlled
+scorer responses. No physical sensor test.
 """
 
 from collections import Counter
@@ -126,6 +126,107 @@ def verify(decoded: bytes) -> dict:
         require({i for a, i in accepted} == desired, "candidate set")
         detail[mode] = [len(accepted), len(desired), len({areas[i] for i in desired})]
 
+    # Hold the leader fixed at the gate, enumerate the 415 visits again.
+    del e.watch[0x52CC3BE4]
+
+    def gate(c):
+        reached.append((c.r8(frame - 0x5E), c.r8(out + 3), c.reg("r8")))
+        set_reg(c, "PC", 0x52CC3D3C)
+
+    e.watch[0x52CC3C28] = gate
+    e.stubs[0x52CC3078] = lambda c: 1
+    counts = []
+    for enabled in [0, 1]:
+        for lead in [208, 12, 26]:
+            reached = []
+            e.u.mem_write(options + 0xFBC, bytes([0, 0, 0, enabled]))
+            e.u.mem_write(out, bytes([lead, 208, 208, 208]))
+            e.call(0x52CC3B08, limit=220000)
+            require(
+                reached
+                == [
+                    (a, i, int(enabled and lead not in fast and i in fast))
+                    for a, i in baseline
+                    if not enabled or lead not in fast or i in fast
+                ],
+                "priority gate",
+            )
+            counts.append([enabled, lead, len(reached), sum(k for _, _, k in reached)])
+    del e.watch[0x52CC3C28]
+    del e.watch[0x52CC3B08]
+    del e.watch[0x52CC3D58]
+    # Now run 0x52cc39c4 through its own prologue and normal return. Select
+    # only the centre, stub three mode queries and the signed measurement,
+    # and inject scorer return values without changing the ranking code.
+    e.u.mem_write(order, pack("<HH", 12, 102))
+    e.w32(0x54522FBC + 4 * 12, order)
+    e.u.mem_write(0x54523060, bytes([0]))
+    for addr in (0x52CAACC4, 0x52CAAD24, 0x52CAAD60):
+        e.stubs[addr] = lambda c: 1
+    e.stubs[0x52CAA160] = lambda c: 0
+
+    def score(c):
+        i = c.reg("r1")
+        scored.append(i)
+        return ranks.get(i, 255)
+
+    e.stubs[0x52CC3078] = score
+    middle = [i for a, i in baseline if a == 12]
+    ordinary = [i for i in middle if i not in fast]
+    special = [i for i in middle if i in fast]
+    require(len(ordinary) == 6 and len(special) == 3, "center groups")
+    cases = 0
+    for normal in ordinary:
+        for high in special:
+            for r1 in [1, 2, 3, 4, 255]:
+                for r2 in [1, 2, 3, 4, 255]:
+                    ranks = {normal: r1, high: r2}
+                    for disable in (0, 1):
+                        scored = []
+                        e.u.mem_write(options + 0xFBC, bytes([0, 0, disable, 1]))
+                        e.call(0x52CC39C4, obj, out, limit=50000)
+                        require(
+                            scored == (ordinary if disable else middle), "scored IDs"
+                        )
+                        target = (
+                            high
+                            if r2 != 255 and not disable
+                            else normal
+                            if r1 != 255
+                            else 208
+                        )
+                        require(e.r8(out) == target, "centre priority")
+                        cases += 1
+    # Negative control. Here the F2.8 block has the worse numerical rank.
+    controls = []
+    ranks = {12: 1, 26: 4}
+    for enabled in (0, 1):
+        scored = []
+        e.u.mem_write(options + 0xFBC, bytes([0, 0, 0, enabled]))
+        e.call(0x52CC39C4, obj, out, limit=50000)
+        require(scored == middle, "control scored IDs")
+        controls.append(list(e.read(out, 3)))
+    require(controls == [[12, 26, 208], [26, 12, 208]], "flag reversal")
+    evidence = {
+        "entry": "0x52cc39c4",
+        "gate": "0x52cc3f28",
+        "gate_columns": [
+            "f28Only",
+            "fixed_leader",
+            "reached_comparison",
+            "priority_set",
+        ],
+        "gate_counts": counts,
+        "area": 12,
+        "ordinary": ordinary,
+        "f28": special,
+        "synthetic_ranks": [1, 2, 3, 4, 255],
+        "with_and_without_disable": cases,
+        "control_ranks": {"12": 1, "26": 4},
+        "control_slots_off_on": controls,
+        "scope": "Synthetic mode responses, scores and zero signed measurement. Position 12 only for the full ranker. A 255 score is skipped. 208 means unused.",
+    }
+
     ah, av, af = ({areas[i] for i in group} for group in (h, v, fast))
     require(ah & av == set(range(25)) and ah | av == set(range(101)), "two directions")
     require(ah == set(range(25)) | set(range(41, 61)), "H areas")
@@ -157,7 +258,8 @@ def verify(decoded: bytes) -> dict:
         "vertical_alone": len(av - ah),
         "f28_areas": sorted(af),
         "f28_selectable": sorted(af & set(range(41))),
+        "priority": evidence,
         "scope": "Original accessor and pre-score slices, synthetic flags and all-area traversal. "
-        "Primary assignments differ from inverse search coverage. f28Only ranking not tested. "
+        "Primary assignments differ from inverse search coverage. "
         "No physical line orientation or lens-specific activation assumed.",
     }

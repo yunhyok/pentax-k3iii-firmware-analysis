@@ -173,6 +173,50 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(link["reuse"]["accepted_inclusive"],[-5,5])
         self.assertEqual(link["scale_boundary"], ((1<<31)-1)//199)
 
+    def test_paf_priority(self):
+        gate = self.data["paf_axes"]["priority"]
+        rank = self.data["paf_rank"]
+        self.assertEqual(gate["gate_counts"], [
+            [0, 208, 415, 0], [0, 12, 415, 0], [0, 26, 415, 0],
+            [1, 208, 415, 27], [1, 12, 415, 27], [1, 26, 27, 0],
+        ])
+        self.assertEqual(gate["with_and_without_disable"],
+                         len(gate["ordinary"]) * len(gate["f28"]) * len(gate["synthetic_ranks"])**2 * 2)
+        self.assertEqual(gate["with_and_without_disable"], 900)
+        self.assertEqual(rank["control_off_on_on_disabled"][:2], gate["control_slots_off_on"])
+        self.assertEqual(rank["control_off_on_on_disabled"], [[12, 26, 208], [26, 12, 208], [12, 208, 208]])
+        self.assertEqual(rank["baseline_counts"], {"1": 145, "2": 62})
+        self.assertEqual(rank["id_controls"], 4 * self.data["af"]["candidate_ids"])
+        self.assertEqual({pair[0] for cases in rank["cases"].values() for pair in cases}, set(range(10)) | {255})
+        self.assertEqual(rank["cases"]["reliability_off"], [[4, 0], [2, 52]])
+        self.assertEqual(rank["cases"]["disabled"], [[255, 0], [255, 0]])
+        handoff = rank["handoff_f28_preferred"]
+        self.assertEqual(handoff["accepted"], [0, [12, 26], [12, 26, 208]])
+        for label in ("empty", "unreliable", "gradation", "lpf_off"):
+            self.assertEqual(handoff[label], [1, [26, 208], [26, 12, 208]])
+
+    def test_paf_cost_and_refinement(self):
+        cost = self.data["paf_cost"]
+        refined = self.data["paf_refine"]
+        self.assertEqual(cost["minimum_tests"], 27)
+        self.assertEqual(cost["matched_length_range"], [9, 24])
+        self.assertEqual(cost["flat"], {"visits": 11, "proposals": 0})
+        self.assertEqual([(cost[k]["shift"], cost[k]["visits"]) for k in ("same", "positive", "negative")],
+                         [(0, 3), (2, 6), (-3, 9)])
+        self.assertEqual(refined["position_tests"], 150)
+        self.assertEqual(refined["before_cost_plus_64"], [[0, 202], [808, 0], [1000, 48], [1600, 198]])
+        self.assertEqual(refined["after_cost_minus_64"], [[0, 1322], [5288, 0]])
+        self.assertEqual(refined["step224_q"], [-37, 37, -73, 73])
+        for name, q in (("constant_64", -64), ("alternating_64", 0)):
+            a, b = cost[name], refined[name]
+            self.assertEqual([a["raw_sad"], a["stored_sad"], a["reliability_input"]],
+                             [b["raw"], b["trimmed"], b["refined"]])
+            self.assertEqual((b["q"], b["metric"], b["ok"]), (q, a["metric"], a["ok"]))
+        for name, m, ok in (("constant_64", 3, 1), ("alternating_64", 16, 1), ("alternating_65", 17, 0)):
+            row = cost[name]
+            self.assertEqual(row["metric"], 64 * max(row["reliability_input"][1] - 3, 0) // row["den"])
+            self.assertEqual((row["metric"], row["ok"]), (m, ok))
+
     def test_decision_boundaries(self):
         d = self.data["decision"]
         self.assertEqual(d["cases"], 818)

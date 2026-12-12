@@ -17,9 +17,12 @@ def analyze(decoded: bytes) -> dict:
     import check_dl_decision
     import check_dl_properties
     import check_paf_axes
+    import check_paf_cost
     import check_paf_history
     import check_paf_points
+    import check_paf_rank
     import check_paf_records
+    import check_paf_refine
     import check_parameter_records
     import check_peripheral_records
     import check_scene_context
@@ -60,6 +63,12 @@ def analyze(decoded: bytes) -> dict:
     result["paf_points"] = check_paf_points.verify(decoded)
     gc.collect()
     result["paf_axes"] = check_paf_axes.verify(decoded)
+    gc.collect()
+    result["paf_cost"] = check_paf_cost.verify(decoded)
+    gc.collect()
+    result["paf_refine"] = check_paf_refine.verify(decoded)
+    gc.collect()
+    result["paf_rank"] = check_paf_rank.verify(decoded)
     return json.loads(json.dumps(result, allow_nan=False))
 
 
