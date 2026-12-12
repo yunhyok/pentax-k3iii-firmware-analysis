@@ -40,7 +40,7 @@
 ### 2026-12-12 · 인식 맵부터 대체 후보 전달까지, 두 경로의 디포커스 비교
 
 - [상위 함수 시험 12건](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-fallback)에서 임시 후보가 통과하면 F2.8 우선 옵션과 관계없이 선택이 유지됐습니다. [대체 경로](../tools/check_paf_fallback.py)가 실행되면 같은 인식 맵에서도 첫 후보가 12에서 26으로 바뀌어 합성 입력 70과 30 중 다른 값이 전달됐습니다. 추가 재검사 설정은 0으로 두었습니다.
-- [내부 모드 1의 별도 분기](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-combine)에서 [두 경로 및 저장값 비교](../tools/check_paf_combine.py) 2,166건을 검증했습니다. 기준값 0과 7은 시험 입력입니다. 이 기준값의 생성 조건과 추가 재검사, 렌즈 구동 연결은 미확인입니다.
+- [내부 모드 1의 별도 분기](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-combine)에서 [두 경로 및 저장값 비교](../tools/check_paf_combine.py) 2,166건을 검증했습니다. 기준값 0과 7은 시험 입력입니다. 후속 [비교 기준 계산 시험](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#af-threshold)에서 원본 함수로 입력 96조합과 경계 192건을 확인했습니다. 별도 보정이 있는 설정, 추가 재검사와 렌즈 구동 연결은 미확인입니다.
 
 ### 2026-12-12 · 위상차 신호 탐색, 보간과 대체 후보 채점
 

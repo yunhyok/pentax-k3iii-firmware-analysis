@@ -239,6 +239,13 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(mode["example_output_and_store"], [[12, 12], [0, 12], [-13, 12], [12, 12]])
         self.assertEqual(mode["high_contrast"], [40, 0])
 
+    def test_computed_af_threshold(self):
+        val = self.data["paf_combine"]["computed"]
+        self.assertEqual(val["index_thresholds"], [x * 11 // 16 for x in (12, 13, 15, 18, 22, 26)])
+        self.assertEqual(val["combinations"], 6 * 8 * 2)
+        self.assertEqual(val["boundary_pairs"], val["combinations"])
+        self.assertEqual(val["values_off_on"], [[9, 12, -1], [-3, -1, -1]])
+
     def test_decision_boundaries(self):
         d = self.data["decision"]
         self.assertEqual(d["cases"], 818)
