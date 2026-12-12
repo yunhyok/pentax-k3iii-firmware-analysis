@@ -423,10 +423,10 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 <p>두 색공간에서 0~2의 27개 조합씩, 기본 입력과 대조군까지 58회를 실행했습니다. 48회에서 RGB 곡선이 갈렸습니다. 네 곡선 59,392개 값이 원본과 같았습니다. 레지스터 기준값은 +0x4768, +0x4968, +0x4b68, +0x4d68 순서로 R, G, B, Y와 대응했습니다. sRGB에서 각 값을 오른쪽으로 4비트 옮겨 1023으로 제한한 결과가 31,744개 모두 일치했습니다. 이 순서를 적용하면 기본 입력 19종에서 Gold도 일치합니다.</p>
 <p>합성 입력을 사용한 PC 시험입니다. 실제 메뉴에서 가능한 조합, 무작위 선택 빈도, Adobe RGB의 레지스터 변환식과 최종 JPEG은 이 시험에서 확인하지 않았습니다. <a href="cross-processing.json">측정 기록</a> · <a href="../tools/check_cross_processing.py">재현 코드</a>를 내려받아 <code>python tools/check_cross_processing.py decoded.bin --compare analysis/cross-processing.json</code>으로 대조합니다.</p>
 <h3 id="cross-presets">세 기종의 Cross Processing 프리셋 비교</h3>
-<p>K-3 Mark III에서 위 시험과 같은 세 플래그를 켜고, <code>0x53126d64</code>에 진입할 때 촬영 정보 +0x3ab04에 코드 2, 3, 4를 각각 넣었습니다. 펌웨어가 고른 내장 레코드의 첫 값은 모두 7(Muted)이었습니다. 아래 번호는 <a href="https://yunhyok.github.io/pentax-q7-firmware-analysis/guide-color.html#cross-processing">Q7</a>과 <a href="https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-processing">K-3 II</a>의 표 선택 순서에 맞춰 비교한 것입니다. K-3 Mark III에서 실기 메뉴와 내부 코드의 연결은 아직 확인하지 못했습니다.</p>
+<p>K-3 Mark III에서 위 시험과 같은 세 플래그를 켜고, <code>0x53126d64</code>에 진입할 때 촬영 정보 +0x3ab04에 코드 2, 3, 4를 각각 넣었습니다. 펌웨어가 고른 내장 레코드의 첫 값은 모두 7(Muted)이었습니다. 아래 번호는 <a href="https://yunhyok.github.io/pentax-q7-firmware-analysis/guide-color.html#cross-processing">Q7</a>과 <a href="https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-processing">K-3 II</a>의 표 선택 순서에 맞춰 비교한 것입니다. RAW 현상에서 실제로 쓰인 값은 <a href="#cross-raw">다음 실험</a>에서 따로 확인했습니다.</p>
 <div class="table-wrap"><table class="compact">
 <caption>내장 레코드를 선택했을 때의 공통 감마 설정과 표 순서</caption>
-<thead><tr><th scope="col">Q7·K-3 II 프리셋</th><th scope="col">K-3 III 입력 코드</th><th scope="col">K-3 III 레코드 위치</th><th scope="col">세 기종의 R / G / B 표 번호</th><th scope="col">K-3 II·III 키 / 대비</th></tr></thead>
+<thead><tr><th scope="col">Q7·K-3 II 프리셋</th><th scope="col">K-3 III 직접 주입 코드</th><th scope="col">K-3 III 레코드 위치</th><th scope="col">세 기종의 R / G / B 표 번호</th><th scope="col">K-3 II·III 키 / 대비</th></tr></thead>
 <tbody>
 <tr><th scope="row">1</th><td>2</td><td>+0x118</td><td>0 / 1 / 2</td><td>+2 / −4</td></tr>
 <tr><th scope="row">2</th><td>3</td><td>+0x138</td><td>2 / 1 / 0</td><td>+4 / −3</td></tr>
@@ -435,6 +435,40 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 <p>K-3 II와 III는 세 표 1,536바이트가 같고, 위 입력에서 공통 곡선 768개 값과 R·G·B·Y 곡선 3,072개 값도 일치했습니다. K-3 III의 256점 출력을 K-3 II의 비교 형식으로 확장하고 공통 곡선을 쓰는 대조군까지 넣었을 때 <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/28f1359e14fd17a1cffe9a3241d275417ab8cd03/analysis/cross-processing.json">K-3 II 원본 실행 기록</a>의 SHA-256과 같았습니다. 두 기종의 실제 레지스터 형식이나 최종 JPEG까지 같다는 뜻은 아닙니다. Q7은 각 채널에서 4,096점 표를 직접 조회합니다.</p>
 <p><a href="cross-presets.json">프리셋별 결과와 비교 해시</a> · <a href="../tools/check_cross_presets.py">검증 코드</a></p>
 <pre><code>python tools/check_cross_presets.py decoded.bin --compare analysis/cross-presets.json</code></pre>
+
+<h3 id="cross-raw">RAW 현상에서 프리셋을 선택하면 어떤 값이 바뀌나</h3>
+<p><strong>프리셋 1~3을 구별하는 정보는 설정 레코드에 있었습니다.</strong> 위의 코드 2·3·4는 비교 실험에서 직접 쓴 값입니다. RAW 현상 화면의 선택 처리 함수에 1·2·3을 각각 넣어 새로 실행하자 세 경우 모두 촬영 정보 +0x3ab04에 5가 기록됐습니다. 각 프리셋의 선택 레코드 32바이트와 공통 곡선, R·G·B·Y 곡선은 위의 대응하는 결과와 일치했습니다. 정지 화상용 레지스터 버퍼도 정보 블록 [0x120, 0x5088)에서 세 쌍 합계 60,984바이트가 같았습니다.</p>
+<p><a href="https://www.ricoh-imaging.co.jp/english/products/k-3-3/spec/">리코의 제품 사양</a>에는 무작위, 프리셋 1~3, 즐겨찾기 1~3이 있습니다. 아래 번호는 PC에서 실행한 RAW 현상 처리 함수의 입력입니다. 화면을 구성하는 객체와 촬영 원본, 저장 슬롯은 시험용으로 만들었습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>RAW 현상 설정을 매번 새 객체에서 적용한 결과</caption>
+<thead><tr><th scope="col">선택값</th><th scope="col">설정의 출처</th><th scope="col">촬영 정보 코드</th><th scope="col">확인한 동작</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>무작위</td><td>1</td><td>셔플 분기로 진입</td></tr>
+<tr><th scope="row">1~3</th><td>내장 프리셋</td><td>5</td><td>각각 RGB 표 012, 210, 201을 전달</td></tr>
+<tr><th scope="row">4~6</th><td>메모리 슬롯 세 곳</td><td>5</td><td>프리셋을 3·1·2 순으로 넣자 그 순서로 복원</td></tr>
+<tr><th scope="row">7</th><td>원본 촬영 정보</td><td>5</td><td>슬롯을 그대로 두고 촬영 정보만 2에서 1로 바꾸자 출력도 2에서 1로 변경</td></tr>
+</tbody></table></div>
+<p><code>0x5273757c</code>에서 항목 9를 처리하면 <code>0x529c26d4</code>가 선택값을 변환하고 <code>0x529cbd24</code>가 RAW 현상 모델 13번 행에 기록합니다. 시험에서는 원본 모드 12와 메타데이터 항목 0x38의 값 2로 0~7 경로를 열었습니다. <code>0x529ca5f8</code>이 정지 화상 블록을 채운 뒤 화면을 다시 그리기 전에 실행을 멈췄습니다. 이 블록에 Cross Processing 모드 12와 기준 이득 0x2000을 지정하고 별도로 Make를 실행했습니다. <code>0x531271e4</code>가 코드를 쓰고 <code>0x53126d64</code>가 읽습니다.</p>
+<p><strong>연속 변경 시험.</strong> 같은 객체에서 1 → 1 → 2 → 3 → 1을 고르자 촬영 정보 코드는 5 → 5 → 6 → 7 → 5로 바뀌었습니다. 정지 화상 객체 +0x1b2를 0으로 두면 첫 곡선이 유지됐고, 1로 설정하면 매번 선택한 곡선이 나왔습니다. 이 조건에서 5·6·7은 직전 설정이 달라질 때 순환하는 값입니다.</p>
+<p>별도로 Liveview 객체를 생성하고 원본 <code>0x5312b8bc</code>를 실행했습니다. 여기서는 +0x1b2를 직접 쓰지 않았습니다. <code>0x53128d40</code>을 거친 뒤 값은 1 → 0 → 1 → 1 → 1이었습니다. 정보 블록 +0x82ac가 1일 때 다섯 번 모두 선택한 프리셋의 곡선과 일치했습니다. 0으로 바꾼 대조군에서는 설정을 촬영 정보의 첫 블록에 복사하고 <code>0x547bb198</code>이 가리키는 보조 바이트를 1로 두었습니다. 이때는 첫 레코드가 계속 선택됐습니다. 두 조건의 차이를 단일 플래그의 효과로 단정할 수 없습니다.</p>
+<p>이 시험으로 실물 버튼 입력이나 LCD 표시, 별도 촬영 경로에서 코드 2~4를 쓰는 조건, 즐겨찾기의 영구 저장, 실제 JPEG 출력까지 확인하지는 못했습니다. <a href="cross-raw.json">설정·레지스터 비교 기록</a> · <a href="../tools/check_cross_raw.py">재현 코드</a></p>
+<pre><code>python tools/check_cross_raw.py decoded.bin --compare analysis/cross-raw.json</code></pre>
+
+<h3 id="cross-shuffle">셔플에서 고정값과 새 조합이 갈리는 조건</h3>
+<p>정지 화상 블록 +0x2669가 0인 상태에서 위의 세 플래그를 켜고 시계 서비스가 돌려주는 두 번째 워드의 하위 바이트를 0~255로 바꿨습니다. 원본은 그 바이트에 100을 곱해 난수 발생기를 초기화합니다. 난수 2,653개와 분기 결과를 독립 계산으로 대조했습니다. 첫 난수가 0이면 다시 뽑으므로 입력 0도 별도로 검사했습니다.</p>
+<p>Box–Muller 변환으로 RGB 순열 후보를 정한 뒤 다음 난수를 21,474,836.47로 나눠 정수 부분을 취합니다. 이 수를 8, 9, 10, 11, 12 순서로 나눴을 때 처음으로 나머지가 0이 되는 위치에서 고정 레코드를 고릅니다. 각 위치에서 32·23·9·27·8건이 나왔습니다. 모두 나머지가 있으면 기본 모드와 채도·색상·키·대비·샤프니스를 만들고 앞서 정한 순열을 씁니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>같은 하위 바이트 256개를 한 번씩 넣은 결과</caption>
+<thead><tr><th scope="col">기종</th><th scope="col">내부 고정값</th><th scope="col">새 조합</th><th scope="col">서로 다른 설정</th><th scope="col">서로 다른 RGBY 곡선 묶음</th></tr></thead>
+<tbody>
+<tr><th scope="row">K-3 Mark III 2.20</th><td>99건</td><td>157건</td><td>162종</td><td>119종</td></tr>
+<tr><th scope="row"><a href="https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-selection">K-3 II 1.12</a></th><td>101건</td><td>155건</td><td>160종</td><td>123종</td></tr>
+</tbody></table></div>
+<p>두 기종은 난수 생성 방식이 다릅니다. 같은 입력에서 1,024개의 RGBY 값이 모두 일치한 경우는 9건(28, 36, 42, 58, 69, 83, 236, 245, 247)이었습니다. 입력 순서와 무관하게 비교하면 두 기종에서 공통으로 나온 곡선 묶음은 65종입니다. <a href="https://yunhyok.github.io/pentax-q7-firmware-analysis/guide-color.html#cross-shuffle">Q7</a>은 별도로 32비트 시드 260개씩을 세 선택 코드에 적용했습니다. 이 건수로 실기 촬영 빈도를 추정할 수는 없습니다.</p>
+<p>공통 감마는 원본 출력으로 두고 표 보간과 휘도 계산을 대조했습니다. K-3 Mark III에서 262,144개 값이 일치했습니다. 입력별로 R·G·B·Y 순서의 256점씩을 리틀 엔디언 16비트로 묶어 SHA-256을 계산했습니다. 첫 명령은 원본 실행, 두 번째 명령은 공개 기록만으로 두 기종을 비교합니다.</p>
+<p><a href="../tools/check_cross_shuffle.py">검증 코드</a> · <a href="cross-shuffle.json">K-3 Mark III 기록</a> · <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/a543dfaec84db14ed276730bc2c57269c3b2fea1/analysis/cross-selection.json">K-3 II 비교 기록</a></p>
+<pre><code>python tools/check_cross_shuffle.py decoded.bin --compare analysis/cross-shuffle.json
+python tools/check_cross_shuffle.py --reports analysis/cross-shuffle.json cross-selection.json</code></pre>
 
 <p>Natural에서 슬라이더를 하나씩 +2만큼 움직이면 움직이는 레지스터 묶음은 아래와 같습니다.</p>
 <div class="table-wrap"><table class="fit compact">
