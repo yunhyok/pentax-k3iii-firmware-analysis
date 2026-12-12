@@ -350,6 +350,15 @@ class ProgressTests(unittest.TestCase):
                          [12, 13, 14, 15, 16, 18, 19, 20, 29, 30, 31, 32, 67])
         self.assertEqual(mapping["actual_swap_cases"], 2 * len(rows))
         self.assertEqual(mapping["synthetic_marker_cases"], 2 * len(rows))
+        self.assertEqual(mapping["all_word_marker_cases"],
+                         2 * mapping["mapped_words_per_channel"])
+        self.assertEqual(mapping["mapped_words_per_channel"], 68)
+        self.assertEqual(len(mapping["all_word_register_offsets"]), 68)
+        self.assertEqual(len(mapping["all_word_writer_pcs"]), 68)
+        self.assertEqual(sum(map(len, mapping["all_word_register_offsets"])),
+                         mapping["mapped_register_stores_per_channel"])
+        self.assertEqual(list(map(len, mapping["all_word_register_offsets"])), [1] * 67 + [9])
+        self.assertEqual(list(map(len, mapping["all_word_writer_pcs"])), [1] * 67 + [9])
         self.assertEqual(sum(row["stores_per_channel"] for row in rows),
                          mapping["changed_register_stores_per_channel"])
         self.assertTrue(all(a != b for row in rows for a, b in [row["values"]]))

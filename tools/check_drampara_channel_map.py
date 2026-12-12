@@ -84,6 +84,31 @@ def verify(decoded: bytes) -> dict:
     changed = tuple(i for i, pair in enumerate(zip(*words)) if pair[0] != pair[1])
     require(changed == CHANGED, "channel difference indices")
 
+    all_rows, probes = [], {}
+    all_marker_cases = 0
+    for channel in (0, 1):
+        for index in range(68):
+            expected_count = 9 if index == 67 else 1
+            source = 0x58 + channel * 0x110 + 4 * index
+            marker = 0x5A5A0000 | index
+            synthetic = bytearray(header)
+            synthetic[source:source + 4] = pack("<I", marker)
+            marked = changed_stores(baseline, trace(m0, synthetic))
+            require(len(marked) == expected_count and
+                    all(after[3] == marker for before, after in marked),
+                    "all-word independent marker probe")
+            probes[channel, index] = marked
+            all_marker_cases += 1
+            offsets = [before[1] - CHANNEL_BASES[channel] for before, after in marked]
+            pcs = [before[0] for before, after in marked]
+            if channel == 0:
+                all_rows.append({"register_offsets": [hex(x) for x in offsets],
+                                 "writer_pcs": [hex(x) for x in pcs]})
+            else:
+                require(all_rows[index]["register_offsets"] == [hex(x) for x in offsets] and
+                        all_rows[index]["writer_pcs"] == [hex(x) for x in pcs],
+                        "all-word channel symmetry")
+
     rows = []
     actual_cases = synthetic_cases = 0
     for channel in (0, 1):
@@ -100,13 +125,9 @@ def verify(decoded: bytes) -> dict:
                     "actual channel-word swap")
             actual_cases += 1
 
-            marker = (0x5A5A0000 | index) if index != 12 else 0x5A
-            synthetic = bytearray(header)
-            synthetic[source:source + 4] = pack("<I", marker)
-            marked = changed_stores(baseline, trace(m0, synthetic))
+            marked = probes[channel, index]
             require([before[:3] for before, after in marked] ==
-                    [before[:3] for before, after in actual] and
-                    all(after[3] == marker for before, after in marked),
+                    [before[:3] for before, after in actual],
                     "independent marker probe")
             synthetic_cases += 1
 
@@ -134,11 +155,18 @@ def verify(decoded: bytes) -> dict:
         "different_words": len(changed),
         "different_word_indices_zero_based": list(changed),
         "baseline_register_stores": len(baseline),
+        "mapped_words_per_channel": len(all_rows),
+        "mapped_register_stores_per_channel": sum(len(row["register_offsets"])
+                                                   for row in all_rows),
+        "all_word_marker_cases": all_marker_cases,
+        "all_word_register_offsets": [row["register_offsets"] for row in all_rows],
+        "all_word_writer_pcs": [row["writer_pcs"] for row in all_rows],
         "changed_register_stores_per_channel": 21,
         "actual_swap_cases": actual_cases,
         "synthetic_marker_cases": synthetic_cases,
         "rows": rows,
         "scope": "Original M0 setup with the ARM-built header, synthetic RAM registers and success "
-                 "responses. Channel values and independent markers changed one at a time. Register "
-                 "names, bit meanings, physical timing and live DRAM training remain unverified.",
+                 "responses. All 68 words per channel received independent markers; the 13 channel "
+                 "differences were also swapped one at a time. Register names, bit meanings, physical "
+                 "timing and live DRAM training remain unverified.",
     }
