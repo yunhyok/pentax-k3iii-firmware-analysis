@@ -341,6 +341,29 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((v[1]["start_sector"] - drive["partpara_start_sector"]) * 512,
                          drive["partpara_total_capacity_bytes"])
 
+    def test_drampara_channel_register_map(self):
+        mapping = self.data["drampara_channel_map"]
+        rows = mapping["rows"]
+        self.assertEqual(mapping["words_per_channel"], 68)
+        self.assertEqual(mapping["different_words"], 13)
+        self.assertEqual(mapping["different_word_indices_zero_based"],
+                         [12, 13, 14, 15, 16, 18, 19, 20, 29, 30, 31, 32, 67])
+        self.assertEqual(mapping["actual_swap_cases"], 2 * len(rows))
+        self.assertEqual(mapping["synthetic_marker_cases"], 2 * len(rows))
+        self.assertEqual(sum(row["stores_per_channel"] for row in rows),
+                         mapping["changed_register_stores_per_channel"])
+        self.assertTrue(all(a != b for row in rows for a, b in [row["values"]]))
+        for row in rows:
+            a, b = map(lambda x: int(x, 16), row["payload_offsets"])
+            self.assertEqual(b - a, 272)
+            self.assertEqual(len(row["register_offsets"]), row["stores_per_channel"])
+            self.assertEqual(len(row["writer_pcs"]), row["stores_per_channel"])
+        repeated = rows[-1]
+        self.assertEqual(repeated["word_index"], 67)
+        self.assertEqual(list(map(lambda x: int(x, 16), repeated["register_offsets"])),
+                         list(range(0x354, 0x378, 4)))
+        self.assertTrue(all(row["stores_per_channel"] == 1 for row in rows[:-1]))
+
     def test_paf_signal_layout(self):
         d = self.data["paf_dispatch"]
         self.assertEqual(sorted(d["full_windows_in_address_order"]), list(range(180, 197)))

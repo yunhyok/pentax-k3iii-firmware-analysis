@@ -35,6 +35,8 @@
 
 **[FDRVPARA 논리 주소 연속성](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#storage-layout)** — 8개 범위는 1 MiB 정렬로 0부터 3,728 MiB까지 이어집니다. 4 GiB와 비교한 나머지는 368 MiB이지만 실제 저장 장치 용량이나 물리 파티션 표를 뜻하지 않습니다. [공개 기록 전용 검증기](tools/check_volume_layout.py)는 펌웨어 원본 없이 재현할 수 있습니다.
 
+**[DRAMPARA 채널별 레지스터 대응](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#drampara-channels)** — 두 채널에서 다른 13워드를 실제 값 교환과 합성 표식으로 분리해, 12개 단일 쓰기와 마지막 워드의 9개 반복 쓰기 위치를 확인했습니다. 레지스터 비트 의미와 실제 DRAM 타이밍은 미확인입니다.
+
 **[SRIC 실행 이미지의 전환 조건](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-handoff)** — 첫 리셋부터 두 번째 프로그램 진입까지 실행하고 RAM 표지와 입력 비트의 영향을 구분했습니다. [자이로 필터 시험](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-samples)에서는 2,000번째 호출에 측정값과 보류값 중 무엇이 남는지 확인했습니다.
 
 **[SRIC 응답의 셋째 워드](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-structure.html#sric-third)** — 앞 두 워드는 4표본 평균 함수와 보류값 적용 경로가 갱신하지만, 셋째 워드는 초기화 후 조사한 경로에서 보존되고 0x42 응답에서만 읽혔습니다. 직접 주소 참조와 선택 실행 경로의 결론이며 물리적 의미와 간접 작성 가능성은 미확인입니다.

@@ -16,6 +16,7 @@ def analyze(decoded: bytes) -> dict:
     import check_dl_color
     import check_dl_decision
     import check_dl_properties
+    import check_drampara_channel_map
     import check_paf_axes
     import check_paf_combine
     import check_paf_conversion
@@ -66,6 +67,7 @@ def analyze(decoded: bytes) -> dict:
     result = {"camera": "PENTAX K-3 Mark III", "version": "2.20", "decoded_bytes": len(decoded),
               "decoded_sha256": SHA, "properties": props, "af": af, "decision": decision,
               "color": color, "parameters": parameters, "peripherals": peripherals,
+              "drampara_channel_map": check_drampara_channel_map.verify(decoded),
               "storage_layout": check_volume_layout.verify(parameters),
               "sric_memory_layout": check_sric_memory_layout.verify(peripherals)}
     gc.collect()
