@@ -906,6 +906,150 @@ def cpu_layout(image):
         "distinct_bounded_callback_targets": 8,
     }
 
+    # Six primary callbacks read the same byte at address 0x0a and have an
+    # explicit state-1 branch.  Keep the proof at aggregate/control-flow level:
+    # bind the immediate loads, self-rearm targets, compare values and the
+    # argument passed to the shared 0xd278 helper without publishing code bytes.
+    cmt2_state_targets = cmt2_primary_targets[1:]
+    cmt2_state_loads = (0xD5C3, 0xD80F, 0xD9C5, 0xDABC, 0xDBD7, 0xDC76)
+    cmt2_state_compares = (0xD5D1, 0xD81D, 0xD9D3, 0xDACA, 0xDBE5, 0xDC84)
+    require(all(immediate_register(pos) == (14, 0x0A)
+                for pos in cmt2_state_loads) and
+            all(image[pos:pos + 2] == b"\x61\x1e"
+                for pos in cmt2_state_compares),
+            "CMT2 common state-1 tests")
+
+    cmt2_self_loads = (0xD5F7, 0xD841, 0xDA09, 0xDAF8, 0xDC1B, 0xDCBB)
+    require([immediate_register(pos)[1] - RX_BASE for pos in cmt2_self_loads] ==
+            list(cmt2_state_targets), "CMT2 state-1 self-rearm targets")
+
+    def cmt2_u16_immediate(pos, register):
+        require(image[pos:pos + 2] == bytes((0xfb, register << 4 | 0x0a)),
+                "CMT2 16-bit immediate")
+        return int.from_bytes(image[pos + 2:pos + 4], "little")
+
+    cmt2_rearm_calls = (0xD601, 0xD612, 0xD84E, 0xDA15,
+                        0xDB04, 0xDC27, 0xDCC7)
+    require(all(relative_target(pos, 2) == cmt_configuration_entry
+                for pos in cmt2_rearm_calls), "CMT2 state-1 rearm calls")
+    cmt2_shared_calls = (0xD65C, 0xD853, 0xDA1A, 0xDB09, 0xDC2C, 0xDCCC)
+    require(all(relative_target(pos, 2) == 0xD278 for pos in cmt2_shared_calls) and
+            [image[pos - 1] >> 4 for pos in cmt2_shared_calls] == [3, 5, 3, 5, 3, 5],
+            "CMT2 state-1 shared-helper arguments")
+    require(cmt2_u16_immediate(0xD5D5, 12) == 1800 and
+            cmt2_u16_immediate(0xD60C, 14) == 2000 and
+            cmt2_u16_immediate(0xD81F, 8) == 600 and
+            cmt2_u16_immediate(0xD84A, 1) == 4700 and
+            all(image[pos:pos + 4] == b"\xfb\x1a\xe8\x03"
+                for pos in (0xDA0F, 0xDAFE, 0xDC23, 0xDCC3)),
+            "CMT2 state-1 compare values")
+
+    cmt2_delta_sites = (0xD9FE, 0xDAF0, 0xDC0A, 0xDCAA)
+    require(all(image[pos:pos + 5] == b"\xdc\x7e\x06\x48\x8e"
+                for pos in cmt2_delta_sites) and
+            all(image[pos:pos + 3] == b"\x06\x40\x9e"
+                for pos in (0xDA03, 0xDAF5, 0xDC15, 0xDCB5)),
+            "CMT2 state-1 delta formula")
+    require(image[0xD838:0xD841] ==
+            b"\xfb\xe2\xfa\x03\x00\x00\xf8\xe5\x00",
+            "CMT2 state-1 zero delta")
+
+    # The first table target does not read the common state byte.  It refreshes
+    # the channel descriptor, tests a separate bit and selects argument 0 or 4
+    # for the same shared helper before joining the local continuation.
+    require(immediate_register(0xD589) == (1, RX_BASE + 0x210) and
+            image[0xD58F:0xD592] == b"\x71\x11\x60" and
+            relative_target(0xD592, 3) == 0x8633 and
+            immediate_register(0xD596) == (14, 0x1344) and
+            image[0xD59C:0xD5A1] == b"\xf5\xe2\x04\x21\x0c" and
+            image[0xD5A1:0xD5A4] == b"\x75\x41\x80" and
+            relative_target(0xD5A4, 3) == 0x1C6C and
+            image[0xD5A8:0xD5AD] == b"\x66\x01\x0b\x66\x41" and
+            relative_target(0xD5AD, 2) == 0xD278 and
+            image[0xD5B0:0xD5B2] == b"\x2e\x96",
+            "CMT2 non-state-byte callback branch")
+
+    # The extra fixed callback either retries itself, or selects one of two
+    # primary targets from the 0x3f4 word.  This is a pure branch model; it does
+    # not attach a camera/mechanical meaning to either route.
+    require(image[0xD43F:0xD444] == b"\xf5\x61\x02\x21\x75" and
+            immediate_register(0xD464) == (14, 0x3F4) and
+            immediate_register(0xD489) == (2, RX_BASE + 0xD589) and
+            cmt2_u16_immediate(0xD48F, 1) == 6000 and
+            immediate_register(0xD4A3) == (2, RX_BASE + 0xD7FE) and
+            cmt2_u16_immediate(0xD4A9, 1) == 300 and
+            immediate_register(0xD4B7) == (2, RX_BASE + 0xD437) and
+            image[0xD4BD:0xD4C0] == b"\x75\x41\x64",
+            "CMT2 fixed callback routing")
+
+    def model_cmt2_fixed_route(already_active, word_0x3f4):
+        if already_active:
+            return 0xD437, 100
+        if word_0x3f4:
+            return 0xD7FE, 300
+        return 0xD589, 6000
+
+    cmt2_fixed_cases = [
+        (active, word, *model_cmt2_fixed_route(active, word))
+        for active in (False, True) for word in (0, 1)
+    ]
+    require(cmt2_fixed_cases == [
+        (False, 0, 0xD589, 6000), (False, 1, 0xD7FE, 300),
+        (True, 0, 0xD437, 100), (True, 1, 0xD437, 100),
+    ], "CMT2 fixed callback route model")
+
+    def model_cmt2_delta(word_0x3f6, word_0x3f8, word_0x3f4):
+        return (word_0x3f6 + word_0x3f8 - word_0x3f4) & 0xffff
+
+    cmt2_delta_inputs = ((0, 0, 0), (1, 2, 3), (0xffff, 1, 0),
+                         (0, 0, 1), (0x8000, 0x8000, 1))
+    cmt2_delta_results = [model_cmt2_delta(*case) for case in cmt2_delta_inputs]
+    require(cmt2_delta_results == [0, 0, 0, 0xffff, 0xffff],
+            "CMT2 state-1 delta model")
+
+    cmt2_callback_sources["state_transitions"] = {
+        "state_byte_address": "0xa",
+        "non_state_byte_primary_target": "0xd589",
+        "non_state_byte_target_flow": {
+            "tested_bit": "bit 2 of byte(0x1348)",
+            "clear_argument_to_0xd278": 0,
+            "set_argument_to_0xd278": 4,
+            "clear_only_helper": {"target": "0x1c6c", "argument": 128},
+            "continuation": "0xd546",
+        },
+        "state_aware_primary_targets": 6,
+        "state_1_rearm_matrix": [
+            {"target": "0xd5b2", "compare_values": [1800, 2000],
+             "selection": "bit 1 of byte(0x1161)",
+             "argument_to_0xd278": 3,
+             "word_0x3fa": "word(0x3f6) + (bit 4 of byte(0x1162) clear ? 4 : 0)"},
+            {"target": "0xd7fe", "compare_values": [600, 4700],
+             "selection": "bit 1 of byte(0x1161)",
+             "argument_to_0xd278": 5, "word_0x3fa": "0"},
+            {"target": "0xd9b4", "compare_values": [1000],
+             "argument_to_0xd278": 3, "word_0x3fa": "shared_delta"},
+            {"target": "0xdaab", "compare_values": [1000],
+             "argument_to_0xd278": 5, "word_0x3fa": "shared_delta"},
+            {"target": "0xdbc6", "compare_values": [1000],
+             "argument_to_0xd278": 3, "word_0x3fa": "shared_delta"},
+            {"target": "0xdc65", "compare_values": [1000],
+             "argument_to_0xd278": 5, "word_0x3fa": "shared_delta"},
+        ],
+        "shared_delta": {
+            "formula": "low16(word(0x3f6) + word(0x3f8) - word(0x3f4))",
+            "targets": ["0xd9b4", "0xdaab", "0xdbc6", "0xdc65"],
+            "synthetic_cases": len(cmt2_delta_inputs),
+        },
+        "fixed_route": {
+            "active_test": "bit 1 of byte(0x1162)",
+            "active": {"target": "0xd437", "compare": 100},
+            "inactive_word_0x3f4_zero": {"target": "0xd589", "compare": 6000},
+            "inactive_word_0x3f4_nonzero": {"target": "0xd7fe", "compare": 300},
+            "synthetic_cases": len(cmt2_fixed_cases),
+        },
+        "camera_or_mechanical_meaning_confirmed": False,
+    }
+
     # CMT3 is configured with CKS=2, CMCOR=low16(input*250), CMCNT=0 and its
     # ICU enable bit cleared.  It starts the counter, polls IR031 while running
     # two service helpers, then stops the counter.  It does not call the

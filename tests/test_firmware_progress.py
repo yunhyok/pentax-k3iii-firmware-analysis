@@ -1157,6 +1157,40 @@ class ProgressTests(unittest.TestCase):
             "configuration_call": "0xd4c2",
             "callback_target_offset": "0xd437", "compare_value": 100,
         })
+        transitions = sources["state_transitions"]
+        self.assertEqual((transitions["state_byte_address"],
+                          transitions["non_state_byte_primary_target"],
+                          transitions["state_aware_primary_targets"]),
+                         ("0xa", "0xd589", 6))
+        self.assertEqual(transitions["non_state_byte_target_flow"], {
+            "tested_bit": "bit 2 of byte(0x1348)",
+            "clear_argument_to_0xd278": 0,
+            "set_argument_to_0xd278": 4,
+            "clear_only_helper": {"target": "0x1c6c", "argument": 128},
+            "continuation": "0xd546",
+        })
+        self.assertEqual([
+            (row["target"], row["compare_values"], row["argument_to_0xd278"])
+            for row in transitions["state_1_rearm_matrix"]
+        ], [
+            ("0xd5b2", [1800, 2000], 3),
+            ("0xd7fe", [600, 4700], 5),
+            ("0xd9b4", [1000], 3), ("0xdaab", [1000], 5),
+            ("0xdbc6", [1000], 3), ("0xdc65", [1000], 5),
+        ])
+        self.assertEqual(transitions["shared_delta"], {
+            "formula": "low16(word(0x3f6) + word(0x3f8) - word(0x3f4))",
+            "targets": ["0xd9b4", "0xdaab", "0xdbc6", "0xdc65"],
+            "synthetic_cases": 5,
+        })
+        self.assertEqual(transitions["fixed_route"]["active"],
+                         {"target": "0xd437", "compare": 100})
+        self.assertEqual(transitions["fixed_route"]["inactive_word_0x3f4_zero"],
+                         {"target": "0xd589", "compare": 6000})
+        self.assertEqual(transitions["fixed_route"]["inactive_word_0x3f4_nonzero"],
+                         {"target": "0xd7fe", "compare": 300})
+        self.assertEqual(transitions["fixed_route"]["synthetic_cases"], 4)
+        self.assertFalse(transitions["camera_or_mechanical_meaning_confirmed"])
         cmt3 = cmt["cmt3_synchronous_polling"]
         self.assertEqual((cmt3["entry_offset"], cmt3["descriptor_channel"],
                           cmt3["clock_divisor"], cmt3["request_polled"],
