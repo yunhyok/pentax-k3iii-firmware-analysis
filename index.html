@@ -31,9 +31,15 @@
 
 <main class="home" id="main">
 
+<section class="band wrap" id="review-20261213">
+<h2>2026년 12월 13일 연구 결산</h2>
+<p>압축 해제본의 15개 레코드와 끝 7바이트의 경계를 모두 대조했습니다. AF 계산과 미러·셔터 제어의 일부를 추적했지만 실제 렌즈 이동량과 기구 시간은 확정하지 못했습니다.</p>
+<p><a href="https://github.com/yunhyok/pentax-k3iii-firmware-analysis/blob/main/docs/review-20261213.md">전체 구성표와 검증 결과, 미해결 과제 보기 →</a> · 한국시간 12월 14일 00시 신규 해석 종료</p>
+</section>
+
 <section class="band wrap" id="goals">
 <h2>이 연구가 답하려는 네 가지 질문</h2>
-<p class="sub">세 기종(K-3 Mark III, K-3 II, Q7)을 같은 질문으로 조사하고 있습니다. 아래는 K-3 Mark III에서 지금까지 온 지점입니다. 세 기종을 나란히 비교한 표는 <a href="analysis/research-program.html">세 기종 연구 본부</a>에 있습니다.</p>
+<p class="sub">세 기종(K-3 Mark III, K-3 II, Q7)을 같은 질문으로 조사했습니다. 아래는 K-3 Mark III에서 마감 시점에 확인한 내용입니다. 세 기종을 나란히 비교한 표는 <a href="analysis/research-program.html">세 기종 연구 본부</a>에 있습니다.</p>
 <ul class="cards wide">
 <li class="card goal">
 <span class="tag">목표 1</span>
@@ -49,7 +55,7 @@
 <h3><a href="analysis/guide-lightroom.html">Lightroom에서 카메라의 색을 낼 수 있는가</a></h3>
 <p class="state">펌웨어 프로파일 16종 공개 · 세 기종 Lightroom Classic 실측 완료</p>
 <dl>
-<dt>알아낸 것</dt><dd>카메라의 색 설정 루틴 전체를 에뮬레이터에서 실행해 색 처리 경로(<a href="analysis/firmware-color-pipeline.html">펌웨어로 확정한 색 처리 경로</a>)와 프로파일 생성 방법(<a href="analysis/firmware-dcp.html">펌웨어 값으로 만드는 색 프로파일</a>)을 정하고, Custom Image 16종의 출고 설정 프로파일을 공개했습니다(<a href="analysis/color-profiles.html">K-3 Mark III 색 프로파일 모음</a>). 색차 ΔE00은 작을수록 카메라 JPEG에 가까우며 1 안팎이면 눈으로 구별하기 어렵습니다. PC 기준 계산에서는 Natural 0.90, Bright 0.91, Landscape 1.01로 맞았고, 실제 Adobe Lightroom Classic 16.0.1 ColorChecker 실측에서도 K-3 Mark III Landscape 프로파일이 <strong>1.74</strong>로 Adobe Camera Landscape(<strong>3.38</strong>)보다 두 배 넘게 가까웠습니다. 바디에서 직접 현상한 K-3 Mark III 13종(평균 <strong>1.71</strong>, 조색 Bleach Bypass·Gold <code>DCP+XMP</code> 포함)과 Q7 10종(평균 <strong>2.64</strong>), K-3 II 펌웨어 1.12 Natural(<strong>1.99</strong>)까지 실제 Lightroom 비교를 마쳤습니다.</dd>
+<dt>알아낸 것</dt><dd>카메라의 색 설정 루틴 전체를 에뮬레이터에서 실행해 색 처리 경로(<a href="analysis/firmware-color-pipeline.html">펌웨어로 확정한 색 처리 경로</a>)와 프로파일 생성 방법(<a href="analysis/firmware-dcp.html">펌웨어 값으로 만드는 색 프로파일</a>)을 정하고, Custom Image 16종의 출고 설정 프로파일을 공개했습니다(<a href="analysis/color-profiles.html">K-3 Mark III 색 프로파일 모음</a>). 색차 ΔE00은 작을수록 카메라 JPEG에 가까우며 1 안팎이면 눈으로 구별하기 어렵습니다. PC 기준 계산에서는 Natural 0.90, Bright 0.91, Landscape 1.01로 맞았고, 펌웨어 2.12 촬영본의 Adobe Lightroom Classic 16.0.1 ColorChecker 실측에서는 K-3 Mark III Landscape 프로파일이 <strong>1.74</strong>로 Adobe Camera Landscape(<strong>3.38</strong>)보다 평균 색차가 작았습니다. 바디에서 직접 현상한 K-3 Mark III 13종(평균 <strong>1.71</strong>, 조색 Bleach Bypass·Gold <code>DCP+XMP</code> 포함)과 Q7 10종(평균 <strong>2.64</strong>), K-3 II 펌웨어 1.12 Natural(<strong>1.99</strong>)까지 실제 Lightroom 비교를 마쳤습니다.</dd>
 <dt>아직 모르는 것</dt><dd>기종별 주광 한 장면(ISO 100)에서의 실측이라 복수 조명과 고감도 조건, 카메라 JPEG 표본이 없는 K-3 Mark III 계절 모드 4종(HARUBENI·KATEN·KYUSHU·FUYUNO)과 K-3 II 나머지 9개 모드, 그리고 Lightroom이 모든 프로파일에서 밝은 흰색 구간을 살짝 눌러 그리는(3.7~5.9 L*) 내부 원인은 아직 모릅니다.</dd>
 </dl>
 </li>
