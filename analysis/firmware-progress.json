@@ -1589,6 +1589,74 @@
             "0x7b4e": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0},
             "0x7b57": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0}
           }
+        },
+        "cmt_flows": {
+          "registers": {
+            "0x88000": "CMSTR0",
+            "0x88002": "CMT0.CMCR",
+            "0x88004": "CMT0.CMCNT",
+            "0x88006": "CMT0.CMCOR"
+          },
+          "cmt0_setup": {
+            "setup_offset": "0x81e4",
+            "source_clock_hz_constant": 32000000,
+            "clock_divisor": 8,
+            "target_interrupt_hz": 1000,
+            "cmcor": 3999,
+            "cmcnt_initial": 0,
+            "request_register": "IR028",
+            "request_address": "0x8701c",
+            "enable_register": "IER03",
+            "enable_bit": 4,
+            "count_start_register": "CMSTR0",
+            "count_start_bit": 0
+          },
+          "cmt0_service": {
+            "target_offset": "0x8287",
+            "counter_base": "0x1504",
+            "counter_bits": 64,
+            "counter_increment": 1,
+            "rom_delta_address": "0xfffe0a14",
+            "rom_delta": 65537,
+            "independent_accumulator_base": "0x1350",
+            "independent_accumulators": 2,
+            "pending_flag": "0x150c",
+            "synthetic_wrap_cases": 4
+          },
+          "callback_dispatch": [
+            {"channel": 2, "vector": 30, "target_offset": "0x8683",
+             "slot": "0x1518", "null_checked": true},
+            {"channel": 3, "vector": 31, "target_offset": "0x8693",
+             "slot": "0x151c", "null_checked": true}
+          ],
+          "callback_registration": {
+            "configuration_entry": "0xc9b3",
+            "direct_configuration_calls_or_tailcalls": 13,
+            "configuration_call_sites": [
+              "0xd31f", "0xd340", "0xd42d", "0xd495", "0xd4ad",
+              "0xd4c2", "0xd601", "0xd612", "0xd84e", "0xda15",
+              "0xdb04", "0xdc27", "0xdcc7"
+            ],
+            "setter_offset": "0x8657",
+            "direct_setter_calls": 1,
+            "descriptor_offset": "0x270",
+            "descriptor_channel": 2,
+            "descriptor_registers": {
+              "CMSTR1": "0x88010",
+              "CMCR": "0x88012",
+              "CMCNT": "0x88014",
+              "CMCOR": "0x88016"
+            },
+            "cmt2_clock_divisor": 32,
+            "interrupt_priority": 13,
+            "cmt3_direct_registration_found": false,
+            "indirect_registration_excluded": false
+          },
+          "cmt1_service": {
+            "vector": 29,
+            "target_offset": "0x12fc9",
+            "classification": "multi-branch state service"
+          }
         }
       },
       "common_text_sink_candidate": {
@@ -1681,7 +1749,8 @@
         "rtc_vectors": "https://www.renesas.com/en/document/apn/rx-family-rtc-module-using-firmware-integration-technology#page=6",
         "sci_vectors": "https://www.renesas.com/en/document/apn/rx-family-sci-module-using-firmware-integration-technology#page=9",
         "riic_vectors": "https://www.renesas.com/en/document/apn/rx-family-i2c-bus-interfaceriic-module-using-firmware-integration-technology#page=24",
-        "register_addresses": "https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120#page=38"
+        "register_addresses": "https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120#page=38",
+        "cmt_registers": "https://www.renesas.com/en/document/man/rx113-group-user-s-manual-hardware#page=108"
       }
     },
     "limits": "SRIC startup, vector handoff and formatting calls are separately replayed slices. The initialization of hardware, entry condition for the handoff, exact SRIC chip, physical stabilization, actual shutter and mirror behavior and dotted build version interpretation were not validated. RX113 identification is static."

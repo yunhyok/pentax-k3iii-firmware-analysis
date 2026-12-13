@@ -1102,6 +1102,43 @@ class ProgressTests(unittest.TestCase):
         for row in callbacks["setter_direct_reference_census"].values():
             self.assertEqual(row, {"exact_32bit_pointer_literals": 0,
                                    "bsr_a_or_bsr_w_shaped_calls": 0})
+        cmt = vectors["cmt_flows"]
+        self.assertEqual(cmt["registers"], {
+            "0x88000": "CMSTR0", "0x88002": "CMT0.CMCR",
+            "0x88004": "CMT0.CMCNT", "0x88006": "CMT0.CMCOR",
+        })
+        setup = cmt["cmt0_setup"]
+        self.assertEqual((setup["source_clock_hz_constant"], setup["clock_divisor"],
+                          setup["target_interrupt_hz"], setup["cmcor"]),
+                         (32000000, 8, 1000, 3999))
+        self.assertEqual((setup["request_register"], setup["enable_register"],
+                          setup["enable_bit"]), ("IR028", "IER03", 4))
+        service = cmt["cmt0_service"]
+        self.assertEqual((service["counter_bits"], service["counter_increment"],
+                          service["rom_delta"], service["independent_accumulators"],
+                          service["synthetic_wrap_cases"]), (64, 1, 65537, 2, 4))
+        self.assertEqual([(row["channel"], row["vector"], row["slot"])
+                          for row in cmt["callback_dispatch"]],
+                         [(2, 30, "0x1518"), (3, 31, "0x151c")])
+        self.assertTrue(all(row["null_checked"] for row in cmt["callback_dispatch"]))
+        registration = cmt["callback_registration"]
+        self.assertEqual((registration["configuration_entry"],
+                          registration["direct_configuration_calls_or_tailcalls"],
+                          registration["setter_offset"],
+                          registration["direct_setter_calls"]),
+                         ("0xc9b3", 13, "0x8657", 1))
+        self.assertEqual(registration["descriptor_registers"], {
+            "CMSTR1": "0x88010", "CMCR": "0x88012",
+            "CMCNT": "0x88014", "CMCOR": "0x88016",
+        })
+        self.assertEqual((registration["descriptor_channel"],
+                          registration["cmt2_clock_divisor"],
+                          registration["interrupt_priority"]), (2, 32, 13))
+        self.assertEqual(len(registration["configuration_call_sites"]), 13)
+        self.assertFalse(registration["cmt3_direct_registration_found"])
+        self.assertFalse(registration["indirect_registration_excluded"])
+        self.assertEqual(cmt["cmt1_service"]["classification"],
+                         "multi-branch state service")
         sink = cpu["common_text_sink_candidate"]
         self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
                           sink["distinct_nearby_printable_literals"],

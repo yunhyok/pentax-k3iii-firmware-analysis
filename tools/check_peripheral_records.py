@@ -365,6 +365,183 @@ def cpu_layout(image):
         "synthetic_prefill_cases": len(modeled),
     }
 
+    # CMT0 is configured from a 32 MHz constant with CKS=0, CMIE=1,
+    # CMCNT=0 and CMCOR=(32000000 >> 3)/1000-1.  Official RX113 register
+    # names identify the resulting addresses; the arithmetic and state writes
+    # below are decoded from this image without assuming a camera function.
+    cmt_registers = {
+        0x88000: "CMSTR0", 0x88002: "CMT0.CMCR",
+        0x88004: "CMT0.CMCNT", 0x88006: "CMT0.CMCOR",
+    }
+    require(immediate_register(0x81ED)[1] == 0x88000 and
+            immediate_register(0x8202)[1] == 0x8701C and
+            immediate_register(0x823C)[1] == 0x88002 and
+            immediate_register(0x8243)[1] == 0x1E84800,
+            "CMT0 setup constants")
+    require(memory_bit(0x821C, 0x8202) == (0x87203, 4, "clear") and
+            memory_bit(0x826C, 0x8202) == (0x8701C, 0, "clear") and
+            memory_bit(0x826E, 0x8202) == (0x87203, 4, "set") and
+            image[0x8280:0x8286] == b"\xdc\x5e\x78\x0e\xd3\x5e",
+            "CMT0 ICU and start gates")
+    require(image[0x8249:0x8256] ==
+            b"\x77\x2e\xfc\xff\x00\xd3\x2e\xdc\x2e\x78\x6e\xd3\x2e" and
+            image[0x8256:0x8258] == b"\x90\x29" and
+            image[0x8258:0x826C] ==
+            b"\x5c\x2e\x64\x3e\x6c\x1e\x62\x3e\xfd\x60\xe3"
+            b"\xfd\x78\x83\xe8\x03\x60\x13\x90\xa3",
+            "CMT0 period calculation")
+    cmt_clock = 0x1E84800
+    cmt_cks = 0
+    cmt_divisor = 1 << (2 * cmt_cks + 3)
+    cmt_tick_hz = 1000
+    cmt_compare = (cmt_clock // cmt_divisor // cmt_tick_hz) - 1
+    require((cmt_clock, cmt_divisor, cmt_compare) == (32000000, 8, 3999),
+            "CMT0 compare arithmetic")
+
+    cmt_tick_base = immediate_register(0x8287)[1]
+    cmt_rom_delta_address = immediate_register(0x8291)[1]
+    cmt_accumulator_base = immediate_register(0x82A3)[1]
+    cmt_flag = immediate_register(0x82B1)[1]
+    cmt_rom_delta = u32(image, cmt_rom_delta_address - RX_BASE)
+    require((cmt_tick_base, cmt_rom_delta_address, cmt_rom_delta,
+             cmt_accumulator_base, cmt_flag) ==
+            (0x1504, 0xFFFE0A14, 0x10001, 0x1350, 0x150C) and
+            image[0x828D:0x82A3] ==
+            b"\xa8\x1a\xec\x1e\xfb\xf2\x14\x0a\xfe\xff\x62\x1e"
+            b"\xfd\x74\x22\x00\xec\xff\xa0\x1a\xe3\x1e" and
+            image[0x82A9:0x82BF] ==
+            b"\xef\xf5\x06\x88\xe5\xfd\x22\xe5\xfb\x42\x0c\x15\x00\x00"
+            b"\x06\x88\xef\xf8\x46\xff\xe3\xef",
+            "CMT0 service state writes")
+
+    def model_cmt0_tick(low, high, accumulator0, accumulator1):
+        total = ((high & 0xffffffff) << 32) | (low & 0xffffffff)
+        total = (total + 1) & 0xffffffffffffffff
+        return {
+            "counter_low": total & 0xffffffff,
+            "counter_high": total >> 32,
+            "accumulator0": (accumulator0 + cmt_rom_delta) & 0xffffffff,
+            "accumulator1": (accumulator1 + cmt_rom_delta) & 0xffffffff,
+            "pending_flag": 0xffffffff,
+        }
+
+    cmt_model_inputs = (
+        (0, 0, 0, 0),
+        (0xffffffff, 0, 0xffffffff, 0),
+        (0xffffffff, 0xffffffff, 0, 0xffffffff),
+        (0xfffffffe, 0x12345678, 0x89abcdef, 0x76543210),
+    )
+    cmt_model_results = [model_cmt0_tick(*case) for case in cmt_model_inputs]
+    require([(row["counter_low"], row["counter_high"])
+             for row in cmt_model_results] ==
+            [(1, 0), (0, 1), (0, 0), (0xffffffff, 0x12345678)] and
+            [(row["accumulator0"], row["accumulator1"])
+             for row in cmt_model_results] ==
+            [(0x10001, 0x10001), (0x10000, 0x10001),
+             (0x10001, 0x10000), (0x89accdf0, 0x76553211)] and
+            all(row["pending_flag"] == 0xffffffff for row in cmt_model_results),
+            "CMT0 wrap model")
+
+    cmt_callback_dispatch = []
+    for channel, vector, target, load_pos, displacement, operand in (
+        (2, 30, 0x8683, 0x8683, 8, 0x91),
+        (3, 31, 0x8693, 0x8693, 12, 0x99),
+    ):
+        register, base = immediate_register(load_pos)
+        require(register == 1 and base == 0x1510 and
+                image[load_pos + 6:load_pos + 8] == bytes((0xA8, operand)) and
+                image[target + 8:target + 16] == b"\x61\x01\x21\x03\x02\x7f\x11\x02",
+                "CMT callback dispatch")
+        cmt_callback_dispatch.append({
+            "channel": channel, "vector": vector,
+            "target_offset": hex(target), "slot": hex(base + displacement),
+            "null_checked": True,
+        })
+
+    # The only direct call to the generic setter is inside a descriptor-driven
+    # configuration routine.  Its descriptor fixes channel 2 and CMT2's
+    # registers; the bounded direct-call census does not find a corresponding
+    # channel-3 registration path.  This does not exclude indirect calls.
+    cmt_descriptor = unpack_from("<12I", image, 0x270)
+    require(cmt_descriptor ==
+            (2, 0x88010, 1, 0x88012, 0x88014, 0x88016,
+             0x80010, 0x4000, 0x8701E, 0x87203, 0x40, 0x87306),
+            "CMT2 descriptor")
+    cmt_configuration_entry = 0xC9B3
+    cmt_setter = 0x8657
+    require(immediate_register(0xC9B5) == (8, RX_BASE + 0x210) and
+            relative_target(0xC9F6, 3) == cmt_setter and
+            image[0xC9E2:0xC9E4] == b"\x66\xd2" and
+            relative_target(0xC9C8, 3) == 0x85DE and
+            relative_target(0xC9D0, 3) == 0x8606 and
+            relative_target(0xC9D8, 3) == 0x85FC and
+            relative_target(0xC9DE, 3) == 0x8633 and
+            relative_target(0xC9E6, 3) == 0x864C and
+            relative_target(0xC9EE, 3) == 0x8639,
+            "CMT2 descriptor configuration")
+
+    def direct_relative_census(target):
+        hits = []
+        for pos in range(len(image) - 3):
+            if image[pos] == 0x05 and relative_target(pos, 3) == target:
+                hits.append((pos, "BSR.A"))
+            elif image[pos] in (0x38, 0x39):
+                displacement = int.from_bytes(image[pos + 1:pos + 3],
+                                              "little", signed=True)
+                if pos + displacement == target:
+                    hits.append((pos, "BRA.W" if image[pos] == 0x38 else "BSR.W"))
+        return hits
+
+    cmt_configuration_calls = direct_relative_census(cmt_configuration_entry)
+    cmt_setter_calls = direct_relative_census(cmt_setter)
+    require(cmt_configuration_calls == [
+        (0xD31F, "BSR.W"), (0xD340, "BSR.W"), (0xD42D, "BSR.W"),
+        (0xD495, "BRA.W"), (0xD4AD, "BSR.W"), (0xD4C2, "BRA.W"),
+        (0xD601, "BSR.W"), (0xD612, "BSR.W"), (0xD84E, "BSR.W"),
+        (0xDA15, "BSR.W"), (0xDB04, "BSR.W"), (0xDC27, "BSR.W"),
+        (0xDCC7, "BSR.W"),
+    ] and cmt_setter_calls == [(0xC9F6, "BSR.A")],
+            "CMT direct registration census")
+    cmt_callback_registration = {
+        "configuration_entry": hex(cmt_configuration_entry),
+        "direct_configuration_calls_or_tailcalls": len(cmt_configuration_calls),
+        "configuration_call_sites": [hex(pos) for pos, _ in cmt_configuration_calls],
+        "setter_offset": hex(cmt_setter),
+        "direct_setter_calls": len(cmt_setter_calls),
+        "descriptor_offset": "0x270", "descriptor_channel": cmt_descriptor[0],
+        "descriptor_registers": {
+            "CMSTR1": hex(cmt_descriptor[1]), "CMCR": hex(cmt_descriptor[3]),
+            "CMCNT": hex(cmt_descriptor[4]), "CMCOR": hex(cmt_descriptor[5]),
+        },
+        "cmt2_clock_divisor": 32, "interrupt_priority": 13,
+        "cmt3_direct_registration_found": False,
+        "indirect_registration_excluded": False,
+    }
+    cmt_flows = {
+        "registers": {hex(address): name for address, name in cmt_registers.items()},
+        "cmt0_setup": {
+            "setup_offset": "0x81e4", "source_clock_hz_constant": cmt_clock,
+            "clock_divisor": cmt_divisor, "target_interrupt_hz": cmt_tick_hz,
+            "cmcor": cmt_compare, "cmcnt_initial": 0,
+            "request_register": "IR028", "request_address": "0x8701c",
+            "enable_register": "IER03", "enable_bit": 4,
+            "count_start_register": "CMSTR0", "count_start_bit": 0,
+        },
+        "cmt0_service": {
+            "target_offset": "0x8287", "counter_base": hex(cmt_tick_base),
+            "counter_bits": 64, "counter_increment": 1,
+            "rom_delta_address": hex(cmt_rom_delta_address),
+            "rom_delta": cmt_rom_delta,
+            "independent_accumulator_base": hex(cmt_accumulator_base),
+            "independent_accumulators": 2, "pending_flag": hex(cmt_flag),
+            "synthetic_wrap_cases": len(cmt_model_results),
+        },
+        "callback_dispatch": cmt_callback_dispatch,
+        "callback_registration": cmt_callback_registration,
+        "cmt1_service": {"vector": 29, "target_offset": "0x12fc9",
+                         "classification": "multi-branch state service"},
+    }
+
     # Bound each RIIC vector together with its contiguous local helpers, then
     # census immediate references to the official RIIC0 register window.
     riic_registers = {
@@ -640,6 +817,7 @@ def cpu_layout(image):
                 "riic0_flows": riic_flows,
                 "riic0_eei_enable_status_pairs": eei_pairs,
                 "riic0_callbacks": riic_callbacks,
+                "cmt_flows": cmt_flows,
             },
             "common_text_sink_candidate": {
                 "target_offset": hex(text_sink),
@@ -668,6 +846,7 @@ def cpu_layout(image):
                 "sci_vectors": "https://www.renesas.com/en/document/apn/rx-family-sci-module-using-firmware-integration-technology#page=9",
                 "riic_vectors": "https://www.renesas.com/en/document/apn/rx-family-i2c-bus-interfaceriic-module-using-firmware-integration-technology#page=24",
                 "register_addresses": "https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120#page=38",
+                "cmt_registers": "https://www.renesas.com/en/document/man/rx113-group-user-s-manual-hardware#page=108",
             }}
 
 
