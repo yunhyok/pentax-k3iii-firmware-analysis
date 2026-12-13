@@ -1270,108 +1270,174 @@
         "standard_call_wrappers": [
           {
             "vector": 28,
+            "source": "CMT0 CMI0",
             "handler_offset": "0x181c5",
             "call_target_offset": "0x8287"
           },
           {
             "vector": 29,
+            "source": "CMT1 CMI1",
             "handler_offset": "0x181d5",
             "call_target_offset": "0x12fc9"
           },
           {
             "vector": 30,
+            "source": "CMT2 CMI2",
             "handler_offset": "0x181e5",
             "call_target_offset": "0x8683"
           },
           {
             "vector": 31,
+            "source": "CMT3 CMI3",
             "handler_offset": "0x181f5",
             "call_target_offset": "0x8693"
           },
           {
             "vector": 90,
+            "source": "USB0 USBR0",
             "handler_offset": "0x1822b",
             "call_target_offset": "0xffee"
           },
           {
             "vector": 92,
+            "source": "RTC ALM",
             "handler_offset": "0x1823b",
             "call_target_offset": "0x887d"
           },
           {
             "vector": 93,
+            "source": "RTC PRD",
             "handler_offset": "0x1824b",
             "call_target_offset": "0x892e"
           },
           {
             "vector": 186,
+            "source": "SCI2 ERI2",
             "handler_offset": "0x182bc",
             "call_target_offset": "0x7427"
           },
           {
             "vector": 187,
+            "source": "SCI2 RXI2",
             "handler_offset": "0x182cc",
             "call_target_offset": "0x7417"
           },
           {
             "vector": 188,
+            "source": "SCI2 TXI2",
             "handler_offset": "0x182dc",
             "call_target_offset": "0x73ba"
           },
           {
             "vector": 189,
+            "source": "SCI2 TEI2",
             "handler_offset": "0x182ec",
             "call_target_offset": "0x73d5"
           },
           {
             "vector": 218,
+            "source": "SCI1 ERI1",
             "handler_offset": "0x18304",
             "call_target_offset": "0x70dc"
           },
           {
             "vector": 219,
+            "source": "SCI1 RXI1",
             "handler_offset": "0x18314",
             "call_target_offset": "0x7038"
           },
           {
             "vector": 220,
+            "source": "SCI1 TXI1",
             "handler_offset": "0x18324",
             "call_target_offset": "0x6fe2"
           },
           {
             "vector": 221,
+            "source": "SCI1 TEI1",
             "handler_offset": "0x18334",
             "call_target_offset": "0x6ffd"
           },
           {
             "vector": 222,
+            "source": "SCI5 ERI5",
             "handler_offset": "0x18344",
             "call_target_offset": "0x7734"
           },
           {
             "vector": 224,
+            "source": "SCI5 TXI5",
             "handler_offset": "0x18356",
             "call_target_offset": "0x76d7"
           },
           {
             "vector": 225,
+            "source": "SCI5 TEI5",
             "handler_offset": "0x18366",
             "call_target_offset": "0x76f2"
           }
         ],
-        "complex_vector_indexes": [
-          0,
-          64,
-          65,
-          66,
-          67,
-          69,
-          70,
-          71,
-          246,
-          247,
-          248,
-          249
+        "complex_vectors": [
+          {
+            "vector": 0,
+            "source": "BRK",
+            "handler_offset": "0x181bd"
+          },
+          {
+            "vector": 64,
+            "source": "IRQ0",
+            "handler_offset": "0x1839e"
+          },
+          {
+            "vector": 65,
+            "source": "IRQ1",
+            "handler_offset": "0x183bb"
+          },
+          {
+            "vector": 66,
+            "source": "IRQ2",
+            "handler_offset": "0x183e0"
+          },
+          {
+            "vector": 67,
+            "source": "IRQ3",
+            "handler_offset": "0x18405"
+          },
+          {
+            "vector": 69,
+            "source": "IRQ5",
+            "handler_offset": "0x18463"
+          },
+          {
+            "vector": 70,
+            "source": "IRQ6",
+            "handler_offset": "0x184c8"
+          },
+          {
+            "vector": 71,
+            "source": "IRQ7",
+            "handler_offset": "0x184e4"
+          },
+          {
+            "vector": 246,
+            "source": "RIIC0 EEI0",
+            "handler_offset": "0x7e95"
+          },
+          {
+            "vector": 247,
+            "source": "RIIC0 RXI0",
+            "handler_offset": "0x7d29"
+          },
+          {
+            "vector": 248,
+            "source": "RIIC0 TXI0",
+            "handler_offset": "0x7b8d"
+          },
+          {
+            "vector": 249,
+            "source": "RIIC0 TEI0",
+            "handler_offset": "0x7cc8"
+          }
         ],
         "external_irq0_to_irq7": {
           "vector_range": [
@@ -1392,6 +1458,13 @@
           ]
         }
       },
+      "common_text_sink_candidate": {
+        "target_offset": "0xb27b",
+        "bsr_a_shaped_references": 220,
+        "nearby_printable_routes": 160,
+        "distinct_nearby_printable_literals": 150,
+        "mirror_shutter_labels_routed": 6
+      },
       "pointer_checks": {
         "KB582CPU project RX113": {
           "pointer_offset": "0x1163",
@@ -1403,37 +1476,49 @@
           "pointer_offset": "0x3a0b",
           "label_offset": "0x18663",
           "exact_pointer_occurrences": 1,
-          "instruction_references": 1
+          "instruction_references": 1,
+          "common_text_sink_call": "0x3a14",
+          "diagnostic_class": "failure"
         },
         "Mirror Up Timer": {
           "pointer_offset": "0x5264",
           "label_offset": "0x186a0",
           "exact_pointer_occurrences": 1,
-          "instruction_references": 1
+          "instruction_references": 1,
+          "common_text_sink_call": "0x526a",
+          "diagnostic_class": "failure"
         },
         "Mirror Down Timer": {
           "pointer_offset": "0x5b94",
           "label_offset": "0x186b8",
           "exact_pointer_occurrences": 1,
-          "instruction_references": 1
+          "instruction_references": 1,
+          "common_text_sink_call": "0x5b9a",
+          "diagnostic_class": "failure"
         },
         "Mirror Shutter Initialize": {
           "pointer_offset": "0xa3e9",
           "label_offset": "0x187d2",
           "exact_pointer_occurrences": 1,
-          "instruction_references": 1
+          "instruction_references": 1,
+          "common_text_sink_call": "0xa3ed",
+          "diagnostic_class": "initialization"
         },
         "Mirror Initialize": {
           "pointer_offset": "0xa407",
           "label_offset": "0x187ee",
           "exact_pointer_occurrences": 1,
-          "instruction_references": 1
+          "instruction_references": 1,
+          "common_text_sink_call": "0xa40b",
+          "diagnostic_class": "initialization"
         },
         "Shutter Initialize": {
           "pointer_offset": "0xa41c",
           "label_offset": "0x18802",
           "exact_pointer_occurrences": 1,
-          "instruction_references": 1
+          "instruction_references": 1,
+          "common_text_sink_call": "0xa420",
+          "diagnostic_class": "initialization"
         }
       },
       "zero_run": {
@@ -1444,7 +1529,12 @@
         "hardware": "https://www.renesas.com/en/document/man/rx113-group-user-s-manual-hardware#page=80",
         "instruction_set": "https://www.renesas.com/en/document/mas/rx-family-rxv1-instruction-set-architecture-users-manual-software-rev130#page=184",
         "compiler_interrupts": "https://tool-support.renesas.com/autoupdate/support/onlinehelp/csp/V8.08.00/CS%2B.chm/Compiler-CCRX.chm/Output/ccrx04c0204y.html",
-        "irq_vectors": "https://www.renesas.com/en/document/apn/rx-family-irq-module-using-firmware-integration-technology#page=8"
+        "irq_vectors": "https://www.renesas.com/en/document/apn/rx-family-irq-module-using-firmware-integration-technology#page=8",
+        "cmt_vectors": "https://www.renesas.com/en/document/apn/rx-family-cmt-module-using-firmware-integration-technology#page=7",
+        "usb_vectors": "https://www.renesas.com/en/document/apn/rx-family-usb-host-communications-device-class-driver-usb-mini-firmware-using-firmware-integration#page=5",
+        "rtc_vectors": "https://www.renesas.com/en/document/apn/rx-family-rtc-module-using-firmware-integration-technology#page=6",
+        "sci_vectors": "https://www.renesas.com/en/document/apn/rx-family-sci-module-using-firmware-integration-technology#page=9",
+        "riic_vectors": "https://www.renesas.com/en/document/apn/rx-family-i2c-bus-interfaceriic-module-using-firmware-integration-technology#page=24"
       }
     },
     "limits": "SRIC startup, vector handoff and formatting calls are separately replayed slices. The initialization of hardware, entry condition for the handoff, exact SRIC chip, physical stabilization, actual shutter and mirror behavior and dotted build version interpretation were not validated. RX113 identification is static."

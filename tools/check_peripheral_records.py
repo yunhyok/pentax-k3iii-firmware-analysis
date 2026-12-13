@@ -195,6 +195,16 @@ def cpu_layout(image):
     # relative to the address of the instruction itself.
     wrapper_head = b"\x6e\xef\x6e\x15\x7f\xa8\x05"
     wrapper_tail = b"\x6f\x15\x6f\xef\x7f\x95"
+    vector_sources = {
+        0: "BRK", 28: "CMT0 CMI0", 29: "CMT1 CMI1", 30: "CMT2 CMI2",
+        31: "CMT3 CMI3", 64: "IRQ0", 65: "IRQ1", 66: "IRQ2", 67: "IRQ3",
+        69: "IRQ5", 70: "IRQ6", 71: "IRQ7", 90: "USB0 USBR0",
+        92: "RTC ALM", 93: "RTC PRD", 186: "SCI2 ERI2", 187: "SCI2 RXI2",
+        188: "SCI2 TXI2", 189: "SCI2 TEI2", 218: "SCI1 ERI1",
+        219: "SCI1 RXI1", 220: "SCI1 TXI1", 221: "SCI1 TEI1",
+        222: "SCI5 ERI5", 224: "SCI5 TXI5", 225: "SCI5 TEI5",
+        246: "RIIC0 EEI0", 247: "RIIC0 RXI0", 248: "RIIC0 TXI0", 249: "RIIC0 TEI0",
+    }
     wrappers = []
     for index in nontrivial:
         handler = vectors[index] - RX_BASE
@@ -203,20 +213,64 @@ def cpu_layout(image):
         displacement = int.from_bytes(image[handler+7:handler+10], "little", signed=True)
         target = handler + 6 + displacement
         require(0 <= target < 0x1A102 and any(image[target:target+8]), "BSR.A target")
-        wrappers.append({"vector": index, "handler_offset": hex(handler),
+        wrappers.append({"vector": index, "source": vector_sources[index],
+                         "handler_offset": hex(handler),
                          "call_target_offset": hex(target)})
     require(len(wrappers) == 18, "standard interrupt wrappers")
     wrapper_indexes = [row["vector"] for row in wrappers]
     complex_indexes = [index for index in nontrivial if index not in wrapper_indexes]
     require(complex_indexes == [0, 64, 65, 66, 67, 69, 70, 71, 246, 247, 248, 249],
             "complex vector indexes")
+    require(set(vector_sources) == set(nontrivial), "named nontrivial vectors")
+    complex_vectors = [{"vector": index, "source": vector_sources[index],
+                        "handler_offset": hex(vectors[index]-RX_BASE)}
+                       for index in complex_indexes]
     require([index for index in range(64, 72) if index in rte_vectors] == [68], "IRQ RTE stub")
+
+    # All six mirror/shutter labels feed the same BSR.A target.  The target is
+    # shared much more widely: a bounded backward scan finds an immediate R1
+    # pointer to printable NUL-terminated text at 160 of its 220 BSR.A-shaped
+    # references (150 distinct literals).  This supports a diagnostic-text
+    # sink classification, not a timer-API classification.
+    text_sink = 0xB27B
+    sink_calls = []
+    for pc in range(len(image)-3):
+        displacement = int.from_bytes(image[pc+1:pc+4], "little", signed=True)
+        if image[pc] == 0x05 and pc + displacement == text_sink:
+            sink_calls.append(pc)
+    printable_routes = []
+    for pc in sink_calls:
+        candidates = [pos for pos in range(max(0, pc-16), pc-5)
+                      if image[pos:pos+2] == b"\xfb\x12"]
+        if not candidates:
+            continue
+        pointer_instruction = candidates[-1]
+        text_offset = u32(image, pointer_instruction+2) - RX_BASE
+        if not 0 <= text_offset < len(image):
+            continue
+        end = image.find(b"\0", text_offset, min(len(image), text_offset+160))
+        text = image[text_offset:end] if end >= 0 else b""
+        if text and all(32 <= byte < 127 or byte in (9, 10, 13) for byte in text):
+            printable_routes.append((pc, text_offset))
+    require(len(sink_calls) == 220 and len(printable_routes) == 160 and
+            len({offset for _, offset in printable_routes}) == 150, "CPU text sink census")
     labels = {}
-    for pos, label in (
-        (0x1163, "KB582CPU project RX113"), (0x3A0B, "Shutter Charge Timer"),
-        (0x5264, "Mirror Up Timer"), (0x5B94, "Mirror Down Timer"),
-        (0xA3E9, "Mirror Shutter Initialize"), (0xA407, "Mirror Initialize"),
-        (0xA41C, "Shutter Initialize"),
+    message_checks = {
+        "Shutter Charge Timer": ("failure", "94ab7ea6848721b3b3e7f61bcf0e6d668d9b6a8b0fbe6febad2ee5c04a542fdf"),
+        "Mirror Up Timer": ("failure", "d5892f31bc4b224cee79beccc461a0e46e25b5c7f76548f33dbbeda59fb706a3"),
+        "Mirror Down Timer": ("failure", "4a508f09867937868f0cc9e8179873c3b13c233812c0de11dfc556e60e169945"),
+        "Mirror Shutter Initialize": ("initialization", "d569fd51e069d86ab37054a8d5bbe558197b424b07ef681d039fd35fa73e126a"),
+        "Mirror Initialize": ("initialization", "4b1480b7dffb08dc5956482b97a4618531b2e8d5d0b22a94c2e82638d2ee4e11"),
+        "Shutter Initialize": ("initialization", "4820d55ee80e3e3e4eb5c8d6847b288c6828ec0d020325866da14a5146efd5a0"),
+    }
+    for pos, label, sink_call in (
+        (0x1163, "KB582CPU project RX113", None),
+        (0x3A0B, "Shutter Charge Timer", 0x3A14),
+        (0x5264, "Mirror Up Timer", 0x526A),
+        (0x5B94, "Mirror Down Timer", 0x5B9A),
+        (0xA3E9, "Mirror Shutter Initialize", 0xA3ED),
+        (0xA407, "Mirror Initialize", 0xA40B),
+        (0xA41C, "Shutter Initialize", 0xA420),
     ):
         address = u32(image, pos)
         off = address - RX_BASE
@@ -239,6 +293,16 @@ def cpu_layout(image):
         labels[label] = {"pointer_offset": hex(pos), "label_offset": hex(off),
                          "exact_pointer_occurrences": len(occurrences),
                          "instruction_references": len(instruction_occurrences)}
+        if sink_call is not None:
+            require(sink_call in sink_calls and (sink_call, off) in printable_routes,
+                    "mirror/shutter text route")
+            text_end = image.find(b"\0", off, min(len(image), off+160))
+            message = image[off:text_end]
+            message_class, message_sha256 = message_checks[label]
+            require(sha256(message).hexdigest() == message_sha256,
+                    "mirror/shutter diagnostic identity")
+            labels[label]["common_text_sink_call"] = hex(sink_call)
+            labels[label]["diagnostic_class"] = message_class
     require(not any(image[0x1A102:0x1FF80]), "zero run")
     return {"address_base": hex(RX_BASE), "reset_word": hex(fixed[-1]),
             "fixed_nonreset_words": len(fixed)-1, "fixed_distinct_handlers": len(set(fixed[:-1])),
@@ -249,12 +313,20 @@ def cpu_layout(image):
                 "immediate_rte": len(rte_vectors),
                 "nontrivial": len(nontrivial),
                 "standard_call_wrappers": wrappers,
-                "complex_vector_indexes": complex_indexes,
+                "complex_vectors": complex_vectors,
                 "external_irq0_to_irq7": {
                     "vector_range": [64, 71],
                     "nontrivial": [64, 65, 66, 67, 69, 70, 71],
                     "immediate_rte": [68],
                 },
+            },
+            "common_text_sink_candidate": {
+                "target_offset": hex(text_sink),
+                "bsr_a_shaped_references": len(sink_calls),
+                "nearby_printable_routes": len(printable_routes),
+                "distinct_nearby_printable_literals": len(
+                    {offset for _, offset in printable_routes}),
+                "mirror_shutter_labels_routed": 6,
             },
             "pointer_checks": labels, "zero_run": {"start": "0x1a102", "end_exclusive": "0x1ff80"},
             "references": {
@@ -262,6 +334,11 @@ def cpu_layout(image):
                 "instruction_set": "https://www.renesas.com/en/document/mas/rx-family-rxv1-instruction-set-architecture-users-manual-software-rev130#page=184",
                 "compiler_interrupts": "https://tool-support.renesas.com/autoupdate/support/onlinehelp/csp/V8.08.00/CS%2B.chm/Compiler-CCRX.chm/Output/ccrx04c0204y.html",
                 "irq_vectors": "https://www.renesas.com/en/document/apn/rx-family-irq-module-using-firmware-integration-technology#page=8",
+                "cmt_vectors": "https://www.renesas.com/en/document/apn/rx-family-cmt-module-using-firmware-integration-technology#page=7",
+                "usb_vectors": "https://www.renesas.com/en/document/apn/rx-family-usb-host-communications-device-class-driver-usb-mini-firmware-using-firmware-integration#page=5",
+                "rtc_vectors": "https://www.renesas.com/en/document/apn/rx-family-rtc-module-using-firmware-integration-technology#page=6",
+                "sci_vectors": "https://www.renesas.com/en/document/apn/rx-family-sci-module-using-firmware-integration-technology#page=9",
+                "riic_vectors": "https://www.renesas.com/en/document/apn/rx-family-i2c-bus-interfaceriic-module-using-firmware-integration-technology#page=24",
             }}
 
 

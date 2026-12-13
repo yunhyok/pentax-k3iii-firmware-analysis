@@ -1031,6 +1031,12 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual([row["vector"] for row in wrappers],
                          [28, 29, 30, 31, 90, 92, 93, 186, 187, 188, 189,
                           218, 219, 220, 221, 222, 224, 225])
+        self.assertEqual([row["source"] for row in wrappers],
+                         ["CMT0 CMI0", "CMT1 CMI1", "CMT2 CMI2", "CMT3 CMI3",
+                          "USB0 USBR0", "RTC ALM", "RTC PRD", "SCI2 ERI2",
+                          "SCI2 RXI2", "SCI2 TXI2", "SCI2 TEI2", "SCI1 ERI1",
+                          "SCI1 RXI1", "SCI1 TXI1", "SCI1 TEI1", "SCI5 ERI5",
+                          "SCI5 TXI5", "SCI5 TEI5"])
         self.assertEqual([row["call_target_offset"] for row in wrappers],
                          ["0x8287", "0x12fc9", "0x8683", "0x8693", "0xffee",
                           "0x887d", "0x892e", "0x7427", "0x7417", "0x73ba",
@@ -1040,10 +1046,23 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(sorted(irq["nontrivial"] + irq["immediate_rte"]),
                          list(range(64, 72)))
         self.assertEqual(irq["immediate_rte"], [68])
+        complex_vectors = vectors["complex_vectors"]
+        self.assertEqual([(row["vector"], row["source"]) for row in complex_vectors],
+                         [(0, "BRK"), (64, "IRQ0"), (65, "IRQ1"), (66, "IRQ2"),
+                          (67, "IRQ3"), (69, "IRQ5"), (70, "IRQ6"), (71, "IRQ7"),
+                          (246, "RIIC0 EEI0"), (247, "RIIC0 RXI0"),
+                          (248, "RIIC0 TXI0"), (249, "RIIC0 TEI0")])
+        sink = cpu["common_text_sink_candidate"]
+        self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
+                          sink["distinct_nearby_printable_literals"],
+                          sink["mirror_shutter_labels_routed"]), (220, 160, 150, 6))
         for label, check in cpu["pointer_checks"].items():
             self.assertEqual(check["instruction_references"], 1, label)
             if label != "KB582CPU project RX113":
                 self.assertEqual(check["exact_pointer_occurrences"], 1, label)
+                self.assertIn("common_text_sink_call", check, label)
+                expected_class = "failure" if "Timer" in label else "initialization"
+                self.assertEqual(check["diagnostic_class"], expected_class, label)
 
 
 if __name__ == "__main__":
