@@ -127,7 +127,8 @@ def probe_bounded_command_continuations(image):
 
 def probe_vector_handler_census(image):
     """Execute every distinct second-image vector target with zeroed state."""
-    from unicorn import (UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE, UC_PROT_ALL)
+    from unicorn import (UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE,
+                         UC_PROT_ALL)
     from check_sric_gyro_path import pins, tick
 
     entries = [unpack_from("<I", image, 0x8004 + index * 4)[0]
@@ -139,6 +140,8 @@ def probe_vector_handler_census(image):
             "second-image vector target census")
 
     returned = bounded = 0
+    bounded_handlers = set()
+    helper_calls_by_handler = {}
     active_writes = []
     for handler in handlers:
         machine = initialized(image)
@@ -146,6 +149,7 @@ def probe_vector_handler_census(image):
         core.mem_protect(0, len(image), UC_PROT_ALL)
         core.mem_map(RAM + 0x10000, 0x20000)
         mapped_pages = set()
+        helper_calls = [0]
 
         def map_synthetic_page(uc, access, address, size, value, user):
             page = address & ~0xFFF
@@ -161,9 +165,14 @@ def probe_vector_handler_census(image):
         def capture_write(uc, access, address, size, value, user):
             active_writes.append((handler, address - ACTIVE, size))
 
+        def capture_code(uc, pc, size, user):
+            if pc == 0xA070:
+                helper_calls[0] += 1
+
         core.hook_add(UC_HOOK_MEM_INVALID, map_synthetic_page)
         core.hook_add(UC_HOOK_MEM_WRITE, capture_write,
                       begin=ACTIVE, end=ACTIVE + 11)
+        core.hook_add(UC_HOOK_CODE, capture_code)
         core.mem_write(ACTIVE, pack("<3I", 0x11111111, 0x22222222, 0x33333333))
         core.reg_write(reg.UC_ARM_REG_SP, RAM + 0x2F000)
         core.reg_write(reg.UC_ARM_REG_LR, 0x1001)
@@ -172,9 +181,74 @@ def probe_vector_handler_census(image):
             returned += 1
         else:
             bounded += 1
+            bounded_handlers.add(handler)
+            helper_calls_by_handler[handler] = helper_calls[0]
 
     require((returned, bounded) == (24, 13), "vector handler return counts")
     require(not active_writes, "zero-state vector active writes")
+
+    self_loop_handlers = {
+        handler for handler in bounded_handlers
+        if unpack_from("<H", image, handler)[0] == 0xE7FE
+    }
+    service_loop_handlers = {
+        handler for handler in bounded_handlers
+        if helper_calls_by_handler[handler] == 909
+    }
+    reset_handlers = bounded_handlers - self_loop_handlers - service_loop_handlers
+    require(len(self_loop_handlers) == 10, "direct self-loop handlers")
+    require(len(service_loop_handlers) == 2, "service-loop handlers")
+    require(len(reset_handlers) == 1, "reset handoff handler")
+    require(sum(value - 1 in self_loop_handlers for value in valid) == 124,
+            "direct self-loop vector entries")
+    require(sum(value - 1 in service_loop_handlers for value in valid) == 2,
+            "service-loop vector entries")
+    require(sum(value - 1 in reset_handlers for value in valid) == 1,
+            "reset vector entry")
+
+    reset_handler = next(iter(reset_handlers))
+    reset_machine = initialized(image)
+    reset_core, reset_reg = reset_machine.u, reset_machine.reg
+    reset_core.mem_map(RAM + 0x10000, 0x20000)
+    reset_mapped = set()
+    reset_writes = []
+    reset_seen = []
+    reset_ready_address = unpack_from("<I", image, 0xB738)[0]
+    runtime_entry = unpack_from("<I", image, 0xB768)[0] & ~1
+
+    def map_reset_page(uc, access, address, size, value, user):
+        page = address & ~0xFFF
+        if page in reset_mapped:
+            return False
+        try:
+            uc.mem_map(page, 0x1000)
+        except Exception:
+            return False
+        reset_mapped.add(page)
+        return True
+
+    def continue_reset(uc, pc, size, user):
+        if pc == 0xB6C6 and not reset_seen:
+            reset_seen.append("ready")
+            uc.mem_write(reset_ready_address, pack("<I", 1))
+        elif pc == runtime_entry:
+            reset_seen.append("entry")
+            uc.emu_stop()
+
+    def capture_reset_write(uc, access, address, size, value, user):
+        reset_writes.append((address - ACTIVE, size))
+
+    reset_core.hook_add(UC_HOOK_MEM_INVALID, map_reset_page)
+    reset_core.hook_add(UC_HOOK_CODE, continue_reset)
+    reset_core.hook_add(UC_HOOK_MEM_WRITE, capture_reset_write,
+                        begin=ACTIVE, end=ACTIVE + 11)
+    reset_core.reg_write(reset_reg.UC_ARM_REG_SP, RAM + 0x2F000)
+    reset_core.reg_write(reset_reg.UC_ARM_REG_LR, 0x1001)
+    reset_core.emu_start(reset_handler | 1, 0, count=50000)
+    require(reset_seen == ["ready", "entry"], "reset runtime handoff")
+    require(reset_core.reg_read(reset_reg.UC_ARM_REG_PC) == runtime_entry,
+            "reset runtime entry stop")
+    require(not reset_writes, "reset handoff active writes")
 
     positive = initialized(image)
     positive.u.mem_write(ACTIVE, pack("<3i", 17, 19, 23))
@@ -196,6 +270,88 @@ def probe_vector_handler_census(image):
         "zero_state_active_write_events": len(active_writes),
         "positive_control_write_offsets": write_offsets,
         "positive_control_third_word_preserved": True,
+        "bounded_handler_classification": {
+            "reset_handoff_handlers": len(reset_handlers),
+            "reset_vector_entries": 1,
+            "reset_modeled_ready_words": 1,
+            "reset_reached_runtime_entry": True,
+            "direct_self_loop_handlers": len(self_loop_handlers),
+            "direct_self_loop_vector_entries": 124,
+            "service_loop_handlers": len(service_loop_handlers),
+            "service_loop_vector_entries": 2,
+            "service_helper_calls_per_10000_instructions": sorted(
+                helper_calls_by_handler[handler] for handler in service_loop_handlers),
+            "active_record_write_events": 0,
+            "all_bounded_handlers_classified": True,
+        },
+    }
+
+
+def probe_reset_reinitialization(image):
+    """Run the reset handoff through second-image initialization again."""
+    from unicorn import (UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE)
+
+    reset_handler = (unpack_from("<I", image, 0x8004)[0] & ~1)
+    reset_ready_address = unpack_from("<I", image, 0xB738)[0]
+    cases = ((17, 19, 23), (-1, -2, -3),
+             (0x12345678, -1234567, 0x07654321))
+    results = []
+    for initial in cases:
+        machine = initialized(image)
+        core, reg = machine.u, machine.reg
+        core.mem_map(RAM + 0x10000, 0x20000)
+        mapped_pages = set()
+        ready_seen = []
+        active_writes = []
+        core.mem_write(ACTIVE, pack("<3i", *initial))
+
+        def map_synthetic_page(uc, access, address, size, value, user):
+            page = address & ~0xFFF
+            if page in mapped_pages:
+                return False
+            try:
+                uc.mem_map(page, 0x1000)
+            except Exception:
+                return False
+            mapped_pages.add(page)
+            return True
+
+        def continue_reset(uc, pc, size, user):
+            if pc == 0xB6C6 and not ready_seen:
+                ready_seen.append(pc)
+                uc.mem_write(reset_ready_address, pack("<I", 1))
+
+        def capture_write(uc, access, address, size, value, user):
+            active_writes.append((uc.reg_read(reg.UC_ARM_REG_PC),
+                                  address - ACTIVE, size, value))
+
+        core.hook_add(UC_HOOK_MEM_INVALID, map_synthetic_page)
+        core.hook_add(UC_HOOK_CODE, continue_reset)
+        core.hook_add(UC_HOOK_MEM_WRITE, capture_write,
+                      begin=ACTIVE, end=ACTIVE + 11)
+        core.reg_write(reg.UC_ARM_REG_SP, RAM + 0x2F000)
+        core.reg_write(reg.UC_ARM_REG_LR, 0x1001)
+        core.emu_start(reset_handler | 1, 0x84E8, count=200000)
+        result = unpack("<3i", core.mem_read(ACTIVE, 12))
+        require(ready_seen == [0xB6C6], "reset reinitialization ready injection")
+        require(core.reg_read(reg.UC_ARM_REG_PC) == 0x84E8,
+                "reset reinitialization stop")
+        require(result == (0, 0, 0), "reset reinitializes active triple")
+        require([(offset, size, value) for _, offset, size, value in active_writes]
+                == [(0, 4, 0), (4, 4, 0), (8, 4, 0)],
+                "reset active triple zero writes")
+        require({pc for pc, _, _, _ in active_writes} == {0x84C0},
+                "reset zero-fill writer")
+        results.append({"initial": list(initial), "result": list(result)})
+
+    return {
+        "executed_cases": len(results),
+        "cases": results,
+        "write_offsets": [0, 4, 8],
+        "write_bytes_each": 4,
+        "single_zero_fill_instruction": True,
+        "reset_handoff_reaches_second_image_initialization": True,
+        "active_words_preserved_across_reset": False,
     }
 
 
@@ -389,6 +545,7 @@ def verify(decoded: bytes) -> dict:
 
     command_dispatch = audit_command_dispatch(image)
     vector_handlers = probe_vector_handler_census(image)
+    reset_reinitialization = probe_reset_reinitialization(image)
 
     return {
         "active_address": hex(ACTIVE),
@@ -404,13 +561,16 @@ def verify(decoded: bytes) -> dict:
                           "third_payload_offset": 8},
         "command_dispatch_audit": command_dispatch,
         "vector_handler_census": vector_handlers,
+        "reset_reinitialization_probe": reset_reinitialization,
         "scope": "Original second-image startup and selected producer, apply, status and response "
                  "paths on synthetic RAM. Exact direct base-address literals and every registered "
                  "command handler were audited. The three short-budget handlers were continued "
                  "with a modeled ready bit, three non-busy states and a sufficient memory-test "
                  "budget. All 37 distinct vector targets were bounded under zeroed synthetic state "
-                 "and the known sample handler was used as a write-hook positive control. Timeout "
-                 "branches, active conditions for 13 bounded vectors, periodic code, an address "
-                 "computed indirectly elsewhere, physical meaning, units and live values remain "
-                 "unverified.",
+                 "and the known sample handler was used as a write-hook positive control. The 13 "
+                 "bounded targets were classified as one reset handoff, ten direct self-loops and "
+                 "two service loops. Replaying the reset handoff through second-image initialization "
+                 "zeroed all three active words in three cases. Physical reset triggering and timing, "
+                 "timeout branches, periodic code, an address computed indirectly elsewhere, physical "
+                 "meaning, units and live values remain unverified.",
     }

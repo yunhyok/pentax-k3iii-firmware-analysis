@@ -927,6 +927,28 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(vectors["zero_state_active_write_events"], 0)
         self.assertEqual(vectors["positive_control_write_offsets"], [0, 4])
         self.assertTrue(vectors["positive_control_third_word_preserved"])
+        bounded = vectors["bounded_handler_classification"]
+        self.assertEqual(bounded["reset_handoff_handlers"], 1)
+        self.assertEqual(bounded["reset_vector_entries"], 1)
+        self.assertEqual(bounded["reset_modeled_ready_words"], 1)
+        self.assertTrue(bounded["reset_reached_runtime_entry"])
+        self.assertEqual(bounded["direct_self_loop_handlers"], 10)
+        self.assertEqual(bounded["direct_self_loop_vector_entries"], 124)
+        self.assertEqual(bounded["service_loop_handlers"], 2)
+        self.assertEqual(bounded["service_loop_vector_entries"], 2)
+        self.assertEqual(bounded["service_helper_calls_per_10000_instructions"],
+                         [909, 909])
+        self.assertEqual(bounded["active_record_write_events"], 0)
+        self.assertTrue(bounded["all_bounded_handlers_classified"])
+        restart = third["reset_reinitialization_probe"]
+        self.assertEqual(restart["executed_cases"], 3)
+        self.assertTrue(all(row["result"] == [0, 0, 0] for row in restart["cases"]))
+        self.assertTrue(all(any(row["initial"]) for row in restart["cases"]))
+        self.assertEqual(restart["write_offsets"], [0, 4, 8])
+        self.assertEqual(restart["write_bytes_each"], 4)
+        self.assertTrue(restart["single_zero_fill_instruction"])
+        self.assertTrue(restart["reset_handoff_reaches_second_image_initialization"])
+        self.assertFalse(restart["active_words_preserved_across_reset"])
 
     def test_drive_path_namespace_aggregates(self):
         paths = self.data["drive_path_namespace"]
