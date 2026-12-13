@@ -1183,6 +1183,28 @@ class ProgressTests(unittest.TestCase):
             "targets": ["0xd9b4", "0xdaab", "0xdbc6", "0xdc65"],
             "synthetic_cases": 5,
         })
+        thresholds = transitions["non_state_1_threshold_pairs"]
+        self.assertEqual(thresholds["comparison"],
+                         "signed16(word(0x3fa)) versus signed16(word(0x3f8))")
+        self.assertEqual([
+            (target, thresholds[target]["side_helper"],
+             thresholds[target]["side_condition"])
+            for target in ("0xd9b4", "0xdaab", "0xdbc6", "0xdc65")
+        ], [
+            ("0xd9b4", "0x1b8a", "current > reference"),
+            ("0xdaab", "0x1beb", "current < reference"),
+            ("0xdbc6", "0x209f", "current > reference"),
+            ("0xdc65", "0x210d", "current < reference"),
+        ])
+        self.assertEqual((thresholds["0xdbc6"]["pre_compare_helper_0x8606_argument"],
+                          thresholds["0xdc65"]["pre_compare_helper_0x8606_argument"]),
+                         (200, 150))
+        self.assertEqual(thresholds["equality_route"], "completion")
+        self.assertEqual(thresholds["completion_sequence"], {
+            "helper": "0xd546", "argument_to_0xd278": 4,
+            "copy": "word(0x3f4) = word(0x3f6)",
+        })
+        self.assertEqual(thresholds["synthetic_cases"], 28)
         self.assertEqual(transitions["fixed_route"]["active"],
                          {"target": "0xd437", "compare": 100})
         self.assertEqual(transitions["fixed_route"]["inactive_word_0x3f4_zero"],

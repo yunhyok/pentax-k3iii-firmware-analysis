@@ -1738,6 +1738,29 @@
                 "targets": ["0xd9b4", "0xdaab", "0xdbc6", "0xdc65"],
                 "synthetic_cases": 5
               },
+              "non_state_1_threshold_pairs": {
+                "comparison": "signed16(word(0x3fa)) versus signed16(word(0x3f8))",
+                "0xd9b4": {
+                  "side_helper": "0x1b8a", "side_condition": "current > reference"
+                },
+                "0xdaab": {
+                  "side_helper": "0x1beb", "side_condition": "current < reference"
+                },
+                "0xdbc6": {
+                  "pre_compare_helper_0x8606_argument": 200,
+                  "side_helper": "0x209f", "side_condition": "current > reference"
+                },
+                "0xdc65": {
+                  "pre_compare_helper_0x8606_argument": 150,
+                  "side_helper": "0x210d", "side_condition": "current < reference"
+                },
+                "equality_route": "completion",
+                "completion_sequence": {
+                  "helper": "0xd546", "argument_to_0xd278": 4,
+                  "copy": "word(0x3f4) = word(0x3f6)"
+                },
+                "synthetic_cases": 28
+              },
               "fixed_route": {
                 "active_test": "bit 1 of byte(0x1162)",
                 "active": {"target": "0xd437", "compare": 100},

@@ -1007,6 +1007,73 @@ def cpu_layout(image):
     require(cmt2_delta_results == [0, 0, 0, 0xffff, 0xffff],
             "CMT2 state-1 delta model")
 
+    # Four table callbacks form two signed-16 threshold pairs outside state 1.
+    # One member of each pair takes its side helper only above the reference
+    # and the other only below it; equality joins the same completion sequence.
+    require(image[0xDA8D:0xDA94] == b"\xdc\xae\x06\x44\x8e\x2b\x08" and
+            relative_target(0xDA94, 3) == 0x1B8A and
+            relative_target(0xDA9A, 2) == 0xD546 and
+            image[0xDA9D:0xDA9F] == b"\x66\x41" and
+            relative_target(0xDA9F, 2) == 0xD278 and
+            image[0xDAA2:0xDAA4] == b"\xd0\x79" and
+            image[0xDBA8:0xDBAF] == b"\xdc\xae\x06\x44\x8e\x28\x08" and
+            relative_target(0xDBAF, 3) == 0x1BEB and
+            relative_target(0xDBB5, 2) == 0xD546 and
+            image[0xDBB8:0xDBBA] == b"\x66\x41" and
+            relative_target(0xDBBA, 2) == 0xD278 and
+            image[0xDBBD:0xDBBF] == b"\xd0\x79" and
+            image[0xDC3E:0xDC41] == b"\x75\x42\xc8" and
+            relative_target(0xDC43, 3) == 0x8606 and
+            image[0xDC47:0xDC4E] == b"\xdc\xae\x06\x44\x8e\x2b\x08" and
+            relative_target(0xDC4E, 3) == 0x209F and
+            relative_target(0xDC54, 2) == 0xD546 and
+            image[0xDC57:0xDC59] == b"\x66\x41" and
+            relative_target(0xDC59, 2) == 0xD278 and
+            image[0xDC5C:0xDC5E] == b"\xd0\x79" and
+            image[0xDCD5:0xDCD8] == b"\x75\x42\x96" and
+            relative_target(0xDCDA, 3) == 0x8606 and
+            image[0xDCDE:0xDCE5] == b"\xdc\xae\x06\x44\x8e\x28\x08" and
+            relative_target(0xDCE5, 3) == 0x210D and
+            relative_target(0xDCEB, 2) == 0xD546 and
+            image[0xDCEE:0xDCF0] == b"\x66\x41" and
+            relative_target(0xDCF0, 2) == 0xD278 and
+            image[0xDCF3:0xDCF5] == b"\xd0\x79",
+            "CMT2 non-state-1 signed threshold pairs")
+
+    def signed_word(value):
+        value &= 0xffff
+        return value - 0x10000 if value & 0x8000 else value
+
+    def model_cmt2_threshold(target, word_0x3fa, word_0x3f8):
+        current, reference = map(signed_word, (word_0x3fa, word_0x3f8))
+        if target in (0xD9B4, 0xDBC6):
+            helper = {0xD9B4: "0x1b8a", 0xDBC6: "0x209f"}[target]
+            return helper if current > reference else "completion"
+        require(target in (0xDAAB, 0xDC65), "CMT2 threshold model target")
+        helper = {0xDAAB: "0x1beb", 0xDC65: "0x210d"}[target]
+        return helper if current < reference else "completion"
+
+    cmt2_threshold_inputs = (
+        (0x0000, 0x0000), (0x0001, 0x0000), (0x0000, 0x0001),
+        (0xffff, 0x0000), (0x0000, 0xffff),
+        (0x7fff, 0x8000), (0x8000, 0x7fff),
+    )
+    cmt2_threshold_results = {
+        hex(target): [model_cmt2_threshold(target, *case)
+                      for case in cmt2_threshold_inputs]
+        for target in (0xD9B4, 0xDAAB, 0xDBC6, 0xDC65)
+    }
+    require(cmt2_threshold_results == {
+        "0xd9b4": ["completion", "0x1b8a", "completion", "completion",
+                   "0x1b8a", "0x1b8a", "completion"],
+        "0xdaab": ["completion", "completion", "0x1beb", "0x1beb",
+                   "completion", "completion", "0x1beb"],
+        "0xdbc6": ["completion", "0x209f", "completion", "completion",
+                   "0x209f", "0x209f", "completion"],
+        "0xdc65": ["completion", "completion", "0x210d", "0x210d",
+                   "completion", "completion", "0x210d"],
+    }, "CMT2 signed threshold model")
+
     cmt2_callback_sources["state_transitions"] = {
         "state_byte_address": "0xa",
         "non_state_byte_primary_target": "0xd589",
@@ -1039,6 +1106,29 @@ def cpu_layout(image):
             "formula": "low16(word(0x3f6) + word(0x3f8) - word(0x3f4))",
             "targets": ["0xd9b4", "0xdaab", "0xdbc6", "0xdc65"],
             "synthetic_cases": len(cmt2_delta_inputs),
+        },
+        "non_state_1_threshold_pairs": {
+            "comparison": "signed16(word(0x3fa)) versus signed16(word(0x3f8))",
+            "0xd9b4": {
+                "side_helper": "0x1b8a", "side_condition": "current > reference",
+            },
+            "0xdaab": {
+                "side_helper": "0x1beb", "side_condition": "current < reference",
+            },
+            "0xdbc6": {
+                "pre_compare_helper_0x8606_argument": 200,
+                "side_helper": "0x209f", "side_condition": "current > reference",
+            },
+            "0xdc65": {
+                "pre_compare_helper_0x8606_argument": 150,
+                "side_helper": "0x210d", "side_condition": "current < reference",
+            },
+            "equality_route": "completion",
+            "completion_sequence": {
+                "helper": "0xd546", "argument_to_0xd278": 4,
+                "copy": "word(0x3f4) = word(0x3f6)",
+            },
+            "synthetic_cases": sum(len(rows) for rows in cmt2_threshold_results.values()),
         },
         "fixed_route": {
             "active_test": "bit 1 of byte(0x1162)",
