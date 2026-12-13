@@ -618,6 +618,120 @@ def cpu_layout(image):
             relative_target(0xA3F5, 3) == 0x3223 and
             relative_target(0xA424, 3) == 0x3223,
             "CMT1 selector diagnostic roles")
+
+    # Selector code 1 waits for the corresponding terminal-status byte to
+    # become 1, while code 2 waits for it to become 0.  This holds for all
+    # four paired states and both single-selector state pairs.  It is a
+    # software-level endpoint convention, not a physical position name.
+    cmt1_terminal_status_checks = {
+        0: (("mirror", 0x1300F, 1), ("shutter", 0x13016, 1)),
+        1: (("mirror", 0x13086, 0), ("shutter", 0x1308D, 0)),
+        2: (("mirror", 0x1313A, 1),),
+        3: (("mirror", 0x13179, 0),),
+        4: (("shutter", 0x131D0, 1),),
+        5: (("shutter", 0x1320F, 0),),
+        9: (("mirror", 0x13264, 1), ("shutter", 0x1326B, 0)),
+        10: (("mirror", 0x132AC, 0), ("shutter", 0x132B3, 1)),
+    }
+    for checks in cmt1_terminal_status_checks.values():
+        for selector, pos, expected in checks:
+            register = 12 if selector == "mirror" else 11
+            require(image[pos:pos + 4] ==
+                    bytes((0x58, register << 4 | 0x0E,
+                           0x61, expected << 4 | 0x0E)),
+                    "CMT1 terminal-status check")
+    cmt1_single_route_calls = {
+        ("mirror", 1): (0xA3B3, 0x4D51, 2),
+        ("mirror", 2): (0xA3BC, 0x4F5C, 3),
+        ("shutter", 1): (0xA3C8, 0x2E1A, 4),
+        ("shutter", 2): (0xA3D1, 0x3047, 5),
+    }
+    require(all(relative_target(call, 3) == target
+                for call, target, _ in cmt1_single_route_calls.values()),
+            "CMT1 single-selector routes")
+
+    # Every successful state path stops CMT1, clears bit 7 of the shared byte
+    # at 0x1344, and calls the same refresh helper.  The two 16-bit scratch
+    # fields and two 32-bit success counters then split into mirror-bound and
+    # shutter-bound groups.  The static path matrix is checked against the raw
+    # RX opcodes and a separate modulo-2^32 counter model.
+    cmt1_normalize_sites = {
+        0: (0x13020, 0x13031, 0x13037, 0x13039, 14),
+        1: (0x130CF, 0x130DA, 0x130E6, 0x130E8, 5),
+        2: (0x13144, 0x1314C, 0x13152, 0x13154, 14),
+        3: (0x13193, 0x131A0, 0x131AC, 0x131AE, 5),
+        4: (0x131DA, 0x131E2, 0x131E8, 0x131EA, 14),
+        5: (0x13229, 0x13236, 0x13244, 0x13246, 5),
+        9: (0x13275, 0x13286, 0x1328C, 0x1328E, 14),
+        10: (0x132BD, 0x132CE, 0x132D4, 0x132D6, 14),
+        6: (0x132F3, 0x132FB, 0x13301, 0x13303, 14),
+        7: (0x1332D, 0x13335, 0x1333B, 0x1333D, 14),
+        8: (0x1336D, 0x1337E, 0x13384, 0x13386, 14),
+    }
+    for load, mask, store, call, register in cmt1_normalize_sites.values():
+        require(image[load:load + 2] == bytes((0x58, 0xA0 | register)) and
+                image[mask:mask + 3] == bytes((0x75, 0x20 | register, 0x7F)) and
+                image[store:store + 2] == bytes((0xC3, 0xA0 | register)) and
+                relative_target(call, 2) == 0x13EDA,
+                "CMT1 common successful-state normalization")
+
+    cmt1_zero_load_sites = {
+        0: ((0x13022, 0x85E, 0x13028), (0x1302B, 0x8B6, 0x13034)),
+        1: ((0x13099, 0x85E, 0x1309F), (0x130A2, 0x8B6, 0x130A8)),
+        2: ((0x13146, 0x8B6, 0x1314F),),
+        3: ((0x13183, 0x8B6, 0x13189),),
+        4: ((0x131DC, 0x85E, 0x131E5),),
+        5: ((0x13219, 0x85E, 0x1321F),),
+        6: ((0x132F5, 0x8B6, 0x132FE),),
+        7: ((0x1332F, 0x85E, 0x13338),),
+        8: ((0x1336F, 0x85E, 0x13375), (0x13378, 0x8B6, 0x13381)),
+        9: ((0x13277, 0x85E, 0x1327D), (0x13280, 0x8B6, 0x13289)),
+        10: ((0x132BF, 0x85E, 0x132C5), (0x132C8, 0x8B6, 0x132D1)),
+    }
+    for sites in cmt1_zero_load_sites.values():
+        for pos, address, store in sites:
+            register, actual = immediate_register(pos)
+            require(actual == address and
+                    image[store:store + 3] ==
+                    bytes((0xF8, register << 4 | 5, 0)),
+                    "CMT1 successful-state 16-bit reset")
+
+    cmt1_counter_fields = {
+        0: (0x135C, 0x1360), 1: (), 2: (0x135C,), 3: (),
+        4: (0x1360,), 5: (), 6: (0x135C,), 7: (0x1360,),
+        8: (0x135C, 0x1360), 9: (0x135C,), 10: (0x1360,),
+    }
+    require(image[0x13052:0x1305E] ==
+            b"\xec\x9e\xec\x8f\x62\x1e\x62\x1f\xe3\x9e\xe3\x8f" and
+            image[0x13162:0x13168] == b"\xec\x9e\x62\x1e\xe3\x9e" and
+            image[0x131F8:0x131FE] == b"\xec\x8e\x62\x1e\xe3\x8e" and
+            image[0x13306:0x1330E] == b"\xec\x9e\x62\x1e\xf4\xd5\xe3\x9e" and
+            image[0x13340:0x13348] == b"\xec\x8e\x62\x1e\xf4\xd4\xe3\x8e" and
+            image[0x13389:0x13397] ==
+            b"\xec\x9e\xec\x8f\x62\x1e\x62\x1f\xf4\xd4\xe3\x9e\xe3\x8f" and
+            image[0x13291] == 0x38 and
+            0x13291 + int.from_bytes(image[0x13292:0x13294], "little", signed=True) == 0x13162 and
+            image[0x132D9] == 0x38 and
+            0x132D9 + int.from_bytes(image[0x132DA:0x132DC], "little", signed=True) == 0x131F8,
+            "CMT1 success-counter paths")
+
+    def model_cmt1_success_counters(state, mirror, shutter):
+        fields = cmt1_counter_fields[state]
+        return ((mirror + (0x135C in fields)) & 0xFFFFFFFF,
+                (shutter + (0x1360 in fields)) & 0xFFFFFFFF)
+
+    cmt1_counter_seeds = ((0, 0), (0xFFFFFFFF, 0), (0, 0xFFFFFFFF))
+    cmt1_counter_models = {
+        state: [model_cmt1_success_counters(state, *seed)
+                for seed in cmt1_counter_seeds]
+        for state in range(11)
+    }
+    require(cmt1_counter_models[0][1] == (0, 1) and
+            cmt1_counter_models[8][2] == (1, 0) and
+            cmt1_counter_models[1][0] == (0, 0) and
+            cmt1_counter_models[3][0] == (0, 0) and
+            cmt1_counter_models[5][0] == (0, 0),
+            "CMT1 success-counter model")
     cmt1_service = {
         "vector": 29, "target_offset": hex(cmt1_service_entry),
         "classification": "complete byte-state dispatch with gated work",
@@ -649,6 +763,16 @@ def cpu_layout(image):
                 if result is not None
             ],
             "synthetic_cases": len(cmt1_selector_inputs),
+            "code_semantics": {
+                "1": {"expected_terminal_status": 1,
+                      "single_states": {"mirror": 2, "shutter": 4},
+                      "paired_states": [0, 9]},
+                "2": {"expected_terminal_status": 0,
+                      "single_states": {"mirror": 3, "shutter": 5},
+                      "paired_states": [1, 10]},
+                "255": "initialize",
+                "physical_endpoint_names_confirmed": False,
+            },
         },
         "direct_state_producer_census": {
             "immediate_state_pointer_loads": len(cmt1_state_pointer_loads),
@@ -666,6 +790,31 @@ def cpu_layout(image):
                 "combined_initialize_or_safety": [8],
             },
             "computed_or_indirect_writes_excluded": False,
+        },
+        "successful_state_bookkeeping": {
+            "common": {
+                "normalize_byte": "0x1344 & 0x7f",
+                "refresh_helper": "0x13eda",
+                "states": list(range(11)),
+            },
+            "mirror_bound_u16_reset": "0x8b6",
+            "shutter_bound_u16_reset": "0x85e",
+            "zeroed_u16_by_state": {
+                str(state): [hex(address) for _, address, _ in sites]
+                for state, sites in cmt1_zero_load_sites.items()
+            },
+            "mirror_bound_u32_counter": "0x135c",
+            "shutter_bound_u32_counter": "0x1360",
+            "incremented_u32_by_state": {
+                str(state): [hex(address) for address in cmt1_counter_fields[state]]
+                for state in range(11)
+            },
+            "counter_groups": {
+                "both": [0, 8], "mirror_only": [2, 6, 9],
+                "shutter_only": [4, 7, 10], "neither": [1, 3, 5],
+            },
+            "synthetic_counter_cases": len(cmt1_counter_models) * len(cmt1_counter_seeds),
+            "counter_width_bits": 32,
         },
     }
 

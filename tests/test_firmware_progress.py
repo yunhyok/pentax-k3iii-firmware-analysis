@@ -1201,6 +1201,15 @@ class ProgressTests(unittest.TestCase):
                           selector["second_byte_role"]),
                          (7, "mirror selector (diagnostic-bound)",
                           "shutter selector (diagnostic-bound)"))
+        self.assertEqual(selector["code_semantics"], {
+            "1": {"expected_terminal_status": 1,
+                  "single_states": {"mirror": 2, "shutter": 4},
+                  "paired_states": [0, 9]},
+            "2": {"expected_terminal_status": 0,
+                  "single_states": {"mirror": 3, "shutter": 5},
+                  "paired_states": [1, 10]},
+            "255": "initialize", "physical_endpoint_names_confirmed": False,
+        })
         producers = cmt1["direct_state_producer_census"]
         self.assertEqual((producers["immediate_state_pointer_loads"],
                           producers["producer_contexts"], producers["reader_contexts"],
@@ -1216,6 +1225,24 @@ class ProgressTests(unittest.TestCase):
             "combined_initialize_or_safety": [8],
         })
         self.assertFalse(producers["computed_or_indirect_writes_excluded"])
+        bookkeeping = cmt1["successful_state_bookkeeping"]
+        self.assertEqual(bookkeeping["common"], {
+            "normalize_byte": "0x1344 & 0x7f", "refresh_helper": "0x13eda",
+            "states": list(range(11)),
+        })
+        self.assertEqual((bookkeeping["mirror_bound_u16_reset"],
+                          bookkeeping["shutter_bound_u16_reset"],
+                          bookkeeping["mirror_bound_u32_counter"],
+                          bookkeeping["shutter_bound_u32_counter"]),
+                         ("0x8b6", "0x85e", "0x135c", "0x1360"))
+        self.assertEqual(bookkeeping["counter_groups"], {
+            "both": [0, 8], "mirror_only": [2, 6, 9],
+            "shutter_only": [4, 7, 10], "neither": [1, 3, 5],
+        })
+        self.assertEqual((bookkeeping["synthetic_counter_cases"],
+                          bookkeeping["counter_width_bits"]), (33, 32))
+        self.assertEqual(bookkeeping["incremented_u32_by_state"]["9"], ["0x135c"])
+        self.assertEqual(bookkeeping["incremented_u32_by_state"]["10"], ["0x1360"])
         sink = cpu["common_text_sink_candidate"]
         self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
                           sink["distinct_nearby_printable_literals"],
