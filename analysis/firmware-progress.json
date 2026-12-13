@@ -4066,6 +4066,20 @@
       ],
       "third_payload_offset": 8
     },
+    "direct_reference_census": {
+      "literal_words_by_target_offset": [4, 0, 0],
+      "literal_load_xrefs": 29,
+      "xrefs_by_literal_word": [12, 11, 4, 2],
+      "executed_xrefs": 29,
+      "executed_paths": 7,
+      "active_read_events": 46,
+      "active_write_events": 8,
+      "read_offsets": [0, 4, 8],
+      "write_offsets": [0, 4],
+      "third_word_write_events": 0,
+      "thumb_movw_movt_target_constructions": 0,
+      "initialized_ram_target_pointer_words": 0
+    },
     "command_dispatch_audit": {
       "registered_handlers": 40,
       "payload_patterns": 3,
@@ -4130,6 +4144,39 @@
         4
       ],
       "positive_control_third_word_preserved": true,
+      "nonzero_state_sweep": {
+        "byte_patterns": [1, 85, 170, 255],
+        "handlers_per_pattern": 37,
+        "executed_cases": 148,
+        "instruction_bound_per_handler": 10000,
+        "protected_pointer_words": 520,
+        "modified_zero_bytes_per_case": 62104,
+        "cases": [
+          {
+            "byte_pattern": 1,
+            "returned_handlers": 23,
+            "bounded_handlers": 14
+          },
+          {
+            "byte_pattern": 85,
+            "returned_handlers": 23,
+            "bounded_handlers": 14
+          },
+          {
+            "byte_pattern": 170,
+            "returned_handlers": 23,
+            "bounded_handlers": 14
+          },
+          {
+            "byte_pattern": 255,
+            "returned_handlers": 23,
+            "bounded_handlers": 14
+          }
+        ],
+        "active_record_write_events": 0,
+        "third_word_write_events": 0,
+        "scope": "Initialized pointer-like aligned words were preserved; every other zero RAM byte outside the active triple and first-use synthetic peripheral pages received one uniform nonzero pattern. These are stress states, not observed camera states."
+      },
       "bounded_handler_classification": {
         "reset_handoff_handlers": 1,
         "reset_vector_entries": 1,
@@ -4169,7 +4216,7 @@
       "reset_handoff_reaches_second_image_initialization": true,
       "active_words_preserved_across_reset": false
     },
-    "scope": "Original second-image startup and selected producer, apply, status and response paths on synthetic RAM. Exact direct base-address literals and every registered command handler were audited. The three short-budget handlers were continued with a modeled ready bit, three non-busy states and a sufficient memory-test budget. All 37 distinct vector targets were bounded under zeroed synthetic state and the known sample handler was used as a write-hook positive control. The 13 bounded targets were classified as one reset handoff, ten direct self-loops and two service loops. Replaying the reset handoff through second-image initialization zeroed all three active words in three cases. Physical reset triggering and timing, timeout branches, periodic code, an address computed indirectly elsewhere, physical meaning, units and live values remain unverified."
+    "scope": "Original second-image startup and selected producer, apply, status and response paths on synthetic RAM. Exact direct base-address literals and every registered command handler were audited. The three short-budget handlers were continued with a modeled ready bit, three non-busy states and a sufficient memory-test budget. All 37 distinct vector targets were bounded under zeroed synthetic state and the known sample handler was used as a write-hook positive control. The 13 bounded targets were classified as one reset handoff, ten direct self-loops and two service loops. Replaying the reset handoff through second-image initialization zeroed all three active words in three cases. All 29 direct literal-load references were executed and wrote only offsets zero and four. A four-pattern nonzero-state stress sweep covered all 37 vector targets without active-record writes. Physical reset triggering and timing, timeout branches, physically reachable periodic states, a pointer computed from another base or supplied at runtime, physical meaning, units and live values remain unverified."
   },
   "drampara_channel_map": {
     "channel_bases": [

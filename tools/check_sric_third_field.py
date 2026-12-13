@@ -18,6 +18,189 @@ POINTER_SLOTS = (0xBF8, 0xBFC, 0xC60, 0xC64, 0xC7C, 0xC80,
                  0xC94, 0xC98, 0xB64, 0xB68, 0xC68)
 
 
+def _thumb_mov_pairs(image):
+    """Return short-range Thumb-2 MOVW/MOVT constructions.
+
+    The decoder is intentionally small and independent of Capstone.  It is
+    conservative because it scans every halfword, including instruction-like
+    data, rather than relying on a recovered function map.
+    """
+    candidates = []
+    for offset in range(0, len(image) - 3, 2):
+        first, second = unpack_from("<HH", image, offset)
+        if first & 0xFBF0 == 0xF240:
+            kind = "movw"
+        elif first & 0xFBF0 == 0xF2C0:
+            kind = "movt"
+        else:
+            continue
+        if second & 0x8000:
+            continue
+        register = (second >> 8) & 0xF
+        immediate = ((first & 0xF) << 12) | (((first >> 10) & 1) << 11)
+        immediate |= ((second >> 12) & 7) << 8 | (second & 0xFF)
+        candidates.append((offset, kind, register, immediate))
+
+    pairs = []
+    for index, (offset, kind, register, low) in enumerate(candidates):
+        if kind != "movw":
+            continue
+        for high_offset, high_kind, high_register, high in candidates[index + 1:]:
+            if high_offset - offset > 16:
+                break
+            if high_register != register:
+                continue
+            if high_kind == "movt":
+                pairs.append((offset, high_offset, (high << 16) | low))
+            break
+    return pairs
+
+
+def probe_direct_reference_census(image):
+    """Classify and execute every direct literal load of the active record."""
+    from collections import Counter
+    from unicorn import (UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_HOOK_MEM_READ,
+                         UC_HOOK_MEM_WRITE, UC_MEM_READ)
+
+    targets = (ACTIVE, ACTIVE + 4, ACTIVE + 8)
+    literal_offsets = []
+    for target in targets:
+        needle = pack("<I", target)
+        start = 0
+        hits = []
+        while True:
+            offset = image.find(needle, start)
+            if offset < 0:
+                break
+            hits.append(offset)
+            start = offset + 1
+        literal_offsets.append(hits)
+    require([len(row) for row in literal_offsets] == [4, 0, 0],
+            "active direct literal words")
+
+    pool_offsets = {offset for row in literal_offsets for offset in row}
+    xrefs = []
+    for offset in range(0, len(image) - 1, 2):
+        halfword = unpack_from("<H", image, offset)[0]
+        if halfword & 0xF800 != 0x4800:  # 16-bit LDR Rt, [PC, #imm]
+            continue
+        pool = ((offset + 4) & ~3) + ((halfword & 0xFF) << 2)
+        if pool in pool_offsets:
+            xrefs.append((offset, pool))
+    per_pool = Counter(pool for _, pool in xrefs)
+    require([per_pool[offset] for offset in literal_offsets[0]] == [12, 11, 4, 2],
+            "active literal xref multiplicities")
+
+    constructed = [row for row in _thumb_mov_pairs(image) if row[2] in targets]
+    require(not constructed, "no direct active MOVW/MOVT construction")
+
+    startup = initialized(image)
+    startup_ram = bytes(startup.u.mem_read(RAM, 0x10000))
+    startup_pointer_hits = sum(
+        startup_ram.count(pack("<I", target)) for target in targets)
+    require(startup_pointer_hits == 0, "no active pointers in initialized RAM")
+
+    xref_addresses = {offset for offset, _ in xrefs}
+    executed = set()
+    active_events = []
+
+    def watched():
+        machine = initialized(image)
+        core, reg = machine.u, machine.reg
+
+        def capture_code(uc, pc, size, user):
+            if pc in xref_addresses:
+                executed.add(pc)
+
+        def capture_access(uc, kind, address, size, value, user):
+            active_events.append(("read" if kind == UC_MEM_READ else "write",
+                                  uc.reg_read(reg.UC_ARM_REG_PC),
+                                  address - ACTIVE, size))
+
+        core.hook_add(UC_HOOK_CODE, capture_code)
+        core.hook_add(UC_HOOK_MEM_READ, capture_access,
+                      begin=ACTIVE, end=ACTIVE + 11)
+        core.hook_add(UC_HOOK_MEM_WRITE, capture_access,
+                      begin=ACTIVE, end=ACTIVE + 11)
+        return machine
+
+    machine = watched()
+    machine.u.mem_write(ACTIVE, pack("<3i", 17, 19, 23))
+    require(machine.dispatch((0x42, bytes(16))) == pack(">3iB3x", 17, 19, 23, 0),
+            "direct census response")
+
+    machine = watched()
+    machine.u.mem_write(RAM + 0x3948, pack("<4i", 31, 33, 35, 37))
+    machine.u.mem_write(RAM + 0x3958, pack("<4i", -43, -41, -39, -37))
+    machine.run(0x12B62)
+
+    machine = watched()
+    machine.u.mem_write(ACTIVE, pack("<3i", 17, 19, 23))
+    machine.run(0x15DDC, OUTPUT)
+
+    apply_cases = (((17, 19, 23), (7, -9, 99)),
+                   ((2**31 - 1, -2**31, 23), (1, 1, 0)),
+                   ((-2**31, 2**31 - 1, 23), (1, 1, 0)))
+    for initial, pending in apply_cases:
+        machine = watched()
+        configure_outputs(machine)
+        machine.u.mem_write(ACTIVE, pack("<3i", *initial))
+        machine.u.mem_write(STATUS, b"\0")
+        machine.u.mem_write(LATCH, b"\0")
+        require(machine.dispatch((0x1E, pack(">3i4x", *pending))) == bytes(16),
+                "direct census staged acknowledgement")
+        machine.run(0x12986)
+
+    # This projection function is outside the apply call chain above but owns
+    # the remaining two direct literal loads.  Its peripheral destinations are
+    # mapped as empty synthetic pages on first access.
+    machine = watched()
+    core, reg = machine.u, machine.reg
+    machine.u.mem_write(ACTIVE, pack("<3i", 17, 19, 23))
+    mapped_pages = set()
+
+    def map_synthetic_page(uc, access, address, size, value, user):
+        page = address & ~0xFFF
+        if page in mapped_pages:
+            return False
+        try:
+            uc.mem_map(page, 0x1000)
+        except Exception:
+            return False
+        mapped_pages.add(page)
+        return True
+
+    core.hook_add(UC_HOOK_MEM_INVALID, map_synthetic_page)
+    core.reg_write(reg.UC_ARM_REG_SP, RAM + 0xF000)
+    core.reg_write(reg.UC_ARM_REG_LR, 0x1001)
+    core.reg_write(reg.UC_ARM_REG_R0, 1)
+    core.reg_write(reg.UC_ARM_REG_R1, 1)
+    core.emu_start(0x12D49, 0x1000, count=5000)
+    require(core.reg_read(reg.UC_ARM_REG_PC) == 0x1000,
+            "direct census projection return")
+
+    require(executed == xref_addresses, "all active literal xrefs executed")
+    reads = [row for row in active_events if row[0] == "read"]
+    writes = [row for row in active_events if row[0] == "write"]
+    require({row[2] for row in reads} == {0, 4, 8}, "direct census read offsets")
+    require({row[2] for row in writes} == {0, 4}, "direct census write offsets")
+    require(len(reads) == 46 and len(writes) == 8, "direct census access counts")
+    return {
+        "literal_words_by_target_offset": [len(row) for row in literal_offsets],
+        "literal_load_xrefs": len(xrefs),
+        "xrefs_by_literal_word": [per_pool[offset] for offset in literal_offsets[0]],
+        "executed_xrefs": len(executed),
+        "executed_paths": 7,
+        "active_read_events": len(reads),
+        "active_write_events": len(writes),
+        "read_offsets": [0, 4, 8],
+        "write_offsets": [0, 4],
+        "third_word_write_events": 0,
+        "thumb_movw_movt_target_constructions": len(constructed),
+        "initialized_ram_target_pointer_words": startup_pointer_hits,
+    }
+
+
 def probe_bounded_command_continuations(image):
     """Complete the three command handlers that exceeded the short budget."""
     from unicorn import (UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE,
@@ -125,6 +308,99 @@ def probe_bounded_command_continuations(image):
     }
 
 
+def probe_vector_nonzero_state_sweep(image, handlers):
+    """Run every vector after changing non-pointer zero RAM to four patterns."""
+    from unicorn import (UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE, UC_PROT_ALL)
+
+    patterns = (0x01, 0x55, 0xAA, 0xFF)
+    cases = []
+    active_writes = []
+    protected_pointer_words = None
+    modified_zero_bytes = None
+    for pattern in patterns:
+        returned = bounded = 0
+        for handler in handlers:
+            machine = initialized(image)
+            core, reg = machine.u, machine.reg
+            core.mem_protect(0, len(image), UC_PROT_ALL)
+            core.mem_map(RAM + 0x10000, 0x20000)
+
+            ram = bytearray(core.mem_read(RAM, 0x10000))
+            protected = set()
+            pointer_words = 0
+            for offset in range(0, len(ram) - 3, 4):
+                value = unpack_from("<I", ram, offset)[0]
+                if (0 < value < len(image) or RAM <= value < RAM + 0x40000
+                        or 0x40000000 <= value < 0x60000000
+                        or 0xE0000000 <= value < 0xE0100000):
+                    protected.update(range(offset, offset + 4))
+                    pointer_words += 1
+            changed = 0
+            for offset, value in enumerate(ram):
+                if (value == 0 and offset not in protected
+                        and not 0x3930 <= offset < 0x393C):
+                    ram[offset] = pattern
+                    changed += 1
+            if protected_pointer_words is None:
+                protected_pointer_words = pointer_words
+                modified_zero_bytes = changed
+            require((pointer_words, changed)
+                    == (protected_pointer_words, modified_zero_bytes),
+                    "stable vector nonzero-state mutation extent")
+            core.mem_write(RAM, bytes(ram))
+            core.mem_write(ACTIVE, pack("<3I", 0x11111111, 0x22222222, 0x33333333))
+
+            mapped_pages = set()
+
+            def map_synthetic_page(uc, access, address, size, value, user):
+                page = address & ~0xFFF
+                if page in mapped_pages:
+                    return False
+                try:
+                    uc.mem_map(page, 0x1000)
+                    uc.mem_write(page, bytes([pattern]) * 0x1000)
+                except Exception:
+                    return False
+                mapped_pages.add(page)
+                return True
+
+            def capture_write(uc, access, address, size, value, user):
+                active_writes.append((pattern, handler, address - ACTIVE, size))
+
+            core.hook_add(UC_HOOK_MEM_INVALID, map_synthetic_page)
+            core.hook_add(UC_HOOK_MEM_WRITE, capture_write,
+                          begin=ACTIVE, end=ACTIVE + 11)
+            core.reg_write(reg.UC_ARM_REG_SP, RAM + 0x2F000)
+            core.reg_write(reg.UC_ARM_REG_LR, 0x1001)
+            core.emu_start(handler | 1, 0x1000, count=10000)
+            if core.reg_read(reg.UC_ARM_REG_PC) == 0x1000:
+                returned += 1
+            else:
+                bounded += 1
+        require((returned, bounded) == (23, 14),
+                "vector nonzero-state return counts")
+        cases.append({"byte_pattern": pattern, "returned_handlers": returned,
+                      "bounded_handlers": bounded})
+
+    require(protected_pointer_words == 520 and modified_zero_bytes == 62104,
+            "vector nonzero-state mutation census")
+    require(not active_writes, "nonzero-state vector active writes")
+    return {
+        "byte_patterns": list(patterns),
+        "handlers_per_pattern": len(handlers),
+        "executed_cases": len(patterns) * len(handlers),
+        "instruction_bound_per_handler": 10000,
+        "protected_pointer_words": protected_pointer_words,
+        "modified_zero_bytes_per_case": modified_zero_bytes,
+        "cases": cases,
+        "active_record_write_events": 0,
+        "third_word_write_events": 0,
+        "scope": "Initialized pointer-like aligned words were preserved; every other zero RAM byte "
+                 "outside the active triple and first-use synthetic peripheral pages received one "
+                 "uniform nonzero pattern. These are stress states, not observed camera states.",
+    }
+
+
 def probe_vector_handler_census(image):
     """Execute every distinct second-image vector target with zeroed state."""
     from unicorn import (UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE,
@@ -186,6 +462,7 @@ def probe_vector_handler_census(image):
 
     require((returned, bounded) == (24, 13), "vector handler return counts")
     require(not active_writes, "zero-state vector active writes")
+    nonzero_state_sweep = probe_vector_nonzero_state_sweep(image, handlers)
 
     self_loop_handlers = {
         handler for handler in bounded_handlers
@@ -270,6 +547,7 @@ def probe_vector_handler_census(image):
         "zero_state_active_write_events": len(active_writes),
         "positive_control_write_offsets": write_offsets,
         "positive_control_third_word_preserved": True,
+        "nonzero_state_sweep": nonzero_state_sweep,
         "bounded_handler_classification": {
             "reset_handoff_handlers": len(reset_handlers),
             "reset_vector_entries": 1,
@@ -546,6 +824,7 @@ def verify(decoded: bytes) -> dict:
     command_dispatch = audit_command_dispatch(image)
     vector_handlers = probe_vector_handler_census(image)
     reset_reinitialization = probe_reset_reinitialization(image)
+    direct_reference_census = probe_direct_reference_census(image)
 
     return {
         "active_address": hex(ACTIVE),
@@ -559,6 +838,7 @@ def verify(decoded: bytes) -> dict:
                             "output_offsets": [52, 56]},
         "response_0x42": {"function": "0xcaf8", "read_offsets": [0, 4, 8],
                           "third_payload_offset": 8},
+        "direct_reference_census": direct_reference_census,
         "command_dispatch_audit": command_dispatch,
         "vector_handler_census": vector_handlers,
         "reset_reinitialization_probe": reset_reinitialization,
@@ -570,7 +850,10 @@ def verify(decoded: bytes) -> dict:
                  "and the known sample handler was used as a write-hook positive control. The 13 "
                  "bounded targets were classified as one reset handoff, ten direct self-loops and "
                  "two service loops. Replaying the reset handoff through second-image initialization "
-                 "zeroed all three active words in three cases. Physical reset triggering and timing, "
-                 "timeout branches, periodic code, an address computed indirectly elsewhere, physical "
-                 "meaning, units and live values remain unverified.",
+                 "zeroed all three active words in three cases. All 29 direct literal-load references "
+                 "were executed and wrote only offsets zero and four. A four-pattern nonzero-state "
+                 "stress sweep covered all 37 vector targets without active-record writes. Physical "
+                 "reset triggering and timing, timeout branches, physically reachable periodic states, "
+                 "a pointer computed from another base or supplied at runtime, physical meaning, units "
+                 "and live values remain unverified.",
     }

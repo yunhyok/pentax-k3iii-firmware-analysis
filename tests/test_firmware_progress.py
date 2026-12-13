@@ -887,6 +887,19 @@ class ProgressTests(unittest.TestCase):
                 self.assertEqual(row["result"], row["initial"])
         self.assertEqual(third["status_snapshot"]["read_offsets"], [0, 4])
         self.assertEqual(third["response_0x42"]["read_offsets"], [0, 4, 8])
+        direct = third["direct_reference_census"]
+        self.assertEqual(direct["literal_words_by_target_offset"], [4, 0, 0])
+        self.assertEqual(direct["literal_load_xrefs"], 29)
+        self.assertEqual(direct["xrefs_by_literal_word"], [12, 11, 4, 2])
+        self.assertEqual(direct["executed_xrefs"], direct["literal_load_xrefs"])
+        self.assertEqual(direct["executed_paths"], 7)
+        self.assertEqual((direct["active_read_events"], direct["active_write_events"]),
+                         (46, 8))
+        self.assertEqual(direct["read_offsets"], [0, 4, 8])
+        self.assertEqual(direct["write_offsets"], [0, 4])
+        self.assertEqual(direct["third_word_write_events"], 0)
+        self.assertEqual(direct["thumb_movw_movt_target_constructions"], 0)
+        self.assertEqual(direct["initialized_ram_target_pointer_words"], 0)
         commands = third["command_dispatch_audit"]
         self.assertEqual(commands["registered_handlers"], 40)
         self.assertEqual(commands["payload_patterns"], 3)
@@ -927,6 +940,17 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(vectors["zero_state_active_write_events"], 0)
         self.assertEqual(vectors["positive_control_write_offsets"], [0, 4])
         self.assertTrue(vectors["positive_control_third_word_preserved"])
+        stress = vectors["nonzero_state_sweep"]
+        self.assertEqual(stress["byte_patterns"], [1, 85, 170, 255])
+        self.assertEqual(stress["handlers_per_pattern"], vectors["unique_handlers"])
+        self.assertEqual(stress["executed_cases"], 148)
+        self.assertEqual(stress["instruction_bound_per_handler"], 10000)
+        self.assertEqual(stress["protected_pointer_words"], 520)
+        self.assertEqual(stress["modified_zero_bytes_per_case"], 62104)
+        self.assertTrue(all((row["returned_handlers"], row["bounded_handlers"])
+                            == (23, 14) for row in stress["cases"]))
+        self.assertEqual(stress["active_record_write_events"], 0)
+        self.assertEqual(stress["third_word_write_events"], 0)
         bounded = vectors["bounded_handler_classification"]
         self.assertEqual(bounded["reset_handoff_handlers"], 1)
         self.assertEqual(bounded["reset_vector_entries"], 1)
