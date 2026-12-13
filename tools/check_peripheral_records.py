@@ -732,6 +732,41 @@ def cpu_layout(image):
             cmt1_counter_models[3][0] == (0, 0) and
             cmt1_counter_models[5][0] == (0, 0),
             "CMT1 success-counter model")
+
+    # The all-code-2 state writes both indexed correction words; the
+    # mirror-only and shutter-only code-2 states write their respective word.
+    # Arithmetic is recorded modulo 16 bits, avoiding an unsupported unit or
+    # signedness claim for the source values.
+    require(image[0x130AB:0x130C8] ==
+            bytes.fromhex("fb6e068808dc65fb626e080000dc7e0648657e15"
+                          "fb62a60f0000fe1e65") and
+            image[0x130C8:0x130E6] ==
+            bytes.fromhex("fbee868708dcee58a5fb62c208000006406e75257f"
+                          "fb62c60d0000fe1f6e") and
+            image[0x1318C:0x131AC] ==
+            bytes.fromhex("fb7e868708dc7f58a5fb72c2080000dc6e06407f"
+                          "75257ffb72c60d0000fe1e7f") and
+            image[0x13222:0x13244] ==
+            bytes.fromhex("fb8e068808dc8f58a5fb826e080000dc7e06488f"
+                          "75257f7e1ffb82a60f0000fe1e8f"),
+            "CMT1 code-2 correction paths")
+
+    def model_cmt1_code2_corrections(raw_mirror, mirror_offset,
+                                     raw_shutter, shutter_offset):
+        return ((raw_mirror - mirror_offset) & 0xFFFF,
+                (-(raw_shutter + shutter_offset)) & 0xFFFF)
+
+    cmt1_correction_inputs = (
+        (0, 0, 0, 0), (0xFFFF, 1, 0xFFFF, 1),
+        (0x7FFF, 0x8000, 0x8000, 0x7FFF),
+        (0x8000, 0x7FFF, 0x7FFF, 0x8000),
+        (0x1234, 0xABCD, 0x4321, 0xDCBA),
+    )
+    cmt1_correction_models = [model_cmt1_code2_corrections(*case)
+                              for case in cmt1_correction_inputs]
+    require(cmt1_correction_models[:4] == [
+        (0, 0), (0xFFFE, 0), (0xFFFF, 1), (1, 1),
+    ], "CMT1 code-2 correction model")
     cmt1_service = {
         "vector": 29, "target_offset": hex(cmt1_service_entry),
         "classification": "complete byte-state dispatch with gated work",
@@ -815,6 +850,22 @@ def cpu_layout(image):
             },
             "synthetic_counter_cases": len(cmt1_counter_models) * len(cmt1_counter_seeds),
             "counter_width_bits": 32,
+        },
+        "code_2_corrections": {
+            "mirror_bound": {
+                "states": [1, 3],
+                "destination": "word(0x8b2) + 0xdc6",
+                "value": "low16(word(0x88786) - word(0x8c2))",
+            },
+            "shutter_bound": {
+                "states": [1, 5],
+                "destination": "word(0x85a) + 0xfa6",
+                "value": "low16(-(word(0x88806) + word(0x86e)))",
+            },
+            "mixed_states_9_10_direct_correction_writes": 0,
+            "synthetic_arithmetic_cases": len(cmt1_correction_models),
+            "value_width_bits": 16,
+            "callee_side_effects_excluded": False,
         },
     }
 

@@ -1243,6 +1243,19 @@ class ProgressTests(unittest.TestCase):
                           bookkeeping["counter_width_bits"]), (33, 32))
         self.assertEqual(bookkeeping["incremented_u32_by_state"]["9"], ["0x135c"])
         self.assertEqual(bookkeeping["incremented_u32_by_state"]["10"], ["0x1360"])
+        corrections = cmt1["code_2_corrections"]
+        self.assertEqual(corrections["mirror_bound"], {
+            "states": [1, 3], "destination": "word(0x8b2) + 0xdc6",
+            "value": "low16(word(0x88786) - word(0x8c2))",
+        })
+        self.assertEqual(corrections["shutter_bound"], {
+            "states": [1, 5], "destination": "word(0x85a) + 0xfa6",
+            "value": "low16(-(word(0x88806) + word(0x86e)))",
+        })
+        self.assertEqual((corrections["mixed_states_9_10_direct_correction_writes"],
+                          corrections["synthetic_arithmetic_cases"],
+                          corrections["value_width_bits"]), (0, 5, 16))
+        self.assertFalse(corrections["callee_side_effects_excluded"])
         sink = cpu["common_text_sink_candidate"]
         self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
                           sink["distinct_nearby_printable_literals"],
