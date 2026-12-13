@@ -898,6 +898,35 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(commands["active_record_write_events"], 0)
         self.assertEqual(commands["third_word_write_events"], 0)
         self.assertTrue(commands["synthetic_unmapped_pages_created_on_demand"])
+        continuation = commands["bounded_continuations"]
+        self.assertEqual(continuation["executed_cases"], 5)
+        self.assertTrue(continuation["peripheral_ready"]["returned"])
+        self.assertEqual(continuation["peripheral_ready"]["modeled_status_bit"], 0)
+        self.assertEqual(continuation["peripheral_ready"]["instructions"], 14402)
+        self.assertEqual(continuation["asynchronous_completion"]["non_busy_states"],
+                         [0, 1, 2])
+        self.assertEqual(continuation["asynchronous_completion"]["returned_cases"], 3)
+        self.assertEqual(continuation["asynchronous_completion"]["instructions_by_state"],
+                         [917, 917, 917])
+        memory = continuation["extended_memory_test"]
+        self.assertEqual(memory["bytes"], 16384)
+        self.assertEqual(memory["patterns"], 4)
+        self.assertTrue(memory["returned"])
+        self.assertEqual(memory["instructions"], 655978)
+        self.assertTrue(memory["final_pattern_verified_across_full_region"])
+        self.assertEqual(continuation["active_record_write_events"], 0)
+        self.assertEqual(continuation["third_word_write_events"], 0)
+        vectors = third["vector_handler_census"]
+        self.assertEqual(vectors["vector_table_words"], 256)
+        self.assertEqual(vectors["valid_vector_entries"], 151)
+        self.assertEqual(vectors["reserved_or_nonhandler_entries"], 104)
+        self.assertEqual(vectors["unique_handlers"], 37)
+        self.assertEqual(vectors["zero_state_returned_handlers"], 24)
+        self.assertEqual(vectors["zero_state_bounded_handlers"], 13)
+        self.assertEqual(vectors["instruction_bound_per_handler"], 10000)
+        self.assertEqual(vectors["zero_state_active_write_events"], 0)
+        self.assertEqual(vectors["positive_control_write_offsets"], [0, 4])
+        self.assertTrue(vectors["positive_control_third_word_preserved"])
 
     def test_drive_path_namespace_aggregates(self):
         paths = self.data["drive_path_namespace"]

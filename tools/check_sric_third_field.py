@@ -18,6 +18,187 @@ POINTER_SLOTS = (0xBF8, 0xBFC, 0xC60, 0xC64, 0xC7C, 0xC80,
                  0xC94, 0xC98, 0xB64, 0xB68, 0xC68)
 
 
+def probe_bounded_command_continuations(image):
+    """Complete the three command handlers that exceeded the short budget."""
+    from unicorn import (UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE,
+                         UC_PROT_ALL)
+
+    def execute(tag, payload, instruction_budget, on_code=None):
+        machine = initialized(image)
+        core, reg = machine.u, machine.reg
+        core.mem_protect(0, len(image), UC_PROT_ALL)
+        core.mem_map(RAM + 0x10000, 0x20000)
+        mapped_pages = set()
+        active_writes = []
+        instructions = [0]
+
+        def map_synthetic_page(uc, access, address, size, value, user):
+            page = address & ~0xFFF
+            if page in mapped_pages:
+                return False
+            try:
+                uc.mem_map(page, 0x1000)
+            except Exception:
+                return False
+            mapped_pages.add(page)
+            return True
+
+        def capture_code(uc, pc, size, user):
+            instructions[0] += 1
+            if on_code is not None:
+                on_code(uc, reg, pc)
+
+        def capture_write(uc, access, address, size, value, user):
+            active_writes.append((address - ACTIVE, size))
+
+        core.hook_add(UC_HOOK_MEM_INVALID, map_synthetic_page)
+        core.hook_add(UC_HOOK_CODE, capture_code)
+        core.hook_add(UC_HOOK_MEM_WRITE, capture_write,
+                      begin=ACTIVE, end=ACTIVE + 11)
+        core.mem_write(RAM + 0x8000, bytes([tag, 0, len(payload)]) + payload)
+        core.reg_write(reg.UC_ARM_REG_SP, RAM + 0x2F000)
+        core.reg_write(reg.UC_ARM_REG_LR, 0x1001)
+        core.reg_write(reg.UC_ARM_REG_R0, RAM + 0x8000)
+        core.emu_start(0xBB21, 0x1000, count=instruction_budget)
+        require(core.reg_read(reg.UC_ARM_REG_PC) == 0x1000,
+                "bounded command continuation return")
+        require(core.reg_read(reg.UC_ARM_REG_R0) == 0,
+                "bounded command dispatcher return")
+        require(len(machine.responses) == 1, "bounded command response")
+        require(not active_writes, "bounded continuation active writes")
+        return machine, instructions[0]
+
+    ready_seen = []
+
+    def signal_peripheral_ready(core, reg, pc):
+        if pc == 0x2000066A and not ready_seen:
+            ready_seen.append(pc)
+            core.mem_write(0x5DFF0020, pack("<I", 1))
+
+    _, ready_instructions = execute(0x1F, bytes(16), 1000000,
+                                    signal_peripheral_ready)
+    require(ready_seen == [0x2000066A], "peripheral ready injection")
+    require(ready_instructions == 14402, "peripheral ready instruction count")
+
+    completion_instructions = []
+    for state in (0, 1, 2):
+        completion_seen = []
+
+        def signal_async_completion(core, reg, pc, state=state):
+            if pc == 0x16930 and not completion_seen:
+                completion_seen.append(pc)
+                core.mem_write(RAM + 0x1016, bytes([state]))
+
+        _, instructions = execute(0xB2, bytes(16), 50000,
+                                  signal_async_completion)
+        require(completion_seen == [0x16930], "asynchronous completion injection")
+        completion_instructions.append(instructions)
+    require(completion_instructions == [917, 917, 917],
+            "asynchronous completion instruction counts")
+
+    memory_machine, memory_instructions = execute(0xB4, b"\xff" * 16, 700000)
+    tested = bytes(memory_machine.u.mem_read(RAM + 0xC000, 0x4000))
+    require(tested == b"\xff" * len(tested), "extended memory-test final pattern")
+    require(memory_instructions == 655978, "extended memory-test instruction count")
+
+    return {
+        "executed_cases": 5,
+        "peripheral_ready": {
+            "modeled_status_bit": 0,
+            "returned": True,
+            "instructions": ready_instructions,
+        },
+        "asynchronous_completion": {
+            "non_busy_states": [0, 1, 2],
+            "returned_cases": len(completion_instructions),
+            "instructions_by_state": completion_instructions,
+        },
+        "extended_memory_test": {
+            "bytes": len(tested),
+            "patterns": 4,
+            "returned": True,
+            "instructions": memory_instructions,
+            "final_pattern_verified_across_full_region": True,
+        },
+        "active_record_write_events": 0,
+        "third_word_write_events": 0,
+    }
+
+
+def probe_vector_handler_census(image):
+    """Execute every distinct second-image vector target with zeroed state."""
+    from unicorn import (UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE, UC_PROT_ALL)
+    from check_sric_gyro_path import pins, tick
+
+    entries = [unpack_from("<I", image, 0x8004 + index * 4)[0]
+               for index in range(255)]
+    valid = [value for value in entries
+             if value & 1 and 0x8400 <= value - 1 < len(image)]
+    handlers = sorted({value - 1 for value in valid})
+    require(len(valid) == 151 and len(handlers) == 37,
+            "second-image vector target census")
+
+    returned = bounded = 0
+    active_writes = []
+    for handler in handlers:
+        machine = initialized(image)
+        core, reg = machine.u, machine.reg
+        core.mem_protect(0, len(image), UC_PROT_ALL)
+        core.mem_map(RAM + 0x10000, 0x20000)
+        mapped_pages = set()
+
+        def map_synthetic_page(uc, access, address, size, value, user):
+            page = address & ~0xFFF
+            if page in mapped_pages:
+                return False
+            try:
+                uc.mem_map(page, 0x1000)
+            except Exception:
+                return False
+            mapped_pages.add(page)
+            return True
+
+        def capture_write(uc, access, address, size, value, user):
+            active_writes.append((handler, address - ACTIVE, size))
+
+        core.hook_add(UC_HOOK_MEM_INVALID, map_synthetic_page)
+        core.hook_add(UC_HOOK_MEM_WRITE, capture_write,
+                      begin=ACTIVE, end=ACTIVE + 11)
+        core.mem_write(ACTIVE, pack("<3I", 0x11111111, 0x22222222, 0x33333333))
+        core.reg_write(reg.UC_ARM_REG_SP, RAM + 0x2F000)
+        core.reg_write(reg.UC_ARM_REG_LR, 0x1001)
+        core.emu_start(handler | 1, 0x1000, count=10000)
+        if core.reg_read(reg.UC_ARM_REG_PC) == 0x1000:
+            returned += 1
+        else:
+            bounded += 1
+
+    require((returned, bounded) == (24, 13), "vector handler return counts")
+    require(not active_writes, "zero-state vector active writes")
+
+    positive = initialized(image)
+    positive.u.mem_write(ACTIVE, pack("<3i", 17, 19, 23))
+    pins(positive, 1, 0)
+    events = accesses(positive, lambda: tick(positive, (31, -43)))
+    write_offsets = [event["offset"] for event in events if event["kind"] == "write"]
+    require(write_offsets == [0, 4], "vector positive-control writes")
+    require(unpack("<3i", positive.u.mem_read(ACTIVE, 12))[2] == 23,
+            "vector positive-control third word")
+
+    return {
+        "vector_table_words": 256,
+        "valid_vector_entries": len(valid),
+        "reserved_or_nonhandler_entries": len(entries) - len(valid),
+        "unique_handlers": len(handlers),
+        "zero_state_returned_handlers": returned,
+        "zero_state_bounded_handlers": bounded,
+        "instruction_bound_per_handler": 10000,
+        "zero_state_active_write_events": len(active_writes),
+        "positive_control_write_offsets": write_offsets,
+        "positive_control_third_word_preserved": True,
+    }
+
+
 def audit_command_dispatch(image):
     """Bound every registered command handler and watch the active triple.
 
@@ -92,6 +273,7 @@ def audit_command_dispatch(image):
         "active_record_write_events": len(active_writes),
         "third_word_write_events": 0,
         "synthetic_unmapped_pages_created_on_demand": True,
+        "bounded_continuations": probe_bounded_command_continuations(image),
     }
 
 
@@ -206,6 +388,7 @@ def verify(decoded: bytes) -> dict:
     require({e["offset"] for e in reply_events} == {0, 4, 8}, "response reads triple")
 
     command_dispatch = audit_command_dispatch(image)
+    vector_handlers = probe_vector_handler_census(image)
 
     return {
         "active_address": hex(ACTIVE),
@@ -220,9 +403,14 @@ def verify(decoded: bytes) -> dict:
         "response_0x42": {"function": "0xcaf8", "read_offsets": [0, 4, 8],
                           "third_payload_offset": 8},
         "command_dispatch_audit": command_dispatch,
+        "vector_handler_census": vector_handlers,
         "scope": "Original second-image startup and selected producer, apply, status and response "
                  "paths on synthetic RAM. Exact direct base-address literals and every registered "
-                 "command handler were audited. Hardware-waiting paths are instruction-bounded; "
-                 "interrupt or periodic code, an address computed indirectly elsewhere, physical "
-                 "meaning, units and live values remain unverified.",
+                 "command handler were audited. The three short-budget handlers were continued "
+                 "with a modeled ready bit, three non-busy states and a sufficient memory-test "
+                 "budget. All 37 distinct vector targets were bounded under zeroed synthetic state "
+                 "and the known sample handler was used as a write-hook positive control. Timeout "
+                 "branches, active conditions for 13 bounded vectors, periodic code, an address "
+                 "computed indirectly elsewhere, physical meaning, units and live values remain "
+                 "unverified.",
     }
