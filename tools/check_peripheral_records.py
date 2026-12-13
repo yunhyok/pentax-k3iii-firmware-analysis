@@ -612,7 +612,11 @@ def cpu_layout(image):
             "CMT1 direct state producer census")
     require(immediate_register(0xA3E7) == (1, RX_BASE + 0x187D2) and
             immediate_register(0xA405) == (1, RX_BASE + 0x187EE) and
-            immediate_register(0xA41A) == (1, RX_BASE + 0x18802),
+            immediate_register(0xA41A) == (1, RX_BASE + 0x18802) and
+            relative_target(0xA3F1, 3) == 0x5141 and
+            relative_target(0xA40F, 3) == 0x5141 and
+            relative_target(0xA3F5, 3) == 0x3223 and
+            relative_target(0xA424, 3) == 0x3223,
             "CMT1 selector diagnostic roles")
     cmt1_service = {
         "vector": 29, "target_offset": hex(cmt1_service_entry),
@@ -658,8 +662,8 @@ def cpu_layout(image):
             "selector_groups": {
                 "combined_mirror_shutter": [0, 1, 9, 10],
                 "mirror_only": [2, 3], "shutter_only": [4, 5],
-                "unresolved_other_setup": [6, 7],
-                "initialize_or_safety": [8],
+                "mirror_initialize": [6], "shutter_initialize": [7],
+                "combined_initialize_or_safety": [8],
             },
             "computed_or_indirect_writes_excluded": False,
         },

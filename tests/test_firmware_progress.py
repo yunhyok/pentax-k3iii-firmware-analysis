@@ -1212,7 +1212,8 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(producers["selector_groups"], {
             "combined_mirror_shutter": [0, 1, 9, 10],
             "mirror_only": [2, 3], "shutter_only": [4, 5],
-            "unresolved_other_setup": [6, 7], "initialize_or_safety": [8],
+            "mirror_initialize": [6], "shutter_initialize": [7],
+            "combined_initialize_or_safety": [8],
         })
         self.assertFalse(producers["computed_or_indirect_writes_excluded"])
         sink = cpu["common_text_sink_candidate"]
