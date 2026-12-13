@@ -1470,6 +1470,26 @@
             "entry_clear_vectors": [64, 65, 66, 67, 69, 70, 71],
             "static_reenable_vectors": [67, 69],
             "conditional_request_clear_vectors": [71]
+          },
+          "shared_mask_route": {
+            "target_offset": "0x169ec",
+            "base": "0x144c",
+            "window_bytes": 56,
+            "word_scan_count": 14,
+            "argument_is_byte_displacement": true,
+            "vector_possible_arguments": {
+              "64": [0],
+              "65": [6],
+              "66": [7],
+              "67": [1, 3, 5, 12],
+              "69": [10],
+              "70": [],
+              "71": []
+            },
+            "selective_clear_arguments": [8, 10, 11],
+            "selective_clear_word_offsets": [32, 40, 44],
+            "other_arguments_clear_full_window": true,
+            "synthetic_prefill_cases": 14
           }
         },
         "riic0_flows": [
@@ -1528,7 +1548,48 @@
           {"bit": 1, "enable": "ALIE", "status": "AL"},
           {"bit": 0, "enable": "TMOIE", "status": "TMOF"},
           {"bit": 4, "enable": "NAKIE", "status": "NACKF"}
-        ]
+        ],
+        "riic0_callbacks": {
+          "state_record_base": "0x11e4",
+          "setter_slots": [
+            "0x14e8", "0x14ec", "0x14f0", "0x14f4", "0x14f8", "0x14fc", "0x1500"
+          ],
+          "event_routes": [
+            {"predicate": "ALIE & AL", "slot": "0x14f8", "operation_codes": null},
+            {"predicate": "TMOIE & TMOF", "slot": "0x14fc", "operation_codes": null},
+            {"predicate": "NAKIE & NACKF", "slot": "0x1500", "operation_codes": [12, 13]}
+          ],
+          "completion_routes": [
+            {"operation_code": 22, "callback_state": 20,
+             "accepted_or_transition_states": [16, 20], "slot": "0x14ec"},
+            {"operation_code": 23, "callback_state": 19,
+             "accepted_or_transition_states": [18, 19], "slot": "0x14e8"},
+            {"operation_code": 13, "callback_state": 7,
+             "accepted_or_transition_states": [7], "slot": "0x14f0"},
+            {"operation_code": 12, "callback_state": 11,
+             "accepted_or_transition_states": [11], "slot": "0x14ec"}
+          ],
+          "bounded_eei_dispatch": ["0x7e95", "0x80b8"],
+          "direct_slot_load_counts": {
+            "0x14e8": 1,
+            "0x14ec": 2,
+            "0x14f0": 1,
+            "0x14f4": 0,
+            "0x14f8": 1,
+            "0x14fc": 1,
+            "0x1500": 1
+          },
+          "slot_without_direct_load_in_bounded_dispatch": "0x14f4",
+          "setter_direct_reference_census": {
+            "0x7b21": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0},
+            "0x7b2a": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0},
+            "0x7b33": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0},
+            "0x7b3c": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0},
+            "0x7b45": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0},
+            "0x7b4e": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0},
+            "0x7b57": {"exact_32bit_pointer_literals": 0, "bsr_a_or_bsr_w_shaped_calls": 0}
+          }
+        }
       },
       "common_text_sink_candidate": {
         "target_offset": "0xb27b",

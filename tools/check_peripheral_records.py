@@ -239,6 +239,12 @@ def cpu_layout(image):
         width = 4 if image[pos + 1] & 0xf == 2 else 3
         return image[pos + 1] >> 4, int.from_bytes(image[pos + 2:pos + 2 + width], "little")
 
+    def relative_target(pos, width):
+        require(image[pos] in (0x05, 0x39), "RX relative call")
+        displacement = int.from_bytes(image[pos + 1:pos + 1 + width],
+                                      "little", signed=True)
+        return pos + displacement
+
     def memory_bit(pos, immediate_pos):
         register, address = immediate_register(immediate_pos)
         opcode, operand = image[pos:pos + 2]
@@ -287,6 +293,76 @@ def cpu_layout(image):
                                     if row["static_reenable_path"]],
         "conditional_request_clear_vectors": [row["vector"] for row in irq_gate_rows
                                               if row["request_clear_is_conditional"]],
+    }
+
+    # IRQ0-3/5 feed a common 56-byte RAM window.  Decode the small immediate
+    # arguments and BSR.A targets independently, then model the exact writes.
+    # The argument is a byte displacement even though the backing window is
+    # also traversed as fourteen 32-bit words by adjacent helpers.
+    def small_immediate(pos, register):
+        opcode, operand = image[pos:pos + 2]
+        require(opcode == 0x66 and operand & 0xf == register,
+                "RX small immediate")
+        return operand >> 4
+
+    irq_mask_target = 0x169EC
+    direct_irq_routes = {
+        64: [(0x183AF, 0x183B1)],
+        65: [(0x183CC, 0x183CE)],
+        66: [(0x183F1, 0x183F3)],
+        67: [(0x18429, 0x18441), (0x18433, 0x18441),
+             (0x1843F, 0x18441), (0x18451, 0x18441)],
+        69: [(0x184B2, 0x184B4)],
+        70: [],
+        71: [],
+    }
+    irq_arguments = {}
+    for vector, routes in direct_irq_routes.items():
+        arguments = []
+        for immediate_pos, call_pos in routes:
+            arguments.append(small_immediate(immediate_pos, 1))
+            require(relative_target(call_pos, 3) == irq_mask_target,
+                    "IRQ shared-mask call")
+        irq_arguments[str(vector)] = sorted(arguments)
+    require(irq_arguments == {
+        "64": [0], "65": [6], "66": [7], "67": [1, 3, 5, 12],
+        "69": [10], "70": [], "71": [],
+    }, "IRQ shared-mask arguments")
+
+    irq_mask_base = immediate_register(0x169F2)[1]
+    require(irq_mask_base == 0x144C and image[0x169D8:0x169E9] ==
+            b"\xfb\xe2\x4c\x14\x00\x00\x66\xef\x66\x05\x60\x1f\xfd\x22\xe5\x21\xfb" and
+            image[0x16A0B:0x16A0E] == b"\xfb\xe6\xff" and
+            image[0x16A0E:0x16A11] == b"\xfe\x26\x7e",
+            "IRQ shared-mask writer")
+
+    def model_irq_mask(initial, argument):
+        require(len(initial) == 56 and 0 <= argument <= 13, "IRQ mask model input")
+        result = bytearray(initial)
+        if argument in (8, 10, 11):
+            for offset in (32, 40, 44):
+                result[offset:offset + 4] = bytes(4)
+        else:
+            result[:] = bytes(56)
+        result[argument:argument + 4] = b"\xff" * 4
+        return bytes(result)
+
+    synthetic = bytes(range(56))
+    modeled = [model_irq_mask(synthetic, argument) for argument in range(14)]
+    require(all(len(row) == 56 for row in modeled) and
+            all(row[arg:arg + 4] == b"\xff" * 4 for arg, row in enumerate(modeled)) and
+            all(not any(modeled[arg][:arg] + modeled[arg][arg + 4:])
+                for arg in range(14) if arg not in (8, 10, 11)),
+            "IRQ shared-mask model")
+    irq_shared_mask = {
+        "target_offset": hex(irq_mask_target), "base": hex(irq_mask_base),
+        "window_bytes": 56, "word_scan_count": 14,
+        "argument_is_byte_displacement": True,
+        "vector_possible_arguments": irq_arguments,
+        "selective_clear_arguments": [8, 10, 11],
+        "selective_clear_word_offsets": [32, 40, 44],
+        "other_arguments_clear_full_window": True,
+        "synthetic_prefill_cases": len(modeled),
     }
 
     # Bound each RIIC vector together with its contiguous local helpers, then
@@ -353,6 +429,104 @@ def cpu_layout(image):
                 "RIIC EEI enable/status pair")
         eei_pairs.append({"bit": bit, "enable": enable_name, "status": status_name})
 
+    # Seven tiny API entries install function pointers in consecutive RAM
+    # slots.  The bounded EEI dispatch below reaches six slots through three
+    # event routes and four operation/state completion routes (one slot is
+    # shared).  Slot 0x14f4 has no direct load in this bounded dispatch.
+    callback_setters = ((0x7B21, 0x14E8), (0x7B2A, 0x14EC),
+                        (0x7B33, 0x14F0), (0x7B3C, 0x14F4),
+                        (0x7B45, 0x14F8), (0x7B4E, 0x14FC),
+                        (0x7B57, 0x1500))
+    for setter, slot in callback_setters:
+        register, address = immediate_register(setter)
+        require(register == 14 and address == slot and
+                image[setter + 6:setter + 9] == b"\xe3\xe1\x02",
+                "RIIC callback setter")
+
+    callback_event_specs = (
+        ("ALIE & AL", 0x14F8, 0x7EB6, 0x7ED6, None),
+        ("TMOIE & TMOF", 0x14FC, 0x7ECA, 0x7ED6, None),
+        ("NAKIE & NACKF", 0x1500, 0x7F05, 0x7F11, [12, 13]),
+    )
+    callback_events = []
+    for predicate, slot, load_pos, call_pos, operation_codes in callback_event_specs:
+        require(immediate_register(load_pos)[1] == slot and
+                image[call_pos:call_pos + 2] in (b"\x7f\x11", b"\x7f\x12"),
+                "RIIC event callback")
+        callback_events.append({"predicate": predicate, "slot": hex(slot),
+                                "operation_codes": operation_codes})
+    require(image[0x7EF8:0x7F02] ==
+            b"\x58\x22\x60\xc2\x5b\x22\x61\x12\x24\x3f",
+            "RIIC NACK operation range")
+
+    def compare_immediate(pos, register, value):
+        if value <= 15:
+            require(image[pos:pos + 2] == bytes((0x61, value << 4 | register)),
+                    "RX short compare")
+        else:
+            require(image[pos:pos + 3] == bytes((0x75, 0x50 | register, value)),
+                    "RX byte compare")
+
+    completion_specs = (
+        (22, 0x7F20, 20, [(16, 0x7F61), (20, 0x7F70)], 0x14EC, 0x7F84, 0x7F8F),
+        (23, 0x7F29, 19, [(18, 0x7FA2), (19, 0x7FB1)], 0x14E8, 0x7FC8, 0x7FD3),
+        (13, 0x7F32, 7, [(7, 0x800D)], 0x14F0, 0x801F, 0x8033),
+        (12, 0x7F39, 11, [(11, 0x8067)], 0x14EC, 0x8082, 0x8095),
+    )
+    completion_routes = []
+    for (operation, operation_pos, callback_state, state_specs,
+         slot, load_pos, call_pos) in completion_specs:
+        compare_immediate(operation_pos, 1, operation)
+        for state, state_pos in state_specs:
+            compare_immediate(state_pos, 2, state)
+        require(immediate_register(load_pos)[1] == slot and
+                image[call_pos:call_pos + 2] == b"\x7f\x1e",
+                "RIIC completion callback")
+        completion_routes.append({"operation_code": operation,
+                                  "callback_state": callback_state,
+                                  "accepted_or_transition_states":
+                                      [state for state, _ in state_specs],
+                                  "slot": hex(slot)})
+
+    bounded_slot_loads = {slot: 0 for _, slot in callback_setters}
+    for pos in range(0x7E95, 0x80B8 - 5):
+        if image[pos] == 0xfb and image[pos + 1] & 0xf == 2:
+            address = int.from_bytes(image[pos + 2:pos + 6], "little")
+            if address in bounded_slot_loads:
+                bounded_slot_loads[address] += 1
+    require(bounded_slot_loads == {0x14E8: 1, 0x14EC: 2, 0x14F0: 1, 0x14F4: 0,
+                                   0x14F8: 1, 0x14FC: 1, 0x1500: 1},
+            "RIIC bounded callback load census")
+    setter_references = {}
+    for setter, _ in callback_setters:
+        absolute = RX_BASE + setter
+        pointer_occurrences = image.count(absolute.to_bytes(4, "little"))
+        relative_calls = 0
+        for pos in range(len(image) - 3):
+            if image[pos] == 0x05 and relative_target(pos, 3) == setter:
+                relative_calls += 1
+            elif image[pos] == 0x39 and relative_target(pos, 2) == setter:
+                relative_calls += 1
+        setter_references[hex(setter)] = {
+            "exact_32bit_pointer_literals": pointer_occurrences,
+            "bsr_a_or_bsr_w_shaped_calls": relative_calls,
+        }
+    require(all(row == {"exact_32bit_pointer_literals": 0,
+                        "bsr_a_or_bsr_w_shaped_calls": 0}
+                for row in setter_references.values()),
+            "RIIC callback setter reference census")
+    riic_callbacks = {
+        "state_record_base": "0x11e4",
+        "setter_slots": [hex(slot) for _, slot in callback_setters],
+        "event_routes": callback_events,
+        "completion_routes": completion_routes,
+        "bounded_eei_dispatch": ["0x7e95", "0x80b8"],
+        "direct_slot_load_counts": {hex(slot): count
+                                    for slot, count in bounded_slot_loads.items()},
+        "slot_without_direct_load_in_bounded_dispatch": "0x14f4",
+        "setter_direct_reference_census": setter_references,
+    }
+
     # All six mirror/shutter labels feed the same BSR.A target.  The target is
     # shared much more widely: a bounded backward scan finds an immediate R1
     # pointer to printable NUL-terminated text at 160 of its 220 BSR.A-shaped
@@ -384,12 +558,6 @@ def cpu_layout(image):
     # The common sink appends into a 256-byte RAM line buffer and calls the
     # downstream sender on CR/LF or overflow. The sender drains pending SCI1
     # TXI/TEI requests, prepares a DTC descriptor and enables SCI1 transmission.
-    def relative_target(pos, width):
-        require(image[pos] in (0x05, 0x39), "RX relative call")
-        displacement = int.from_bytes(image[pos + 1:pos + 1 + width],
-                                      "little", signed=True)
-        return pos + displacement
-
     sink_cursor = immediate_register(0xB27F)[1]
     sink_buffer = immediate_register(0xB285)[1]
     require(sink_cursor == 0x2C3 and sink_buffer == 0x1C2 and
@@ -467,9 +635,11 @@ def cpu_layout(image):
                     "nontrivial": [64, 65, 66, 67, 69, 70, 71],
                     "immediate_rte": [68],
                     "gate_flow": irq_gate_flow,
+                    "shared_mask_route": irq_shared_mask,
                 },
                 "riic0_flows": riic_flows,
                 "riic0_eei_enable_status_pairs": eei_pairs,
+                "riic0_callbacks": riic_callbacks,
             },
             "common_text_sink_candidate": {
                 "target_offset": hex(text_sink),

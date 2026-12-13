@@ -1054,6 +1054,16 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(gates["request_registers"],
                          ["IR064", "IR065", "IR066", "IR067", "IR069", "IR070", "IR071"])
         self.assertEqual(gates["enable_bits"], [0, 1, 2, 3, 5, 6, 7])
+        shared = irq["shared_mask_route"]
+        self.assertEqual((shared["window_bytes"], shared["word_scan_count"]), (56, 14))
+        self.assertTrue(shared["argument_is_byte_displacement"])
+        self.assertEqual(shared["vector_possible_arguments"], {
+            "64": [0], "65": [6], "66": [7], "67": [1, 3, 5, 12],
+            "69": [10], "70": [], "71": [],
+        })
+        self.assertEqual(shared["selective_clear_arguments"], [8, 10, 11])
+        self.assertEqual(shared["selective_clear_word_offsets"], [32, 40, 44])
+        self.assertEqual(shared["synthetic_prefill_cases"], 14)
         complex_vectors = vectors["complex_vectors"]
         self.assertEqual([(row["vector"], row["source"]) for row in complex_vectors],
                          [(0, "BRK"), (64, "IRQ0"), (65, "IRQ1"), (66, "IRQ2"),
@@ -1071,6 +1081,27 @@ class ProgressTests(unittest.TestCase):
             {"bit": 0, "enable": "TMOIE", "status": "TMOF"},
             {"bit": 4, "enable": "NAKIE", "status": "NACKF"},
         ])
+        callbacks = vectors["riic0_callbacks"]
+        self.assertEqual(callbacks["setter_slots"],
+                         ["0x14e8", "0x14ec", "0x14f0", "0x14f4",
+                          "0x14f8", "0x14fc", "0x1500"])
+        self.assertEqual([(row["predicate"], row["slot"], row["operation_codes"])
+                          for row in callbacks["event_routes"]], [
+            ("ALIE & AL", "0x14f8", None),
+            ("TMOIE & TMOF", "0x14fc", None),
+            ("NAKIE & NACKF", "0x1500", [12, 13]),
+        ])
+        self.assertEqual([(row["operation_code"], row["callback_state"], row["slot"])
+                          for row in callbacks["completion_routes"]], [
+            (22, 20, "0x14ec"), (23, 19, "0x14e8"),
+            (13, 7, "0x14f0"), (12, 11, "0x14ec"),
+        ])
+        self.assertEqual(callbacks["direct_slot_load_counts"]["0x14f4"], 0)
+        self.assertEqual(sum(callbacks["direct_slot_load_counts"].values()), 7)
+        self.assertEqual(len(callbacks["setter_direct_reference_census"]), 7)
+        for row in callbacks["setter_direct_reference_census"].values():
+            self.assertEqual(row, {"exact_32bit_pointer_literals": 0,
+                                   "bsr_a_or_bsr_w_shaped_calls": 0})
         sink = cpu["common_text_sink_candidate"]
         self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
                           sink["distinct_nearby_printable_literals"],
