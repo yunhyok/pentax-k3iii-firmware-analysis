@@ -1170,8 +1170,35 @@ class ProgressTests(unittest.TestCase):
         })
         self.assertEqual([row["cmcor"] for row in cmt3["synthetic_scaling_cases"]],
                          [0, 250, 750, 2500, 5500, 65500, 214])
-        self.assertEqual(cmt["cmt1_service"]["classification"],
-                         "multi-branch state service")
+        cmt1 = cmt["cmt1_service"]
+        self.assertEqual(cmt1["classification"],
+                         "complete byte-state dispatch with gated work")
+        self.assertEqual(cmt1["handled_states"], list(range(11)))
+        self.assertEqual((cmt1["state_byte"], cmt1["common_stop_helper"]),
+                         ("0x2cb", "0x12f0d"))
+        self.assertEqual(set(map(int, cmt1["successful_state_stop_call_sites"])),
+                         set(range(11)))
+        self.assertEqual(cmt1["unconditional_exit"], {
+            "invocation_counter_u16": "0x742", "counter_increment": 1,
+            "marker_u16": "0x744", "marker_value": "0xffff",
+        })
+        cmt1_setup = cmt1["setup"]
+        self.assertEqual((cmt1_setup["entry_offset"], cmt1_setup["descriptor_channel"],
+                          cmt1_setup["clock_divisor"], cmt1_setup["compare_value"],
+                          cmt1_setup["counter_initial"]),
+                         ("0x12ec1", 1, 8, 399, 0))
+        self.assertEqual((cmt1_setup["request_register"],
+                          cmt1_setup["interrupt_enable_bit"],
+                          len(cmt1_setup["direct_call_sites"])), ("IR029", 5, 6))
+        self.assertTrue(cmt1_setup["interrupt_gate_from_argument"])
+        selector = cmt1["supervisor_selector"]
+        self.assertEqual([(row["input"], row["state"])
+                          for row in selector["recognized_pairs"]], [
+            ([1, 1], 0), ([2, 2], 1), ([1, 2], 9),
+            ([2, 1], 10), ([255, 255], 8),
+        ])
+        self.assertEqual((selector["synthetic_cases"], selector["input_pair_meaning"]),
+                         (7, "unverified"))
         sink = cpu["common_text_sink_candidate"]
         self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
                           sink["distinct_nearby_printable_literals"],

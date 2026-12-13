@@ -519,6 +519,96 @@ def cpu_layout(image):
     ] and cmt_setter_calls == [(0xC9F6, "BSR.A")],
             "CMT direct registration census")
 
+    # CMT1 uses a fixed CKS=0, CMCOR=399 setup.  The caller's Boolean
+    # argument controls both CMIE and IER03 bit 5 before CMSTR0 bit 1 starts
+    # the channel.  Its interrupt service dispatches every byte state 0..10;
+    # each successful state branch reaches the same stop/disable helper once.
+    cmt1_setup_entry = 0x12EC1
+    cmt1_service_entry = 0x12FC9
+    cmt1_stop_entry = 0x12F0D
+    cmt1_setup_calls = direct_relative_census(cmt1_setup_entry)
+    require(cmt1_setup_calls == [
+        (0x3021, "BSR.A"), (0x31C6, "BSR.A"), (0x32B2, "BSR.A"),
+        (0x4F36, "BSR.A"), (0x511B, "BSR.A"), (0x51DE, "BSR.A"),
+    ] and image[0x12EC1:0x12EC6] == b"\xfb\x2e\x08\x80\x08" and
+            image[0x12EE0:0x12EE8] == b"\x3d\x21\x00\xf9\x29\x02\x8f\x01" and
+            immediate_register(0x12EE8) == (14, 0x8701D) and
+            image[0x12F01:0x12F0D] ==
+            b"\xfb\xee\x00\x80\x08\xdc\xef\x78\x1f\xd3\xef\x02",
+            "CMT1 setup and callers")
+
+    cmt1_state_compares = (
+        (0, 0x12FD3), (1, 0x13061), (2, 0x1312C), (3, 0x1316B),
+        (4, 0x131C2), (5, 0x13201), (9, 0x1324C), (10, 0x13294),
+        (6, 0x132DC), (7, 0x1331C), (8, 0x13354),
+    )
+    cmt1_stop_calls = (
+        (0, 0x1301D), (1, 0x13094), (2, 0x13141), (3, 0x13180),
+        (4, 0x131D7), (5, 0x13216), (9, 0x13272), (10, 0x132BA),
+        (6, 0x132F0), (7, 0x1332A), (8, 0x1336A),
+    )
+    require(all(image[pos:pos + 2] == bytes((0x61, state << 4 | 0x0E))
+                for state, pos in cmt1_state_compares) and
+            all(relative_target(pos, 2) == cmt1_stop_entry
+                for _, pos in cmt1_stop_calls) and
+            sorted(state for state, _ in cmt1_state_compares) == list(range(11)),
+            "CMT1 state dispatch and common stop calls")
+    require(immediate_register(0x133AD) == (14, 0x742) and
+            immediate_register(0x133B5) == (5, 0x744) and
+            image[0x133B3:0x133C6] ==
+            b"\xdc\xef\xfb\x52\x44\x07\x00\x00\x62\x1f\xd3\xef"
+            b"\xf8\x59\xff\xff\x3f\x6d\x08",
+            "CMT1 unconditional exit bookkeeping")
+
+    def model_cmt1_supervisor_state(first, second):
+        return {(1, 1): 0, (2, 2): 1, (1, 2): 9,
+                (2, 1): 10, (255, 255): 8}.get((first, second))
+
+    cmt1_selector_inputs = ((1, 1), (2, 2), (1, 2), (2, 1),
+                            (255, 255), (0, 0), (1, 255))
+    cmt1_selector_results = [model_cmt1_supervisor_state(*case)
+                             for case in cmt1_selector_inputs]
+    require(cmt1_selector_results == [0, 1, 9, 10, 8, None, None] and
+            immediate_register(0xA33F) == (12, 0x2CB) and
+            image[0xA34E:0xA359] == b"\x05\x03\xaa\xff\x05\xc8\x8a\xff\xf8\xc4\x00" and
+            image[0xA370:0xA37B] == b"\x05\xec\xab\xff\x05\xd3\x8c\xff\xf8\xc4\x01" and
+            image[0xA389:0xA394] == b"\x05\xc8\xa9\xff\x05\xba\x8c\xff\xf8\xc4\x09" and
+            image[0xA3A2:0xA3AD] == b"\x05\xba\xab\xff\x05\x74\x8a\xff\xf8\xc4\x0a" and
+            image[0xA3F1:0xA3FE] ==
+            b"\x05\x50\xad\xff\x05\x2e\x8e\xff\xf0\xb0\xf8\xc4\x08",
+            "CMT1 supervisor selector")
+    cmt1_service = {
+        "vector": 29, "target_offset": hex(cmt1_service_entry),
+        "classification": "complete byte-state dispatch with gated work",
+        "state_byte": "0x2cb", "handled_states": list(range(11)),
+        "common_stop_helper": hex(cmt1_stop_entry),
+        "successful_state_stop_call_sites": {
+            str(state): hex(pos) for state, pos in cmt1_stop_calls
+        },
+        "unconditional_exit": {
+            "invocation_counter_u16": "0x742", "counter_increment": 1,
+            "marker_u16": "0x744", "marker_value": "0xffff",
+        },
+        "setup": {
+            "entry_offset": hex(cmt1_setup_entry), "descriptor_channel": 1,
+            "clock_divisor": 8, "compare_value": 399, "counter_initial": 0,
+            "request_register": "IR029", "interrupt_enable_register": "IER03",
+            "interrupt_enable_bit": 5, "interrupt_gate_from_argument": True,
+            "count_start_register": "CMSTR0", "count_start_bit": 1,
+            "direct_call_sites": [hex(pos) for pos, _ in cmt1_setup_calls],
+        },
+        "supervisor_selector": {
+            "entry_offset": "0xa33f", "input_pair_meaning": "unverified",
+            "recognized_pairs": [
+                {"input": list(case), "state": result}
+                for case, result in zip(cmt1_selector_inputs,
+                                        cmt1_selector_results)
+                if result is not None
+            ],
+            "synthetic_cases": len(cmt1_selector_inputs),
+        },
+    }
+
     # The state selector indexes seven (command, callback) pairs.  One direct
     # CMT2 configuration loads the callback from the selected row; a separate
     # fixed route uses 0xd437.  Record aggregate addresses only, not code bytes.
@@ -647,8 +737,7 @@ def cpu_layout(image):
         "callback_registration": cmt_callback_registration,
         "cmt2_callback_sources": cmt2_callback_sources,
         "cmt3_synchronous_polling": cmt3_synchronous_polling,
-        "cmt1_service": {"vector": 29, "target_offset": "0x12fc9",
-                         "classification": "multi-branch state service"},
+        "cmt1_service": cmt1_service,
     }
 
     # Bound each RIIC vector together with its contiguous local helpers, then
