@@ -1074,6 +1074,217 @@ def cpu_layout(image):
                    "completion", "completion", "0x210d"],
     }, "CMT2 signed threshold model")
 
+    # The first signed-threshold pair computes the argument for 0x8606 from
+    # bounded byte/word state.  Keep the two schedules separate: 0xd9b4 uses
+    # byte(0x10), while 0xdaab first forms the signed 16-bit reference-current
+    # delta.  In both paths word(0x3fc) is an unsigned floor and delta +1 is a
+    # final 3000 override.  Bind every immediate and branch-shaped boundary so
+    # the model cannot silently drift from the original RX path.
+    require(immediate_register(0xDA2C) == (14, 16) and
+            cmt2_u16_immediate(0xDA34, 2) == 2000 and
+            cmt2_u16_immediate(0xDA3E, 2) == 1200 and
+            cmt2_u16_immediate(0xDA44, 2) == 900 and
+            image[0xDA48:0xDA4B] == b"\xf5\xb4\x02" and
+            all(cmt2_u16_immediate(pos, 2) == value for pos, value in (
+                (0xDA53, 800), (0xDA5B, 700), (0xDA63, 600), (0xDA69, 500))) and
+            immediate_register(0xDA6D) == (14, 0x3FC) and
+            image[0xDA73:0xDA79] == b"\x5c\xee\x47\xe2\x22\x04" and
+            image[0xDA7B:0xDA83] == b"\xdc\xae\x06\x40\x8e\x61\x1e\x1d" and
+            cmt2_u16_immediate(0xDA83, 2) == 3000 and
+            relative_target(0xDA89, 3) == 0x8606,
+            "CMT2 0xd9b4 dynamic 0x8606 argument")
+    require(image[0xDB0F:0xDB14] == b"\xdc\x8b\x06\x40\xab" and
+            immediate_register(0xDB22) == (15, 0x1160) and
+            image[0xDB28:0xDB2B] == b"\xf5\xf4\x02" and
+            cmt2_u16_immediate(0xDB2D, 15) == 3000 and
+            cmt2_u16_immediate(0xDB31, 2) == 2000 and
+            cmt2_u16_immediate(0xDB35, 5) == 900 and
+            cmt2_u16_immediate(0xDB39, 4) == 1100 and
+            immediate_register(0xDB53) == (3, 16) and
+            all(cmt2_u16_immediate(pos, 5) == value for pos, value in (
+                (0xDB61, 800), (0xDB69, 700), (0xDB71, 600), (0xDB77, 500))) and
+            immediate_register(0xDB8F) == (5, 0x3FC) and
+            image[0xDB95:0xDB9D] == b"\x5c\x55\x47\x52\x22\x04\xef\x52" and
+            image[0xDB9D:0xDBA2] == b"\x61\x1e\x1b\xef\xf2" and
+            relative_target(0xDBA4, 3) == 0x8606,
+            "CMT2 0xdaab dynamic 0x8606 argument")
+
+    def model_cmt2_d9b4_argument(mode_byte, flag_bit4, floor_word,
+                                  current_minus_reference):
+        if flag_bit4:
+            bands = ((3, 2000), (5, 1200), (7, 900), (9, 800),
+                     (11, 700), (13, 600), (255, 500))
+        else:
+            bands = ((3, 2000), (5, 1200), (255, 900))
+        base = next(value for upper, value in bands if mode_byte <= upper)
+        argument = max(base, floor_word & 0xffff)
+        if signed_word(current_minus_reference) == 1:
+            argument = 3000
+        return argument
+
+    def model_cmt2_daab_argument(mode_byte, flag_bit4, floor_word,
+                                 reference_minus_current):
+        delta = signed_word(reference_minus_current)
+        if delta <= 5:
+            base = 3000
+        elif delta <= 8:
+            base = 2000
+        elif delta <= 10:
+            base = 1100
+        elif not flag_bit4:
+            base = 900
+        else:
+            bands = ((1, 900), (3, 800), (5, 700), (7, 600), (255, 500))
+            base = next(value for upper, value in bands if mode_byte <= upper)
+        argument = max(base, floor_word & 0xffff)
+        if delta == 1:
+            argument = 3000
+        return argument
+
+    mode_boundaries = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                       12, 13, 14, 255)
+    floor_boundaries = (0, 499, 500, 699, 700, 899, 900, 1099, 1100,
+                        1199, 1200, 1999, 2000, 2999, 3000, 0xffff)
+    d9b4_deltas = (0xffff, 0, 1, 2, 0x7fff, 0x8000)
+    daab_deltas = (0x8000, 0xffff, 0, 1, 2, 5, 6, 8, 9, 10, 11, 0x7fff)
+    d9b4_argument_cases = [
+        model_cmt2_d9b4_argument(mode, flag, floor, delta)
+        for mode in mode_boundaries for flag in (False, True)
+        for floor in floor_boundaries for delta in d9b4_deltas
+    ]
+    daab_argument_cases = [
+        model_cmt2_daab_argument(mode, flag, floor, delta)
+        for mode in mode_boundaries for flag in (False, True)
+        for floor in floor_boundaries for delta in daab_deltas
+    ]
+    require(set(d9b4_argument_cases) ==
+            {500, 600, 699, 700, 800, 899, 900, 1099, 1100, 1199, 1200,
+             1999, 2000, 2999, 3000, 0xffff} and
+            set(daab_argument_cases) ==
+            {500, 600, 699, 700, 800, 899, 900, 1099, 1100, 1199, 1200,
+             1999, 2000, 2999, 3000, 0xffff},
+            "CMT2 dynamic argument boundary models")
+
+    # 0xd7fe has two additional explicit state gates outside the state-1
+    # rearm.  State 2 is a short, closed cleanup path; all states other than
+    # 1, 2 and 5 fall through to the callback exit.  State 5 remains the long
+    # branch and is deliberately not summarized as a solved whole here.
+    require(image[0xD859:0xD85B] == b"\x61\x5e" and
+            immediate_register(0xD85B) == (9, 0x3F8) and
+            image[0xD864:0xD867] == b"\x3b\x1f\x01" and
+            image[0xD983:0xD987] == b"\x61\x2e\x21\x28" and
+            relative_target(0xD987, 2) == 0xD546 and
+            immediate_register(0xD98A) == (1, 0x1344) and
+            image[0xD990:0xD998] == b"\xb1\x11\x64\x41\xfd\x74\xf1\x02" and
+            relative_target(0xD998, 2) == 0xD278 and
+            relative_target(0xD99D, 3) == 0x1C6C and
+            immediate_register(0xD9A1) == (14, 0x3F4) and
+            image[0xD9A7:0xD9AD] == b"\xf8\x95\x00\xf8\xe5\x00",
+            "CMT2 0xd7fe state-2 cleanup path")
+
+    def model_cmt2_d7fe_dispatch(state):
+        if state == 1:
+            return "state_1_rearm"
+        if state == 5:
+            return "state_5_long_path"
+        if state == 2:
+            return "state_2_cleanup"
+        return "callback_exit"
+
+    d7fe_dispatch_cases = [model_cmt2_d7fe_dispatch(state) for state in range(256)]
+    require({route: d7fe_dispatch_cases.count(route) for route in set(d7fe_dispatch_cases)} == {
+        "state_1_rearm": 1, "state_2_cleanup": 1, "state_5_long_path": 1,
+        "callback_exit": 253,
+    }, "CMT2 0xd7fe byte-state dispatch model")
+    d7fe_state_2_cases = [2 if bit_2 else 0 for bit_2 in (False, True)]
+    require(d7fe_state_2_cases == [0, 2], "CMT2 0xd7fe state-2 bit model")
+
+    # Before the long state-5 branch calls 0x8606 it selects a bounded
+    # argument from the signed reference word, two flags and byte(0x10).
+    # Only the flag-bit4 path applies the unsigned word(0x3fc) floor before
+    # the flag-bit1 schedule can replace it.
+    require(immediate_register(0xD875) == (14, 16) and
+            image[0xD87B:0xD87E] == b"\xf5\x74\x02" and
+            all(cmt2_u16_immediate(pos, reg) == value
+                for pos, reg, value in (
+                    (0xD880, 15, 900), (0xD884, 5, 800), (0xD888, 4, 700),
+                    (0xD88C, 3, 2000), (0xD890, 2, 1600), (0xD894, 1, 1100))) and
+            image[0xD89A:0xD89E] == b"\x61\x1e\x2a\x05" and
+            image[0xD8A1:0xD8A5] == b"\x61\x3e\x2b\x04" and
+            image[0xD8A9:0xD8AD] == b"\x61\x3e\x2a\x06" and
+            image[0xD8B1:0xD8B5] == b"\x61\x6e\x2b\x0a" and
+            image[0xD8B5:0xD8B9] == b"\x61\x9e\xef\x52" and
+            image[0xD8BD:0xD8C0] == b"\xf5\x71\x01" and
+            cmt2_u16_immediate(0xD8C4, 2) == 3000 and
+            cmt2_u16_immediate(0xD8D4, 2) == 1200 and
+            immediate_register(0xD906) == (14, 0x3FC) and
+            image[0xD90C:0xD914] == b"\x5c\xe2\x47\x23\x23\x04\xef\x32" and
+            relative_target(0xD916, 3) == 0x8606,
+            "CMT2 0xd7fe state-5 dynamic 0x8606 argument")
+
+    def model_cmt2_d7fe_state_5_argument(mode_byte, flag_bit4, flag_bit1,
+                                         floor_word, reference_word):
+        reference = signed_word(reference_word)
+        mode_low = 900 if mode_byte <= 1 else 800 if mode_byte <= 3 else 700
+        flag_high = (900 if mode_byte <= 1 else 800 if mode_byte <= 3 else
+                     700 if mode_byte <= 5 else 600)
+        r3 = 2000
+        if not flag_bit4:
+            if reference <= 3:
+                argument = 2000
+            elif reference <= 6:
+                argument = 1600
+            elif reference < 9:
+                argument = 1100
+            else:
+                argument = mode_low
+            r15 = 900
+        else:
+            r15 = flag_high
+            if reference <= 3:
+                r3 = 2000
+            elif reference <= 6:
+                r3 = 1600
+            elif reference <= 8:
+                r3 = 1100
+            elif reference < 11:
+                r3 = 700
+            else:
+                r3 = r15
+            argument = max(r3, floor_word & 0xffff)
+        if flag_bit1:
+            if reference <= 4:
+                argument = 3000
+            elif reference <= 6:
+                argument = r3
+            elif reference < 9:
+                argument = 1200
+            else:
+                argument = r15
+        return argument
+
+    d7fe_reference_boundaries = (
+        0x8000, 0xffff, 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0x7fff)
+    d7fe_state_5_argument_cases = [
+        model_cmt2_d7fe_state_5_argument(mode, flag4, flag1, floor, reference)
+        for mode in mode_boundaries for flag4 in (False, True)
+        for flag1 in (False, True) for floor in floor_boundaries
+        for reference in d7fe_reference_boundaries
+    ]
+    refs = (0xffff, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+    require([model_cmt2_d7fe_state_5_argument(0, False, False, 0, ref)
+             for ref in refs] ==
+            [2000, 2000, 1600, 1600, 1600, 1100, 1100, 900, 900, 900] and
+            [model_cmt2_d7fe_state_5_argument(6, True, False, 0, ref)
+             for ref in refs] ==
+            [2000, 2000, 1600, 1600, 1600, 1100, 1100, 700, 700, 600] and
+            [model_cmt2_d7fe_state_5_argument(6, True, True, 0, ref)
+             for ref in refs] ==
+            [3000, 3000, 3000, 1600, 1600, 1200, 1200, 600, 600, 600] and
+            all(model_cmt2_d7fe_state_5_argument(6, True, False, 2500, ref) == 2500
+                for ref in refs),
+            "CMT2 0xd7fe state-5 argument boundary model")
+
     cmt2_callback_sources["state_transitions"] = {
         "state_byte_address": "0xa",
         "non_state_byte_primary_target": "0xd589",
@@ -1129,6 +1340,60 @@ def cpu_layout(image):
                 "copy": "word(0x3f4) = word(0x3f6)",
             },
             "synthetic_cases": sum(len(rows) for rows in cmt2_threshold_results.values()),
+        },
+        "non_state_1_dynamic_arguments": {
+            "common": {
+                "helper": "0x8606", "floor": "unsigned max with word(0x3fc)",
+                "delta_plus_1_override": 3000,
+                "override_applied_after_floor": True,
+            },
+            "0xd9b4": {
+                "mode": "byte(0x10)", "delta": "signed16(word(0x3fa)-word(0x3f8))",
+                "flag_clear_bands": [[3, 2000], [5, 1200], [255, 900]],
+                "flag_set_bands": [[3, 2000], [5, 1200], [7, 900], [9, 800],
+                                   [11, 700], [13, 600], [255, 500]],
+                "synthetic_cases": len(d9b4_argument_cases),
+            },
+            "0xdaab": {
+                "mode": "byte(0x10)", "delta": "signed16(word(0x3f8)-word(0x3fa))",
+                "delta_bands": [[5, 3000], [8, 2000], [10, 1100]],
+                "above_10_flag_clear": 900,
+                "above_10_flag_set_mode_bands":
+                    [[1, 900], [3, 800], [5, 700], [7, 600], [255, 500]],
+                "synthetic_cases": len(daab_argument_cases),
+            },
+            "flag": "bit 4 of byte(0x1162)",
+            "synthetic_cases": len(d9b4_argument_cases) + len(daab_argument_cases),
+        },
+        "0xd7fe_state_dispatch": {
+            "state_1": "state_1_rearm",
+            "state_5": "state_5_long_path",
+            "state_2": "state_2_cleanup",
+            "other_byte_values": "callback_exit",
+            "state_2_cleanup": {
+                "tested_bit": "bit 2 of byte(0x1348)",
+                "clear_argument_to_0xd278": 0,
+                "set_argument_to_0xd278": 2,
+                "helper": {"target": "0x1c6c", "argument": 128},
+                "zeroed_words": ["0x3f8", "0x3f4"],
+            },
+            "state_dispatch_synthetic_cases": len(d7fe_dispatch_cases),
+            "state_2_synthetic_cases": len(d7fe_state_2_cases),
+            "state_5_full_path_resolved": False,
+        },
+        "0xd7fe_state_5_dynamic_argument": {
+            "helper": "0x8606",
+            "mode": "byte(0x10)",
+            "reference": "signed16(word(0x3f8))",
+            "flags": ["bit 4 of byte(0x1162)", "bit 1 of byte(0x1161)"],
+            "flag_bit4_clear_mode_bands_above_8":
+                [[1, 900], [3, 800], [255, 700]],
+            "flag_bit4_set_mode_bands_above_10":
+                [[1, 900], [3, 800], [5, 700], [255, 600]],
+            "flag_bit4_set_floor": "unsigned max with word(0x3fc)",
+            "flag_bit1_overrides_floor": True,
+            "synthetic_cases": len(d7fe_state_5_argument_cases),
+            "callee_side_effects_included": False,
         },
         "fixed_route": {
             "active_test": "bit 1 of byte(0x1162)",

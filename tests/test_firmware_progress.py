@@ -1205,6 +1205,61 @@ class ProgressTests(unittest.TestCase):
             "copy": "word(0x3f4) = word(0x3f6)",
         })
         self.assertEqual(thresholds["synthetic_cases"], 28)
+        dynamic = transitions["non_state_1_dynamic_arguments"]
+        self.assertEqual(dynamic["common"], {
+            "helper": "0x8606", "floor": "unsigned max with word(0x3fc)",
+            "delta_plus_1_override": 3000,
+            "override_applied_after_floor": True,
+        })
+        self.assertEqual(dynamic["0xd9b4"], {
+            "mode": "byte(0x10)",
+            "delta": "signed16(word(0x3fa)-word(0x3f8))",
+            "flag_clear_bands": [[3, 2000], [5, 1200], [255, 900]],
+            "flag_set_bands": [[3, 2000], [5, 1200], [7, 900], [9, 800],
+                               [11, 700], [13, 600], [255, 500]],
+            "synthetic_cases": 3072,
+        })
+        self.assertEqual(dynamic["0xdaab"], {
+            "mode": "byte(0x10)",
+            "delta": "signed16(word(0x3f8)-word(0x3fa))",
+            "delta_bands": [[5, 3000], [8, 2000], [10, 1100]],
+            "above_10_flag_clear": 900,
+            "above_10_flag_set_mode_bands":
+                [[1, 900], [3, 800], [5, 700], [7, 600], [255, 500]],
+            "synthetic_cases": 6144,
+        })
+        self.assertEqual((dynamic["flag"], dynamic["synthetic_cases"]),
+                         ("bit 4 of byte(0x1162)", 9216))
+        self.assertEqual(transitions["0xd7fe_state_dispatch"], {
+            "state_1": "state_1_rearm",
+            "state_5": "state_5_long_path",
+            "state_2": "state_2_cleanup",
+            "other_byte_values": "callback_exit",
+            "state_2_cleanup": {
+                "tested_bit": "bit 2 of byte(0x1348)",
+                "clear_argument_to_0xd278": 0,
+                "set_argument_to_0xd278": 2,
+                "helper": {"target": "0x1c6c", "argument": 128},
+                "zeroed_words": ["0x3f8", "0x3f4"],
+            },
+            "state_dispatch_synthetic_cases": 256,
+            "state_2_synthetic_cases": 2,
+            "state_5_full_path_resolved": False,
+        })
+        self.assertEqual(transitions["0xd7fe_state_5_dynamic_argument"], {
+            "helper": "0x8606",
+            "mode": "byte(0x10)",
+            "reference": "signed16(word(0x3f8))",
+            "flags": ["bit 4 of byte(0x1162)", "bit 1 of byte(0x1161)"],
+            "flag_bit4_clear_mode_bands_above_8":
+                [[1, 900], [3, 800], [255, 700]],
+            "flag_bit4_set_mode_bands_above_10":
+                [[1, 900], [3, 800], [5, 700], [255, 600]],
+            "flag_bit4_set_floor": "unsigned max with word(0x3fc)",
+            "flag_bit1_overrides_floor": True,
+            "synthetic_cases": 14336,
+            "callee_side_effects_included": False,
+        })
         self.assertEqual(transitions["fixed_route"]["active"],
                          {"target": "0xd437", "compare": 100})
         self.assertEqual(transitions["fixed_route"]["inactive_word_0x3f4_zero"],
