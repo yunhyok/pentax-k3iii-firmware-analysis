@@ -1046,16 +1046,43 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(sorted(irq["nontrivial"] + irq["immediate_rte"]),
                          list(range(64, 72)))
         self.assertEqual(irq["immediate_rte"], [68])
+        gates = irq["gate_flow"]
+        self.assertEqual(gates["vectors"], [64, 65, 66, 67, 69, 70, 71])
+        self.assertEqual(gates["vectors"], gates["entry_clear_vectors"])
+        self.assertEqual(gates["static_reenable_vectors"], [67, 69])
+        self.assertEqual(gates["conditional_request_clear_vectors"], [71])
+        self.assertEqual(gates["request_registers"],
+                         ["IR064", "IR065", "IR066", "IR067", "IR069", "IR070", "IR071"])
+        self.assertEqual(gates["enable_bits"], [0, 1, 2, 3, 5, 6, 7])
         complex_vectors = vectors["complex_vectors"]
         self.assertEqual([(row["vector"], row["source"]) for row in complex_vectors],
                          [(0, "BRK"), (64, "IRQ0"), (65, "IRQ1"), (66, "IRQ2"),
                           (67, "IRQ3"), (69, "IRQ5"), (70, "IRQ6"), (71, "IRQ7"),
                           (246, "RIIC0 EEI0"), (247, "RIIC0 RXI0"),
                           (248, "RIIC0 TXI0"), (249, "RIIC0 TEI0")])
+        riic = vectors["riic0_flows"]
+        self.assertEqual([(row["vector"], row["confirmed_data_flow"]) for row in riic],
+                         [(248, "writes ICDRT"), (249, "reads ICDRR"),
+                          (247, "reads ICDRR"), (246, "status/event dispatch")])
+        self.assertEqual(list(riic[0]["direct_register_references"]),
+                         ["ICCR2", "TMOCNTL (16-bit access)", "ICDRT"])
+        self.assertEqual(vectors["riic0_eei_enable_status_pairs"], [
+            {"bit": 1, "enable": "ALIE", "status": "AL"},
+            {"bit": 0, "enable": "TMOIE", "status": "TMOF"},
+            {"bit": 4, "enable": "NAKIE", "status": "NACKF"},
+        ])
         sink = cpu["common_text_sink_candidate"]
         self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
                           sink["distinct_nearby_printable_literals"],
                           sink["mirror_shutter_labels_routed"]), (220, 160, 150, 6))
+        self.assertEqual(sink["classification"], "SCI1 diagnostic line staging")
+        self.assertEqual(sink["line_buffer"], {
+            "base": "0x1c2", "cursor": "0x2c3", "capacity": 256,
+            "flush_target": "0x717d",
+        })
+        self.assertEqual(sink["sender"]["pending_requests"],
+                         ["IR220 (SCI1 TXI1)", "IR221 (SCI1 TEI1)"])
+        self.assertEqual(sink["sender"]["sci1_control"], "0x8a022")
         for label, check in cpu["pointer_checks"].items():
             self.assertEqual(check["instruction_references"], 1, label)
             if label != "KB582CPU project RX113":

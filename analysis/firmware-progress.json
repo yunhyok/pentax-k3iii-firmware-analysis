@@ -1455,15 +1455,100 @@
           ],
           "immediate_rte": [
             68
-          ]
-        }
+          ],
+          "gate_flow": {
+            "vectors": [64, 65, 66, 67, 69, 70, 71],
+            "request_registers": [
+              "IR064", "IR065", "IR066", "IR067", "IR069", "IR070", "IR071"
+            ],
+            "request_addresses": [
+              "0x87040", "0x87041", "0x87042", "0x87043", "0x87045", "0x87046", "0x87047"
+            ],
+            "enable_register": "IER08",
+            "enable_address": "0x87208",
+            "enable_bits": [0, 1, 2, 3, 5, 6, 7],
+            "entry_clear_vectors": [64, 65, 66, 67, 69, 70, 71],
+            "static_reenable_vectors": [67, 69],
+            "conditional_request_clear_vectors": [71]
+          }
+        },
+        "riic0_flows": [
+          {
+            "vector": 248,
+            "source": "RIIC0 TXI0",
+            "handler_offset": "0x7b8d",
+            "service_region": ["0x7b8d", "0x7cc8"],
+            "direct_register_references": {
+              "ICCR2": 2,
+              "TMOCNTL (16-bit access)": 2,
+              "ICDRT": 2
+            },
+            "confirmed_data_flow": "writes ICDRT"
+          },
+          {
+            "vector": 249,
+            "source": "RIIC0 TEI0",
+            "handler_offset": "0x7cc8",
+            "service_region": ["0x7cc8", "0x7d29"],
+            "direct_register_references": {
+              "ICCR2": 1,
+              "TMOCNTL (16-bit access)": 1
+            },
+            "confirmed_data_flow": "reads ICDRR"
+          },
+          {
+            "vector": 247,
+            "source": "RIIC0 RXI0",
+            "handler_offset": "0x7d29",
+            "service_region": ["0x7d29", "0x7e95"],
+            "direct_register_references": {
+              "ICCR2": 2,
+              "ICMR3": 3,
+              "TMOCNTL (16-bit access)": 4
+            },
+            "confirmed_data_flow": "reads ICDRR"
+          },
+          {
+            "vector": 246,
+            "source": "RIIC0 EEI0",
+            "handler_offset": "0x7e95",
+            "service_region": ["0x7e95", "0x81bd"],
+            "direct_register_references": {
+              "ICCR1": 1,
+              "ICMR3": 1,
+              "ICFER": 1,
+              "ICIER": 7,
+              "ICSR2": 4,
+              "TMOCNTL (16-bit access)": 6
+            },
+            "confirmed_data_flow": "status/event dispatch"
+          }
+        ],
+        "riic0_eei_enable_status_pairs": [
+          {"bit": 1, "enable": "ALIE", "status": "AL"},
+          {"bit": 0, "enable": "TMOIE", "status": "TMOF"},
+          {"bit": 4, "enable": "NAKIE", "status": "NACKF"}
+        ]
       },
       "common_text_sink_candidate": {
         "target_offset": "0xb27b",
         "bsr_a_shaped_references": 220,
         "nearby_printable_routes": 160,
         "distinct_nearby_printable_literals": 150,
-        "mirror_shutter_labels_routed": 6
+        "mirror_shutter_labels_routed": 6,
+        "classification": "SCI1 diagnostic line staging",
+        "line_buffer": {
+          "base": "0x1c2",
+          "cursor": "0x2c3",
+          "capacity": 256,
+          "flush_target": "0x717d"
+        },
+        "sender": {
+          "pending_requests": ["IR220 (SCI1 TXI1)", "IR221 (SCI1 TEI1)"],
+          "dtc_control": "0x82400",
+          "dtc_descriptor": "0x1490",
+          "sci1_control": "0x8a022"
+        }
       },
       "pointer_checks": {
         "KB582CPU project RX113": {
@@ -1534,7 +1619,8 @@
         "usb_vectors": "https://www.renesas.com/en/document/apn/rx-family-usb-host-communications-device-class-driver-usb-mini-firmware-using-firmware-integration#page=5",
         "rtc_vectors": "https://www.renesas.com/en/document/apn/rx-family-rtc-module-using-firmware-integration-technology#page=6",
         "sci_vectors": "https://www.renesas.com/en/document/apn/rx-family-sci-module-using-firmware-integration-technology#page=9",
-        "riic_vectors": "https://www.renesas.com/en/document/apn/rx-family-i2c-bus-interfaceriic-module-using-firmware-integration-technology#page=24"
+        "riic_vectors": "https://www.renesas.com/en/document/apn/rx-family-i2c-bus-interfaceriic-module-using-firmware-integration-technology#page=24",
+        "register_addresses": "https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120#page=38"
       }
     },
     "limits": "SRIC startup, vector handoff and formatting calls are separately replayed slices. The initialization of hardware, entry condition for the handoff, exact SRIC chip, physical stabilization, actual shutter and mirror behavior and dotted build version interpretation were not validated. RX113 identification is static."

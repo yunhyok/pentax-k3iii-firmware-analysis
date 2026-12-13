@@ -22,6 +22,10 @@ def u32(data, offset):
     return unpack_from("<I", data, offset)[0]
 
 
+def u24(data, offset):
+    return int.from_bytes(data[offset:offset + 3], "little")
+
+
 def record(data, pos, name, kind, size, digest):
     require(unpack_from("<8sHHI", data, pos - 16) == (name.ljust(8, b"\0"), kind, 0, size),
             "record header")
@@ -227,6 +231,128 @@ def cpu_layout(image):
                        for index in complex_indexes]
     require([index for index in range(64, 72) if index in rte_vectors] == [68], "IRQ RTE stub")
 
+    # Decode only the immediate-register and memory-bit forms needed for the
+    # external IRQ gates. This remains independent of a host disassembler.
+    def immediate_register(pos):
+        require(image[pos] == 0xfb and image[pos + 1] & 0xf in (2, 0xe),
+                "RX immediate-register instruction")
+        width = 4 if image[pos + 1] & 0xf == 2 else 3
+        return image[pos + 1] >> 4, int.from_bytes(image[pos + 2:pos + 2 + width], "little")
+
+    def memory_bit(pos, immediate_pos):
+        register, address = immediate_register(immediate_pos)
+        opcode, operand = image[pos:pos + 2]
+        require(opcode in (0xf0, 0xf2) and operand >> 4 == register,
+                "RX memory-bit instruction")
+        action = "clear" if operand & 8 else "set"
+        bit = operand & 7
+        if opcode == 0xf2:
+            address += int.from_bytes(image[pos + 2:pos + 4], "little")
+        return address, bit, action
+
+    irq_specs = {
+        64: ((0x183A9, 0x183A4), (0x183AD, 0x183A4)),
+        65: ((0x183C6, 0x183C1), (0x183CA, 0x183C1)),
+        66: ((0x183EB, 0x183E6), (0x183EF, 0x183E6)),
+        67: ((0x18410, 0x1840B), (0x18414, 0x1840B), (0x1841D, 0x1840B)),
+        69: ((0x1846E, 0x18469), (0x18475, 0x18470), (0x1848A, 0x18469)),
+        70: ((0x184DA, 0x184D5), (0x184DE, 0x184D5)),
+        71: ((0x184F8, 0x184F3), (0x184FC, 0x184F3)),
+    }
+    irq_gate_rows = []
+    for vector, specs in irq_specs.items():
+        operations = [memory_bit(*spec) for spec in specs]
+        request = 0x87000 + vector
+        require((0x87208, vector & 7, "clear") in operations and
+                (request, 0, "clear") in operations, "IRQ ICU gate sequence")
+        reenable = (0x87208, vector & 7, "set") in operations
+        require(reenable == (vector in (67, 69)), "IRQ static re-enable path")
+        irq_gate_rows.append({
+            "vector": vector, "source": vector_sources[vector],
+            "request_register": f"IR{vector:03d}", "request_address": hex(request),
+            "enable_register": "IER08", "enable_address": "0x87208",
+            "enable_bit": vector & 7, "entry_clears_request_and_enable": True,
+            "static_reenable_path": reenable,
+            "request_clear_is_conditional": vector == 71,
+        })
+    irq_gate_flow = {
+        "vectors": [row["vector"] for row in irq_gate_rows],
+        "request_registers": [row["request_register"] for row in irq_gate_rows],
+        "request_addresses": [row["request_address"] for row in irq_gate_rows],
+        "enable_register": "IER08", "enable_address": "0x87208",
+        "enable_bits": [row["enable_bit"] for row in irq_gate_rows],
+        "entry_clear_vectors": [row["vector"] for row in irq_gate_rows
+                                if row["entry_clears_request_and_enable"]],
+        "static_reenable_vectors": [row["vector"] for row in irq_gate_rows
+                                    if row["static_reenable_path"]],
+        "conditional_request_clear_vectors": [row["vector"] for row in irq_gate_rows
+                                              if row["request_clear_is_conditional"]],
+    }
+
+    # Bound each RIIC vector together with its contiguous local helpers, then
+    # census immediate references to the official RIIC0 register window.
+    riic_registers = {
+        0x88300: "ICCR1", 0x88301: "ICCR2", 0x88304: "ICMR3",
+        0x88305: "ICFER", 0x88307: "ICIER", 0x88309: "ICSR2",
+        0x8830A: "TMOCNTL (16-bit access)", 0x88312: "ICDRT",
+        0x88313: "ICDRR",
+    }
+    riic_regions = {
+        248: (0x7B8D, 0x7CC8), 249: (0x7CC8, 0x7D29),
+        247: (0x7D29, 0x7E95), 246: (0x7E95, 0x81BD),
+    }
+    expected_direct = {
+        248: {0x88301: 2, 0x8830A: 2, 0x88312: 2},
+        249: {0x88301: 1, 0x8830A: 1},
+        247: {0x88301: 2, 0x88304: 3, 0x8830A: 4},
+        246: {0x88300: 1, 0x88304: 1, 0x88305: 1, 0x88307: 7,
+              0x88309: 4, 0x8830A: 6},
+    }
+    data_flow = {248: "writes ICDRT", 249: "reads ICDRR",
+                 247: "reads ICDRR", 246: "status/event dispatch"}
+
+    # One independently decoded data-register access in each data vector. The
+    # receive register is reached both as ICMR3+15 and ICCR2+18.
+    require(immediate_register(0x7BEC)[1] == 0x88312 and
+            image[0x7BF4:0x7BF6] == b"\xc3\xef", "RIIC TXI data write")
+    require(immediate_register(0x7CCC)[1] == 0x88301 and
+            image[0x7CED:0x7CF1] == b"\xc5\x10\x12\x03" and
+            0x88301 + image[0x7CEF] == 0x88313, "RIIC TEI data read")
+    require(immediate_register(0x7DEF)[1] == 0x88304 and
+            image[0x7E05:0x7E09] == b"\xc5\xe0\x0f\x03" and
+            0x88304 + image[0x7E07] == 0x88313, "RIIC RXI data read")
+
+    riic_flows = []
+    for vector, (start, end) in riic_regions.items():
+        direct = {}
+        for pos in range(start, end - 4):
+            if image[pos] == 0xfb and image[pos + 1] & 0xf == 0xe:
+                address = u24(image, pos + 2)
+                if address in riic_registers:
+                    direct[address] = direct.get(address, 0) + 1
+        require(direct == expected_direct[vector], "RIIC direct register census")
+        riic_flows.append({
+            "vector": vector, "source": vector_sources[vector],
+            "handler_offset": hex(vectors[vector] - RX_BASE),
+            "service_region": [hex(start), hex(end)],
+            "direct_register_references": {
+                riic_registers[address]: count for address, count in sorted(direct.items())
+            },
+            "confirmed_data_flow": data_flow[vector],
+        })
+
+    # EEI first gates three event paths on matching ICIER/ICSR2 bits.
+    eei_pairs = []
+    for bit, enable_pos, status_pos, enable_name, status_name in (
+        (1, 0x7EAA, 0x7EAE, "ALIE", "AL"),
+        (0, 0x7EBE, 0x7EC2, "TMOIE", "TMOF"),
+        (4, 0x7EDA, 0x7EE4, "NAKIE", "NACKF"),
+    ):
+        require(image[enable_pos:enable_pos + 2] == bytes((0xf4, 0x10 | bit)) and
+                image[status_pos:status_pos + 3] == bytes((0xf5, 0x10 | bit, 2)),
+                "RIIC EEI enable/status pair")
+        eei_pairs.append({"bit": bit, "enable": enable_name, "status": status_name})
+
     # All six mirror/shutter labels feed the same BSR.A target.  The target is
     # shared much more widely: a bounded backward scan finds an immediate R1
     # pointer to printable NUL-terminated text at 160 of its 220 BSR.A-shaped
@@ -254,6 +380,28 @@ def cpu_layout(image):
             printable_routes.append((pc, text_offset))
     require(len(sink_calls) == 220 and len(printable_routes) == 160 and
             len({offset for _, offset in printable_routes}) == 150, "CPU text sink census")
+
+    # The common sink appends into a 256-byte RAM line buffer and calls the
+    # downstream sender on CR/LF or overflow. The sender drains pending SCI1
+    # TXI/TEI requests, prepares a DTC descriptor and enables SCI1 transmission.
+    def relative_target(pos, width):
+        require(image[pos] in (0x05, 0x39), "RX relative call")
+        displacement = int.from_bytes(image[pos + 1:pos + 1 + width],
+                                      "little", signed=True)
+        return pos + displacement
+
+    sink_cursor = immediate_register(0xB27F)[1]
+    sink_buffer = immediate_register(0xB285)[1]
+    require(sink_cursor == 0x2C3 and sink_buffer == 0x1C2 and
+            relative_target(0xB2D5, 3) == 0x717D, "diagnostic line staging")
+    require(immediate_register(0x718B)[1] == 0x156 and
+            immediate_register(0x7191)[1] == 0x870DC and
+            relative_target(0x71A4, 2) == 0x6FE2 and
+            relative_target(0x71A7, 2) == 0x6FFD and
+            immediate_register(0x71E4)[1] == 0x82400 and
+            immediate_register(0x71EE)[1] == 0x1490 and
+            immediate_register(0x71FB)[1] == 0x8A022,
+            "diagnostic SCI1 sender")
     labels = {}
     message_checks = {
         "Shutter Charge Timer": ("failure", "94ab7ea6848721b3b3e7f61bcf0e6d668d9b6a8b0fbe6febad2ee5c04a542fdf"),
@@ -318,7 +466,10 @@ def cpu_layout(image):
                     "vector_range": [64, 71],
                     "nontrivial": [64, 65, 66, 67, 69, 70, 71],
                     "immediate_rte": [68],
+                    "gate_flow": irq_gate_flow,
                 },
+                "riic0_flows": riic_flows,
+                "riic0_eei_enable_status_pairs": eei_pairs,
             },
             "common_text_sink_candidate": {
                 "target_offset": hex(text_sink),
@@ -327,6 +478,13 @@ def cpu_layout(image):
                 "distinct_nearby_printable_literals": len(
                     {offset for _, offset in printable_routes}),
                 "mirror_shutter_labels_routed": 6,
+                "classification": "SCI1 diagnostic line staging",
+                "line_buffer": {"base": hex(sink_buffer), "cursor": hex(sink_cursor),
+                                "capacity": 256, "flush_target": "0x717d"},
+                "sender": {"pending_requests": ["IR220 (SCI1 TXI1)",
+                                                  "IR221 (SCI1 TEI1)"],
+                           "dtc_control": "0x82400", "dtc_descriptor": "0x1490",
+                           "sci1_control": "0x8a022"},
             },
             "pointer_checks": labels, "zero_run": {"start": "0x1a102", "end_exclusive": "0x1ff80"},
             "references": {
@@ -339,6 +497,7 @@ def cpu_layout(image):
                 "rtc_vectors": "https://www.renesas.com/en/document/apn/rx-family-rtc-module-using-firmware-integration-technology#page=6",
                 "sci_vectors": "https://www.renesas.com/en/document/apn/rx-family-sci-module-using-firmware-integration-technology#page=9",
                 "riic_vectors": "https://www.renesas.com/en/document/apn/rx-family-i2c-bus-interfaceriic-module-using-firmware-integration-technology#page=24",
+                "register_addresses": "https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120#page=38",
             }}
 
 
