@@ -1762,7 +1762,8 @@
             },
             "supervisor_selector": {
               "entry_offset": "0xa33f",
-              "input_pair_meaning": "unverified",
+              "first_byte_role": "mirror selector (diagnostic-bound)",
+              "second_byte_role": "shutter selector (diagnostic-bound)",
               "recognized_pairs": [
                 {"input": [1, 1], "state": 0},
                 {"input": [2, 2], "state": 1},
@@ -1771,6 +1772,33 @@
                 {"input": [255, 255], "state": 8}
               ],
               "synthetic_cases": 7
+            },
+            "direct_state_producer_census": {
+              "immediate_state_pointer_loads": 15,
+              "producer_contexts": 10,
+              "reader_contexts": 5,
+              "literal_state_writes": 14,
+              "writer_sites_by_state": {
+                "0": ["0xa356"],
+                "1": ["0xa378"],
+                "2": ["0x4e40"],
+                "3": ["0x5071"],
+                "4": ["0x2f02"],
+                "5": ["0x3156"],
+                "6": ["0x51cf"],
+                "7": ["0x32a3"],
+                "8": ["0xa3fb", "0x1310b", "0x133ed", "0x13418"],
+                "9": ["0xa391"],
+                "10": ["0xa3aa"]
+              },
+              "selector_groups": {
+                "combined_mirror_shutter": [0, 1, 9, 10],
+                "mirror_only": [2, 3],
+                "shutter_only": [4, 5],
+                "unresolved_other_setup": [6, 7],
+                "initialize_or_safety": [8]
+              },
+              "computed_or_indirect_writes_excluded": false
             }
           }
         }

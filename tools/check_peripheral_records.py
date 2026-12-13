@@ -577,6 +577,43 @@ def cpu_layout(image):
             image[0xA3F1:0xA3FE] ==
             b"\x05\x50\xad\xff\x05\x2e\x8e\xff\xf0\xb0\xf8\xc4\x08",
             "CMT1 supervisor selector")
+
+    # All immediate loads of the 0x2cb state byte divide into ten producer
+    # contexts and five readers.  Fourteen literal byte stores cover every
+    # state 0..10; state 8 has the supervisor route plus three safety routes.
+    cmt1_state_pointer_loads = []
+    for pos in range(len(image) - 6):
+        if (image[pos] == 0xFB and
+                image[pos + 2:pos + 6] == (0x2CB).to_bytes(4, "little")):
+            cmt1_state_pointer_loads.append(pos)
+    cmt1_state_writer_sites = {
+        0: (0xA356,), 1: (0xA378,), 2: (0x4E40,), 3: (0x5071,),
+        4: (0x2F02,), 5: (0x3156,), 6: (0x51CF,), 7: (0x32A3,),
+        8: (0xA3FB, 0x1310B, 0x133ED, 0x13418),
+        9: (0xA391,), 10: (0xA3AA,),
+    }
+    cmt1_state_writer_registers = {
+        0xA356: 12, 0xA378: 12, 0x4E40: 14, 0x5071: 15,
+        0x2F02: 14, 0x3156: 14, 0x51CF: 14, 0x32A3: 14,
+        0xA3FB: 12, 0x1310B: 14, 0x133ED: 14, 0x13418: 14,
+        0xA391: 12, 0xA3AA: 12,
+    }
+    require(cmt1_state_pointer_loads == [
+        0x2EFC, 0x3150, 0x3297, 0x3CF0, 0x4CB6,
+        0x4E3A, 0x506B, 0x51C3, 0x5EDD, 0x6E3C,
+        0xA33F, 0x12FC9, 0x13105, 0x133E7, 0x13412,
+    ] and
+            all(image[pos:pos + 3] ==
+                bytes((0xF8, register << 4 | 4, state))
+                for state, positions in cmt1_state_writer_sites.items()
+                for pos in positions
+                for register in (cmt1_state_writer_registers[pos],)) and
+            sorted(cmt1_state_writer_sites) == list(range(11)),
+            "CMT1 direct state producer census")
+    require(immediate_register(0xA3E7) == (1, RX_BASE + 0x187D2) and
+            immediate_register(0xA405) == (1, RX_BASE + 0x187EE) and
+            immediate_register(0xA41A) == (1, RX_BASE + 0x18802),
+            "CMT1 selector diagnostic roles")
     cmt1_service = {
         "vector": 29, "target_offset": hex(cmt1_service_entry),
         "classification": "complete byte-state dispatch with gated work",
@@ -598,7 +635,9 @@ def cpu_layout(image):
             "direct_call_sites": [hex(pos) for pos, _ in cmt1_setup_calls],
         },
         "supervisor_selector": {
-            "entry_offset": "0xa33f", "input_pair_meaning": "unverified",
+            "entry_offset": "0xa33f",
+            "first_byte_role": "mirror selector (diagnostic-bound)",
+            "second_byte_role": "shutter selector (diagnostic-bound)",
             "recognized_pairs": [
                 {"input": list(case), "state": result}
                 for case, result in zip(cmt1_selector_inputs,
@@ -606,6 +645,23 @@ def cpu_layout(image):
                 if result is not None
             ],
             "synthetic_cases": len(cmt1_selector_inputs),
+        },
+        "direct_state_producer_census": {
+            "immediate_state_pointer_loads": len(cmt1_state_pointer_loads),
+            "producer_contexts": 10, "reader_contexts": 5,
+            "literal_state_writes": sum(len(v) for v in
+                                        cmt1_state_writer_sites.values()),
+            "writer_sites_by_state": {
+                str(state): [hex(pos) for pos in positions]
+                for state, positions in cmt1_state_writer_sites.items()
+            },
+            "selector_groups": {
+                "combined_mirror_shutter": [0, 1, 9, 10],
+                "mirror_only": [2, 3], "shutter_only": [4, 5],
+                "unresolved_other_setup": [6, 7],
+                "initialize_or_safety": [8],
+            },
+            "computed_or_indirect_writes_excluded": False,
         },
     }
 

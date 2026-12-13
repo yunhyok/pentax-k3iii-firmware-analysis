@@ -1197,8 +1197,24 @@ class ProgressTests(unittest.TestCase):
             ([1, 1], 0), ([2, 2], 1), ([1, 2], 9),
             ([2, 1], 10), ([255, 255], 8),
         ])
-        self.assertEqual((selector["synthetic_cases"], selector["input_pair_meaning"]),
-                         (7, "unverified"))
+        self.assertEqual((selector["synthetic_cases"], selector["first_byte_role"],
+                          selector["second_byte_role"]),
+                         (7, "mirror selector (diagnostic-bound)",
+                          "shutter selector (diagnostic-bound)"))
+        producers = cmt1["direct_state_producer_census"]
+        self.assertEqual((producers["immediate_state_pointer_loads"],
+                          producers["producer_contexts"], producers["reader_contexts"],
+                          producers["literal_state_writes"]), (15, 10, 5, 14))
+        self.assertEqual(set(map(int, producers["writer_sites_by_state"])),
+                         set(range(11)))
+        self.assertEqual(producers["writer_sites_by_state"]["8"],
+                         ["0xa3fb", "0x1310b", "0x133ed", "0x13418"])
+        self.assertEqual(producers["selector_groups"], {
+            "combined_mirror_shutter": [0, 1, 9, 10],
+            "mirror_only": [2, 3], "shutter_only": [4, 5],
+            "unresolved_other_setup": [6, 7], "initialize_or_safety": [8],
+        })
+        self.assertFalse(producers["computed_or_indirect_writes_excluded"])
         sink = cpu["common_text_sink_candidate"]
         self.assertEqual((sink["bsr_a_shaped_references"], sink["nearby_printable_routes"],
                           sink["distinct_nearby_printable_literals"],
