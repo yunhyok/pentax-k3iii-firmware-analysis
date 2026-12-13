@@ -5,7 +5,7 @@ the two generated filter means from the third active word, without assigning
 physical sensor names or units to any of them.
 """
 from hashlib import sha256
-from struct import pack, unpack
+from struct import pack, unpack, unpack_from
 
 from check_peripheral_records import DECODED, RAM, SRIC, require
 from check_sric_gyro_path import initialized
@@ -16,6 +16,83 @@ LATCH = RAM + 0xF12
 OUTPUT = RAM + 0xA000
 POINTER_SLOTS = (0xBF8, 0xBFC, 0xC60, 0xC64, 0xC7C, 0xC80,
                  0xC94, 0xC98, 0xB64, 0xB68, 0xC68)
+
+
+def audit_command_dispatch(image):
+    """Bound every registered command handler and watch the active triple.
+
+    Some handlers wait for hardware state that is not modeled.  Those cases
+    still contribute their first 5,000 instructions to the write watch, but
+    are reported separately from handlers that return normally.
+    """
+    from unicorn import UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE, UC_PROT_ALL
+
+    table_start, table_stop = 0x181A4, 0x182E4
+    rows = [unpack_from("<II", image, offset)
+            for offset in range(table_start, table_stop, 8)]
+    require(len(rows) == 40, "command table size")
+    require(len({tag for tag, _ in rows}) == len(rows), "command tags are unique")
+    require(all(tag <= 0xFF and handler & 1 and 0x8000 <= handler < len(image)
+                for tag, handler in rows), "command table entries")
+    require(unpack_from("<I", image, table_stop)[0] == 0xFFFFFFFF,
+            "command table terminator")
+
+    patterns = (bytes(16), bytes(range(16)), b"\xff" * 16)
+    returned_by_pattern = []
+    bounded_by_pattern = []
+    bounded_handlers = set()
+    active_writes = []
+    for pattern_index, payload in enumerate(patterns):
+        returned = bounded = 0
+        for tag, handler in rows:
+            machine = initialized(image)
+            machine.u.mem_protect(0, len(image), UC_PROT_ALL)
+            mapped_pages = set()
+
+            def map_synthetic_page(core, access, address, size, value, user):
+                page = address & ~0xFFF
+                if page in mapped_pages:
+                    return False
+                try:
+                    core.mem_map(page, 0x1000)
+                except Exception:
+                    return False
+                mapped_pages.add(page)
+                return True
+
+            def capture_write(core, access, address, size, value, user):
+                active_writes.append((pattern_index, tag, address - ACTIVE, size))
+
+            machine.u.hook_add(UC_HOOK_MEM_INVALID, map_synthetic_page)
+            machine.u.hook_add(UC_HOOK_MEM_WRITE, capture_write,
+                               begin=ACTIVE, end=ACTIVE + 11)
+            machine.u.mem_write(RAM + 0x8000, bytes([tag, 0, len(payload)]) + payload)
+            try:
+                machine.run(0xBB20, RAM + 0x8000)
+                returned += 1
+            except ValueError as error:
+                require(str(error) == "SRIC return", "bounded command failure kind")
+                bounded += 1
+                bounded_handlers.add(handler)
+        returned_by_pattern.append(returned)
+        bounded_by_pattern.append(bounded)
+
+    require(returned_by_pattern == [38, 38, 37], "command return counts")
+    require(bounded_by_pattern == [2, 2, 3], "bounded command counts")
+    require(len(bounded_handlers) == 3, "bounded command handler count")
+    require(not active_writes, "command handlers do not write active triple")
+    return {
+        "registered_handlers": len(rows),
+        "payload_patterns": len(patterns),
+        "executed_cases": len(rows) * len(patterns),
+        "returned_cases_by_pattern": returned_by_pattern,
+        "bounded_cases_by_pattern": bounded_by_pattern,
+        "unique_bounded_handlers": len(bounded_handlers),
+        "instruction_bound_per_case": 5000,
+        "active_record_write_events": len(active_writes),
+        "third_word_write_events": 0,
+        "synthetic_unmapped_pages_created_on_demand": True,
+    }
 
 
 def accesses(machine, action):
@@ -128,6 +205,8 @@ def verify(decoded: bytes) -> dict:
     require(payload == [pack(">3iB3x", 17, 19, 23, 0)], "response triple")
     require({e["offset"] for e in reply_events} == {0, 4, 8}, "response reads triple")
 
+    command_dispatch = audit_command_dispatch(image)
+
     return {
         "active_address": hex(ACTIVE),
         "startup_words": list(initial),
@@ -140,7 +219,10 @@ def verify(decoded: bytes) -> dict:
                             "output_offsets": [52, 56]},
         "response_0x42": {"function": "0xcaf8", "read_offsets": [0, 4, 8],
                           "third_payload_offset": 8},
+        "command_dispatch_audit": command_dispatch,
         "scope": "Original second-image startup and selected producer, apply, status and response "
-                 "paths on synthetic RAM. Exact direct base-address literals audited. An address "
-                 "computed indirectly elsewhere, physical meaning, units and live values remain unverified.",
+                 "paths on synthetic RAM. Exact direct base-address literals and every registered "
+                 "command handler were audited. Hardware-waiting paths are instruction-bounded; "
+                 "interrupt or periodic code, an address computed indirectly elsewhere, physical "
+                 "meaning, units and live values remain unverified.",
     }

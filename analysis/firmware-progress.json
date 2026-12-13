@@ -4066,7 +4066,27 @@
       ],
       "third_payload_offset": 8
     },
-    "scope": "Original second-image startup and selected producer, apply, status and response paths on synthetic RAM. Exact direct base-address literals audited. An address computed indirectly elsewhere, physical meaning, units and live values remain unverified."
+    "command_dispatch_audit": {
+      "registered_handlers": 40,
+      "payload_patterns": 3,
+      "executed_cases": 120,
+      "returned_cases_by_pattern": [
+        38,
+        38,
+        37
+      ],
+      "bounded_cases_by_pattern": [
+        2,
+        2,
+        3
+      ],
+      "unique_bounded_handlers": 3,
+      "instruction_bound_per_case": 5000,
+      "active_record_write_events": 0,
+      "third_word_write_events": 0,
+      "synthetic_unmapped_pages_created_on_demand": true
+    },
+    "scope": "Original second-image startup and selected producer, apply, status and response paths on synthetic RAM. Exact direct base-address literals and every registered command handler were audited. Hardware-waiting paths are instruction-bounded; interrupt or periodic code, an address computed indirectly elsewhere, physical meaning, units and live values remain unverified."
   },
   "drampara_channel_map": {
     "channel_bases": [

@@ -887,6 +887,17 @@ class ProgressTests(unittest.TestCase):
                 self.assertEqual(row["result"], row["initial"])
         self.assertEqual(third["status_snapshot"]["read_offsets"], [0, 4])
         self.assertEqual(third["response_0x42"]["read_offsets"], [0, 4, 8])
+        commands = third["command_dispatch_audit"]
+        self.assertEqual(commands["registered_handlers"], 40)
+        self.assertEqual(commands["payload_patterns"], 3)
+        self.assertEqual(commands["executed_cases"], 120)
+        self.assertEqual(commands["returned_cases_by_pattern"], [38, 38, 37])
+        self.assertEqual(commands["bounded_cases_by_pattern"], [2, 2, 3])
+        self.assertEqual(commands["unique_bounded_handlers"], 3)
+        self.assertEqual(commands["instruction_bound_per_case"], 5000)
+        self.assertEqual(commands["active_record_write_events"], 0)
+        self.assertEqual(commands["third_word_write_events"], 0)
+        self.assertTrue(commands["synthetic_unmapped_pages_created_on_demand"])
 
     def test_drive_path_namespace_aggregates(self):
         paths = self.data["drive_path_namespace"]
