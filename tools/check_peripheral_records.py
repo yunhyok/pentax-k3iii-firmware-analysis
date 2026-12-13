@@ -183,8 +183,34 @@ def cpu_layout(image):
     populated = [v-RX_BASE for v in vectors if v]
     require(len(populated) == len(set(populated)) == 125 and
             all(0 <= off < 0x1A102 for off in populated), "vector candidate bounds")
-    short = sum(image[off:off+2] == b"\x7f\x95" for off in populated)
-    require(short == 95, "common short vector targets")
+    rte_vectors = [index for index, address in enumerate(vectors)
+                   if address and image[address-RX_BASE:address-RX_BASE+2] == b"\x7f\x95"]
+    nontrivial = [index for index, address in enumerate(vectors)
+                  if address and image[address-RX_BASE:address-RX_BASE+2] != b"\x7f\x95"]
+    require(len(rte_vectors) == 95 and len(nontrivial) == 30, "RTE vector targets")
+
+    # RXv1 instruction encodings from R01US0032EJ0130.  This is the complete
+    # compiler-generated interrupt wrapper: save R14-R15 and R1-R5, enable I,
+    # BSR.A, restore both ranges, then RTE.  The signed BSR.A displacement is
+    # relative to the address of the instruction itself.
+    wrapper_head = b"\x6e\xef\x6e\x15\x7f\xa8\x05"
+    wrapper_tail = b"\x6f\x15\x6f\xef\x7f\x95"
+    wrappers = []
+    for index in nontrivial:
+        handler = vectors[index] - RX_BASE
+        if image[handler:handler+7] != wrapper_head or image[handler+10:handler+16] != wrapper_tail:
+            continue
+        displacement = int.from_bytes(image[handler+7:handler+10], "little", signed=True)
+        target = handler + 6 + displacement
+        require(0 <= target < 0x1A102 and any(image[target:target+8]), "BSR.A target")
+        wrappers.append({"vector": index, "handler_offset": hex(handler),
+                         "call_target_offset": hex(target)})
+    require(len(wrappers) == 18, "standard interrupt wrappers")
+    wrapper_indexes = [row["vector"] for row in wrappers]
+    complex_indexes = [index for index in nontrivial if index not in wrapper_indexes]
+    require(complex_indexes == [0, 64, 65, 66, 67, 69, 70, 71, 246, 247, 248, 249],
+            "complex vector indexes")
+    require([index for index in range(64, 72) if index in rte_vectors] == [68], "IRQ RTE stub")
     labels = {}
     for pos, label in (
         (0x1163, "KB582CPU project RX113"), (0x3A0B, "Shutter Charge Timer"),
@@ -196,15 +222,47 @@ def cpu_layout(image):
         off = address - RX_BASE
         require(image[pos-2:pos] == b"\xfb\x12" and 0 <= off < len(image) and
                 image[off:].startswith(label.encode("ascii")), "RX label reference")
-        labels[label] = {"pointer_offset": hex(pos), "label_offset": hex(off)}
+        pointer = image[pos:pos+4]
+        occurrences = []
+        start = 0
+        while True:
+            found = image.find(pointer, start)
+            if found < 0:
+                break
+            occurrences.append(found)
+            start = found + 1
+        instruction_occurrences = [found for found in occurrences
+                                   if image[found-2:found] == b"\xfb\x12"]
+        expected = 4 if label == "KB582CPU project RX113" else 1
+        require(len(occurrences) == expected and instruction_occurrences == [pos],
+                "RX label pointer census")
+        labels[label] = {"pointer_offset": hex(pos), "label_offset": hex(off),
+                         "exact_pointer_occurrences": len(occurrences),
+                         "instruction_references": len(instruction_occurrences)}
     require(not any(image[0x1A102:0x1FF80]), "zero run")
     return {"address_base": hex(RX_BASE), "reset_word": hex(fixed[-1]),
             "fixed_nonreset_words": len(fixed)-1, "fixed_distinct_handlers": len(set(fixed[:-1])),
-            "vector_table_candidate": {"offset": hex(table), "entries": len(vectors),
-                                       "distinct_nonzero": len(populated),
-                                       "same_short_prefix": short},
+            "vector_table_candidate": {
+                "offset": hex(table), "entries": len(vectors),
+                "zero_entries": len(vectors) - len(populated),
+                "distinct_nonzero": len(populated),
+                "immediate_rte": len(rte_vectors),
+                "nontrivial": len(nontrivial),
+                "standard_call_wrappers": wrappers,
+                "complex_vector_indexes": complex_indexes,
+                "external_irq0_to_irq7": {
+                    "vector_range": [64, 71],
+                    "nontrivial": [64, 65, 66, 67, 69, 70, 71],
+                    "immediate_rte": [68],
+                },
+            },
             "pointer_checks": labels, "zero_run": {"start": "0x1a102", "end_exclusive": "0x1ff80"},
-            "reference": "https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120?r=1054351#page=27"}
+            "references": {
+                "hardware": "https://www.renesas.com/en/document/man/rx113-group-user-s-manual-hardware#page=80",
+                "instruction_set": "https://www.renesas.com/en/document/mas/rx-family-rxv1-instruction-set-architecture-users-manual-software-rev130#page=184",
+                "compiler_interrupts": "https://tool-support.renesas.com/autoupdate/support/onlinehelp/csp/V8.08.00/CS%2B.chm/Compiler-CCRX.chm/Output/ccrx04c0204y.html",
+                "irq_vectors": "https://www.renesas.com/en/document/apn/rx-family-irq-module-using-firmware-integration-technology#page=8",
+            }}
 
 
 def verify(decoded: bytes) -> dict:

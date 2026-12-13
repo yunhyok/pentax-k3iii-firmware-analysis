@@ -1263,44 +1263,189 @@
       "vector_table_candidate": {
         "offset": "0xa54",
         "entries": 256,
+        "zero_entries": 131,
         "distinct_nonzero": 125,
-        "same_short_prefix": 95
+        "immediate_rte": 95,
+        "nontrivial": 30,
+        "standard_call_wrappers": [
+          {
+            "vector": 28,
+            "handler_offset": "0x181c5",
+            "call_target_offset": "0x8287"
+          },
+          {
+            "vector": 29,
+            "handler_offset": "0x181d5",
+            "call_target_offset": "0x12fc9"
+          },
+          {
+            "vector": 30,
+            "handler_offset": "0x181e5",
+            "call_target_offset": "0x8683"
+          },
+          {
+            "vector": 31,
+            "handler_offset": "0x181f5",
+            "call_target_offset": "0x8693"
+          },
+          {
+            "vector": 90,
+            "handler_offset": "0x1822b",
+            "call_target_offset": "0xffee"
+          },
+          {
+            "vector": 92,
+            "handler_offset": "0x1823b",
+            "call_target_offset": "0x887d"
+          },
+          {
+            "vector": 93,
+            "handler_offset": "0x1824b",
+            "call_target_offset": "0x892e"
+          },
+          {
+            "vector": 186,
+            "handler_offset": "0x182bc",
+            "call_target_offset": "0x7427"
+          },
+          {
+            "vector": 187,
+            "handler_offset": "0x182cc",
+            "call_target_offset": "0x7417"
+          },
+          {
+            "vector": 188,
+            "handler_offset": "0x182dc",
+            "call_target_offset": "0x73ba"
+          },
+          {
+            "vector": 189,
+            "handler_offset": "0x182ec",
+            "call_target_offset": "0x73d5"
+          },
+          {
+            "vector": 218,
+            "handler_offset": "0x18304",
+            "call_target_offset": "0x70dc"
+          },
+          {
+            "vector": 219,
+            "handler_offset": "0x18314",
+            "call_target_offset": "0x7038"
+          },
+          {
+            "vector": 220,
+            "handler_offset": "0x18324",
+            "call_target_offset": "0x6fe2"
+          },
+          {
+            "vector": 221,
+            "handler_offset": "0x18334",
+            "call_target_offset": "0x6ffd"
+          },
+          {
+            "vector": 222,
+            "handler_offset": "0x18344",
+            "call_target_offset": "0x7734"
+          },
+          {
+            "vector": 224,
+            "handler_offset": "0x18356",
+            "call_target_offset": "0x76d7"
+          },
+          {
+            "vector": 225,
+            "handler_offset": "0x18366",
+            "call_target_offset": "0x76f2"
+          }
+        ],
+        "complex_vector_indexes": [
+          0,
+          64,
+          65,
+          66,
+          67,
+          69,
+          70,
+          71,
+          246,
+          247,
+          248,
+          249
+        ],
+        "external_irq0_to_irq7": {
+          "vector_range": [
+            64,
+            71
+          ],
+          "nontrivial": [
+            64,
+            65,
+            66,
+            67,
+            69,
+            70,
+            71
+          ],
+          "immediate_rte": [
+            68
+          ]
+        }
       },
       "pointer_checks": {
         "KB582CPU project RX113": {
           "pointer_offset": "0x1163",
-          "label_offset": "0x1853c"
+          "label_offset": "0x1853c",
+          "exact_pointer_occurrences": 4,
+          "instruction_references": 1
         },
         "Shutter Charge Timer": {
           "pointer_offset": "0x3a0b",
-          "label_offset": "0x18663"
+          "label_offset": "0x18663",
+          "exact_pointer_occurrences": 1,
+          "instruction_references": 1
         },
         "Mirror Up Timer": {
           "pointer_offset": "0x5264",
-          "label_offset": "0x186a0"
+          "label_offset": "0x186a0",
+          "exact_pointer_occurrences": 1,
+          "instruction_references": 1
         },
         "Mirror Down Timer": {
           "pointer_offset": "0x5b94",
-          "label_offset": "0x186b8"
+          "label_offset": "0x186b8",
+          "exact_pointer_occurrences": 1,
+          "instruction_references": 1
         },
         "Mirror Shutter Initialize": {
           "pointer_offset": "0xa3e9",
-          "label_offset": "0x187d2"
+          "label_offset": "0x187d2",
+          "exact_pointer_occurrences": 1,
+          "instruction_references": 1
         },
         "Mirror Initialize": {
           "pointer_offset": "0xa407",
-          "label_offset": "0x187ee"
+          "label_offset": "0x187ee",
+          "exact_pointer_occurrences": 1,
+          "instruction_references": 1
         },
         "Shutter Initialize": {
           "pointer_offset": "0xa41c",
-          "label_offset": "0x18802"
+          "label_offset": "0x18802",
+          "exact_pointer_occurrences": 1,
+          "instruction_references": 1
         }
       },
       "zero_run": {
         "start": "0x1a102",
         "end_exclusive": "0x1ff80"
       },
-      "reference": "https://www.renesas.com/en/document/dst/rx113-group-datasheet-rev120?r=1054351#page=27"
+      "references": {
+        "hardware": "https://www.renesas.com/en/document/man/rx113-group-user-s-manual-hardware#page=80",
+        "instruction_set": "https://www.renesas.com/en/document/mas/rx-family-rxv1-instruction-set-architecture-users-manual-software-rev130#page=184",
+        "compiler_interrupts": "https://tool-support.renesas.com/autoupdate/support/onlinehelp/csp/V8.08.00/CS%2B.chm/Compiler-CCRX.chm/Output/ccrx04c0204y.html",
+        "irq_vectors": "https://www.renesas.com/en/document/apn/rx-family-irq-module-using-firmware-integration-technology#page=8"
+      }
     },
     "limits": "SRIC startup, vector handoff and formatting calls are separately replayed slices. The initialization of hardware, entry condition for the handoff, exact SRIC chip, physical stabilization, actual shutter and mirror behavior and dotted build version interpretation were not validated. RX113 identification is static."
   },

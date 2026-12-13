@@ -1022,7 +1022,28 @@ class ProgressTests(unittest.TestCase):
         cpu = p["cpu"]
         self.assertEqual(int(cpu["address_base"], 16) + cpu["bytes"], 1 << 32)
         self.assertEqual(cpu["address_base"], cpu["reset_word"])
-        self.assertEqual(cpu["vector_table_candidate"]["distinct_nonzero"], 125)
+        vectors = cpu["vector_table_candidate"]
+        self.assertEqual(vectors["zero_entries"] + vectors["distinct_nonzero"],
+                         vectors["entries"])
+        self.assertEqual(vectors["immediate_rte"] + vectors["nontrivial"],
+                         vectors["distinct_nonzero"])
+        wrappers = vectors["standard_call_wrappers"]
+        self.assertEqual([row["vector"] for row in wrappers],
+                         [28, 29, 30, 31, 90, 92, 93, 186, 187, 188, 189,
+                          218, 219, 220, 221, 222, 224, 225])
+        self.assertEqual([row["call_target_offset"] for row in wrappers],
+                         ["0x8287", "0x12fc9", "0x8683", "0x8693", "0xffee",
+                          "0x887d", "0x892e", "0x7427", "0x7417", "0x73ba",
+                          "0x73d5", "0x70dc", "0x7038", "0x6fe2", "0x6ffd",
+                          "0x7734", "0x76d7", "0x76f2"])
+        irq = vectors["external_irq0_to_irq7"]
+        self.assertEqual(sorted(irq["nontrivial"] + irq["immediate_rte"]),
+                         list(range(64, 72)))
+        self.assertEqual(irq["immediate_rte"], [68])
+        for label, check in cpu["pointer_checks"].items():
+            self.assertEqual(check["instruction_references"], 1, label)
+            if label != "KB582CPU project RX113":
+                self.assertEqual(check["exact_pointer_occurrences"], 1, label)
 
 
 if __name__ == "__main__":
