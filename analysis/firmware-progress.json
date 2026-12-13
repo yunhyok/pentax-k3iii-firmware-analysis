@@ -1597,6 +1597,24 @@
             "0x88004": "CMT0.CMCNT",
             "0x88006": "CMT0.CMCOR"
           },
+          "descriptor_table": [
+            {"descriptor_offset": "0x210", "channel": 0, "CMSTR": "0x88000",
+             "start_mask": "0x1", "CMCR": "0x88002", "CMCNT": "0x88004",
+             "CMCOR": "0x88006", "IR": "0x8701c", "IER": "0x87203",
+             "IER_mask": "0x10", "IPR": "0x87304"},
+            {"descriptor_offset": "0x240", "channel": 1, "CMSTR": "0x88000",
+             "start_mask": "0x2", "CMCR": "0x88008", "CMCNT": "0x8800a",
+             "CMCOR": "0x8800c", "IR": "0x8701d", "IER": "0x87203",
+             "IER_mask": "0x20", "IPR": "0x87305"},
+            {"descriptor_offset": "0x270", "channel": 2, "CMSTR": "0x88010",
+             "start_mask": "0x1", "CMCR": "0x88012", "CMCNT": "0x88014",
+             "CMCOR": "0x88016", "IR": "0x8701e", "IER": "0x87203",
+             "IER_mask": "0x40", "IPR": "0x87306"},
+            {"descriptor_offset": "0x2a0", "channel": 3, "CMSTR": "0x88010",
+             "start_mask": "0x2", "CMCR": "0x88018", "CMCNT": "0x8801a",
+             "CMCOR": "0x8801c", "IR": "0x8701f", "IER": "0x87203",
+             "IER_mask": "0x80", "IPR": "0x87307"}
+          ],
           "cmt0_setup": {
             "setup_offset": "0x81e4",
             "source_clock_hz_constant": 32000000,
@@ -1649,8 +1667,62 @@
             },
             "cmt2_clock_divisor": 32,
             "interrupt_priority": 13,
-            "cmt3_direct_registration_found": false,
-            "indirect_registration_excluded": false
+            "cmt3_direct_callback_registration_found": false,
+            "indirect_callback_registration_excluded": false
+          },
+          "cmt2_callback_sources": {
+            "primary_table_offset": "0x18eb8",
+            "primary_table": [
+              {"selector": 0, "command_code": 3, "callback_target_offset": "0xd589"},
+              {"selector": 1, "command_code": 1, "callback_target_offset": "0xd5b2"},
+              {"selector": 2, "command_code": 2, "callback_target_offset": "0xd7fe"},
+              {"selector": 3, "command_code": 1, "callback_target_offset": "0xd9b4"},
+              {"selector": 4, "command_code": 2, "callback_target_offset": "0xdaab"},
+              {"selector": 5, "command_code": 7, "callback_target_offset": "0xdbc6"},
+              {"selector": 6, "command_code": 8, "callback_target_offset": "0xdc65"}
+            ],
+            "table_selected_configuration_call": "0xd42d",
+            "table_selected_compare_value": 1000,
+            "primary_target_pointer_occurrences": {
+              "0xd589": 3, "0xd5b2": 3, "0xd7fe": 3, "0xd9b4": 2,
+              "0xdaab": 2, "0xdbc6": 2, "0xdc65": 2
+            },
+            "additional_fixed_route": {
+              "configuration_call": "0xd4c2",
+              "callback_target_offset": "0xd437",
+              "compare_value": 100
+            },
+            "distinct_bounded_callback_targets": 8
+          },
+          "cmt3_synchronous_polling": {
+            "entry_offset": "0x9b1c",
+            "descriptor_offset": "0x2a0",
+            "descriptor_channel": 3,
+            "clock_divisor": 128,
+            "compare_formula": "low16(input * 250)",
+            "counter_initial": 0,
+            "request_polled": "IR031",
+            "interrupt_enable_register": "IER03",
+            "interrupt_enable_bit": 7,
+            "interrupt_enable_cleared": true,
+            "callback_setter_called": false,
+            "service_helpers_while_waiting": ["0x9ae7", "0x9daf"],
+            "direct_call_sites": [
+              "0xcad0", "0xcafd", "0xcb7c", "0xcb8f", "0xcba1",
+              "0xcc55", "0xcc80", "0xcf2f", "0xcfc4"
+            ],
+            "direct_call_count": 9,
+            "constant_input_call_sites": {
+              "0xcad0": 3, "0xcafd": 3, "0xcb8f": 3,
+              "0xcc55": 22, "0xcc80": 10
+            },
+            "ram_input_call_sites": ["0xcb7c", "0xcba1", "0xcf2f", "0xcfc4"],
+            "synthetic_scaling_cases": [
+              {"input": 0, "cmcor": 0}, {"input": 1, "cmcor": 250},
+              {"input": 3, "cmcor": 750}, {"input": 10, "cmcor": 2500},
+              {"input": 22, "cmcor": 5500}, {"input": 262, "cmcor": 65500},
+              {"input": 263, "cmcor": 214}
+            ]
           },
           "cmt1_service": {
             "vector": 29,

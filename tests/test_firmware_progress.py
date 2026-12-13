@@ -1135,8 +1135,41 @@ class ProgressTests(unittest.TestCase):
                           registration["cmt2_clock_divisor"],
                           registration["interrupt_priority"]), (2, 32, 13))
         self.assertEqual(len(registration["configuration_call_sites"]), 13)
-        self.assertFalse(registration["cmt3_direct_registration_found"])
-        self.assertFalse(registration["indirect_registration_excluded"])
+        self.assertFalse(registration["cmt3_direct_callback_registration_found"])
+        self.assertFalse(registration["indirect_callback_registration_excluded"])
+        self.assertEqual([(row["channel"], row["descriptor_offset"])
+                          for row in cmt["descriptor_table"]],
+                         [(0, "0x210"), (1, "0x240"),
+                          (2, "0x270"), (3, "0x2a0")])
+        sources = cmt["cmt2_callback_sources"]
+        self.assertEqual([(row["selector"], row["command_code"],
+                           row["callback_target_offset"])
+                          for row in sources["primary_table"]], [
+            (0, 3, "0xd589"), (1, 1, "0xd5b2"), (2, 2, "0xd7fe"),
+            (3, 1, "0xd9b4"), (4, 2, "0xdaab"), (5, 7, "0xdbc6"),
+            (6, 8, "0xdc65"),
+        ])
+        self.assertEqual((sources["table_selected_configuration_call"],
+                          sources["table_selected_compare_value"],
+                          sources["distinct_bounded_callback_targets"]),
+                         ("0xd42d", 1000, 8))
+        self.assertEqual(sources["additional_fixed_route"], {
+            "configuration_call": "0xd4c2",
+            "callback_target_offset": "0xd437", "compare_value": 100,
+        })
+        cmt3 = cmt["cmt3_synchronous_polling"]
+        self.assertEqual((cmt3["entry_offset"], cmt3["descriptor_channel"],
+                          cmt3["clock_divisor"], cmt3["request_polled"],
+                          cmt3["direct_call_count"]),
+                         ("0x9b1c", 3, 128, "IR031", 9))
+        self.assertTrue(cmt3["interrupt_enable_cleared"])
+        self.assertFalse(cmt3["callback_setter_called"])
+        self.assertEqual(cmt3["constant_input_call_sites"], {
+            "0xcad0": 3, "0xcafd": 3, "0xcb8f": 3,
+            "0xcc55": 22, "0xcc80": 10,
+        })
+        self.assertEqual([row["cmcor"] for row in cmt3["synthetic_scaling_cases"]],
+                         [0, 250, 750, 2500, 5500, 65500, 214])
         self.assertEqual(cmt["cmt1_service"]["classification"],
                          "multi-branch state service")
         sink = cpu["common_text_sink_candidate"]

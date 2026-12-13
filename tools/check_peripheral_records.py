@@ -458,15 +458,31 @@ def cpu_layout(image):
             "null_checked": True,
         })
 
-    # The only direct call to the generic setter is inside a descriptor-driven
-    # configuration routine.  Its descriptor fixes channel 2 and CMT2's
-    # registers; the bounded direct-call census does not find a corresponding
-    # channel-3 registration path.  This does not exclude indirect calls.
-    cmt_descriptor = unpack_from("<12I", image, 0x270)
-    require(cmt_descriptor ==
-            (2, 0x88010, 1, 0x88012, 0x88014, 0x88016,
-             0x80010, 0x4000, 0x8701E, 0x87203, 0x40, 0x87306),
-            "CMT2 descriptor")
+    # Four 48-byte descriptors bind channels 0..3 to their register sets.
+    # The only direct call to the generic callback setter is inside the CMT2
+    # configuration routine.  CMT3 has a separate synchronous polling path.
+    expected_cmt_descriptors = (
+        (0, 0x88000, 1, 0x88002, 0x88004, 0x88006,
+         0x80010, 0x8000, 0x8701C, 0x87203, 0x10, 0x87304),
+        (1, 0x88000, 2, 0x88008, 0x8800A, 0x8800C,
+         0x80010, 0x8000, 0x8701D, 0x87203, 0x20, 0x87305),
+        (2, 0x88010, 1, 0x88012, 0x88014, 0x88016,
+         0x80010, 0x4000, 0x8701E, 0x87203, 0x40, 0x87306),
+        (3, 0x88010, 2, 0x88018, 0x8801A, 0x8801C,
+         0x80010, 0x4000, 0x8701F, 0x87203, 0x80, 0x87307),
+    )
+    actual_cmt_descriptors = tuple(unpack_from("<12I", image, 0x210 + 48 * channel)
+                                   for channel in range(4))
+    require(actual_cmt_descriptors == expected_cmt_descriptors,
+            "CMT descriptor table")
+    cmt_descriptor_table = [{
+        "descriptor_offset": hex(0x210 + 48 * channel),
+        "channel": row[0], "CMSTR": hex(row[1]), "start_mask": hex(row[2]),
+        "CMCR": hex(row[3]), "CMCNT": hex(row[4]), "CMCOR": hex(row[5]),
+        "IR": hex(row[8]), "IER": hex(row[9]), "IER_mask": hex(row[10]),
+        "IPR": hex(row[11]),
+    } for channel, row in enumerate(actual_cmt_descriptors)]
+    cmt_descriptor = actual_cmt_descriptors[2]
     cmt_configuration_entry = 0xC9B3
     cmt_setter = 0x8657
     require(immediate_register(0xC9B5) == (8, RX_BASE + 0x210) and
@@ -502,6 +518,96 @@ def cpu_layout(image):
         (0xDCC7, "BSR.W"),
     ] and cmt_setter_calls == [(0xC9F6, "BSR.A")],
             "CMT direct registration census")
+
+    # The state selector indexes seven (command, callback) pairs.  One direct
+    # CMT2 configuration loads the callback from the selected row; a separate
+    # fixed route uses 0xd437.  Record aggregate addresses only, not code bytes.
+    cmt2_commands = (3, 1, 2, 1, 2, 7, 8)
+    cmt2_primary_targets = (0xD589, 0xD5B2, 0xD7FE, 0xD9B4,
+                            0xDAAB, 0xDBC6, 0xDC65)
+    cmt2_primary_table = []
+    for selector, (command, target) in enumerate(zip(cmt2_commands,
+                                                      cmt2_primary_targets)):
+        actual = unpack_from("<II", image, 0x18EB8 + selector * 8)
+        require(actual == (command, RX_BASE + target), "CMT2 callback table row")
+        cmt2_primary_table.append({
+            "selector": selector, "command_code": command,
+            "callback_target_offset": hex(target),
+        })
+    cmt2_pointer_counts = {
+        hex(target): image.count((RX_BASE + target).to_bytes(4, "little"))
+        for target in cmt2_primary_targets
+    }
+    require(list(cmt2_pointer_counts.values()) == [3, 3, 3, 2, 2, 2, 2] and
+            image[0xD427:0xD42D] == b"\xa8\x6a\xfb\x1a\xe8\x03" and
+            immediate_register(0xD4B7) == (2, RX_BASE + 0xD437) and
+            image[0xD4BD:0xD4C0] == b"\x75\x41\x64",
+            "CMT2 callback sources")
+    cmt2_callback_sources = {
+        "primary_table_offset": "0x18eb8",
+        "primary_table": cmt2_primary_table,
+        "table_selected_configuration_call": "0xd42d",
+        "table_selected_compare_value": 1000,
+        "primary_target_pointer_occurrences": cmt2_pointer_counts,
+        "additional_fixed_route": {
+            "configuration_call": "0xd4c2", "callback_target_offset": "0xd437",
+            "compare_value": 100,
+        },
+        "distinct_bounded_callback_targets": 8,
+    }
+
+    # CMT3 is configured with CKS=2, CMCOR=low16(input*250), CMCNT=0 and its
+    # ICU enable bit cleared.  It starts the counter, polls IR031 while running
+    # two service helpers, then stops the counter.  It does not call the
+    # callback setter; indirect setter calls elsewhere remain outside this proof.
+    cmt3_poll_entry = 0x9B1C
+    cmt3_descriptor = actual_cmt_descriptors[3]
+    require(immediate_register(0x9B1E) == (7, RX_BASE + 0x210) and
+            image[0x9B24:0x9B2A] == b"\xef\x16\x72\x77\x90\x00" and
+            relative_target(0x9B2E, 3) == 0x85DE and
+            image[0x9B32:0x9B38] == b"\x76\x16\xfa\x00\x5f\x62" and
+            relative_target(0x9B3A, 3) == 0x8606 and
+            relative_target(0x9B44, 3) == 0x85FC and
+            relative_target(0x9B4A, 3) == 0x8633 and
+            relative_target(0x9B52, 3) == 0x8639 and
+            relative_target(0x9B58, 3) == 0x8617 and
+            relative_target(0x9B5E, 3) == 0x8629 and
+            image[0x9B6E:0x9B76] == b"\xef\x71\x6f\x67\x04\x99\xea\xff",
+            "CMT3 polling path")
+    cmt3_calls = direct_relative_census(cmt3_poll_entry)
+    require(cmt3_calls == [
+        (0xCAD0, "BSR.A"), (0xCAFD, "BSR.A"), (0xCB7C, "BSR.A"),
+        (0xCB8F, "BSR.A"), (0xCBA1, "BSR.A"), (0xCC55, "BSR.A"),
+        (0xCC80, "BSR.A"), (0xCF2F, "BSR.A"), (0xCFC4, "BSR.A"),
+    ], "CMT3 polling caller census")
+
+    def model_cmt3_compare(argument):
+        return (argument * 250) & 0xffff
+
+    cmt3_model_inputs = (0, 1, 3, 10, 22, 262, 263)
+    cmt3_model_results = [model_cmt3_compare(value) for value in cmt3_model_inputs]
+    require(cmt3_model_results == [0, 250, 750, 2500, 5500, 65500, 214],
+            "CMT3 compare scaling model")
+    cmt3_synchronous_polling = {
+        "entry_offset": hex(cmt3_poll_entry),
+        "descriptor_offset": "0x2a0", "descriptor_channel": cmt3_descriptor[0],
+        "clock_divisor": 128, "compare_formula": "low16(input * 250)",
+        "counter_initial": 0, "request_polled": "IR031",
+        "interrupt_enable_register": "IER03", "interrupt_enable_bit": 7,
+        "interrupt_enable_cleared": True, "callback_setter_called": False,
+        "service_helpers_while_waiting": ["0x9ae7", "0x9daf"],
+        "direct_call_sites": [hex(pos) for pos, _ in cmt3_calls],
+        "direct_call_count": len(cmt3_calls),
+        "constant_input_call_sites": {
+            "0xcad0": 3, "0xcafd": 3, "0xcb8f": 3,
+            "0xcc55": 22, "0xcc80": 10,
+        },
+        "ram_input_call_sites": ["0xcb7c", "0xcba1", "0xcf2f", "0xcfc4"],
+        "synthetic_scaling_cases": [
+            {"input": value, "cmcor": result}
+            for value, result in zip(cmt3_model_inputs, cmt3_model_results)
+        ],
+    }
     cmt_callback_registration = {
         "configuration_entry": hex(cmt_configuration_entry),
         "direct_configuration_calls_or_tailcalls": len(cmt_configuration_calls),
@@ -514,11 +620,12 @@ def cpu_layout(image):
             "CMCNT": hex(cmt_descriptor[4]), "CMCOR": hex(cmt_descriptor[5]),
         },
         "cmt2_clock_divisor": 32, "interrupt_priority": 13,
-        "cmt3_direct_registration_found": False,
-        "indirect_registration_excluded": False,
+        "cmt3_direct_callback_registration_found": False,
+        "indirect_callback_registration_excluded": False,
     }
     cmt_flows = {
         "registers": {hex(address): name for address, name in cmt_registers.items()},
+        "descriptor_table": cmt_descriptor_table,
         "cmt0_setup": {
             "setup_offset": "0x81e4", "source_clock_hz_constant": cmt_clock,
             "clock_divisor": cmt_divisor, "target_interrupt_hz": cmt_tick_hz,
@@ -538,6 +645,8 @@ def cpu_layout(image):
         },
         "callback_dispatch": cmt_callback_dispatch,
         "callback_registration": cmt_callback_registration,
+        "cmt2_callback_sources": cmt2_callback_sources,
+        "cmt3_synchronous_polling": cmt3_synchronous_polling,
         "cmt1_service": {"vector": 29, "target_offset": "0x12fc9",
                          "classification": "multi-branch state service"},
     }
