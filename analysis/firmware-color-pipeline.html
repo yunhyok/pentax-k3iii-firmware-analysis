@@ -433,6 +433,7 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 <tr><th scope="row">3</th><td>4</td><td>+0x158</td><td>2 / 0 / 1</td><td>+1 / −1</td></tr>
 </tbody></table></div>
 <p>K-3 II와 III는 세 표 1,536바이트가 같고, 위 입력에서 공통 곡선 768개 값과 R·G·B·Y 곡선 3,072개 값도 일치했습니다. K-3 III의 256점 출력을 K-3 II의 비교 형식으로 확장하고 공통 곡선을 쓰는 대조군까지 넣었을 때 <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/28f1359e14fd17a1cffe9a3241d275417ab8cd03/analysis/cross-processing.json">K-3 II 원본 실행 기록</a>의 SHA-256과 같았습니다. 두 기종의 실제 레지스터 형식이나 최종 JPEG까지 같다는 뜻은 아닙니다. Q7은 각 채널에서 4,096점 표를 직접 조회합니다.</p>
+<p><strong>후속 확인.</strong> 레코드의 나머지 값(채도, 샤프니스, 조색)과 그 값으로 만든 색 행렬은 <a href="#cross-preset-settings">아래</a>에서 확인했습니다. K-3 Mark III의 프리셋에는 조색이 없습니다.</p>
 <p><a href="cross-presets.json">프리셋별 결과와 비교 해시</a> · <a href="../tools/check_cross_presets.py">검증 코드</a></p>
 <pre><code>python tools/check_cross_presets.py decoded.bin --compare analysis/cross-presets.json</code></pre>
 
@@ -466,9 +467,61 @@ d      = 1 (SI+0x2bcc가 켜지지 않았을 때)
 </tbody></table></div>
 <p>두 기종은 난수 생성 방식이 다릅니다. 같은 입력에서 1,024개의 RGBY 값이 모두 일치한 경우는 9건(28, 36, 42, 58, 69, 83, 236, 245, 247)이었습니다. 입력 순서와 무관하게 비교하면 두 기종에서 공통으로 나온 곡선 묶음은 65종입니다. <a href="https://yunhyok.github.io/pentax-q7-firmware-analysis/guide-color.html#cross-shuffle">Q7</a>은 별도로 32비트 시드 260개씩을 세 선택 코드에 적용했습니다. 이 건수로 실기 촬영 빈도를 추정할 수는 없습니다.</p>
 <p>공통 감마는 원본 출력으로 두고 표 보간과 휘도 계산을 대조했습니다. K-3 Mark III에서 262,144개 값이 일치했습니다. 입력별로 R·G·B·Y 순서의 256점씩을 리틀 엔디언 16비트로 묶어 SHA-256을 계산했습니다. 첫 명령은 원본 실행, 두 번째 명령은 공개 기록만으로 두 기종을 비교합니다.</p>
+<p><strong>후속 확인.</strong> 고정 레코드 다섯 개의 내용은 <a href="#cross-preset-settings">아래 표</a>에 있습니다.</p>
 <p><a href="../tools/check_cross_shuffle.py">검증 코드</a> · <a href="cross-shuffle.json">K-3 Mark III 기록</a> · <a href="https://github.com/yunhyok/pentax-k3ii-firmware-analysis/blob/a543dfaec84db14ed276730bc2c57269c3b2fea1/analysis/cross-selection.json">K-3 II 비교 기록</a></p>
 <pre><code>python tools/check_cross_shuffle.py decoded.bin --compare analysis/cross-shuffle.json
 python tools/check_cross_shuffle.py --reports analysis/cross-shuffle.json cross-selection.json</code></pre>
+
+<h3 id="cross-preset-settings">프리셋 레코드의 모든 설정값과 메이커노트 기록</h3>
+<p><strong>세 프리셋은 Muted에 채도 +4, 0, +1을 준 설정이고 조색은 꺼져 있습니다.</strong> 12월 13일 결산 뒤인 12월 25일에 추가한 기록입니다. <a href="#cross-presets">위의 비교</a>는 레코드에서 모드, 키, 대비, 표 번호만 읽었습니다. 여기서는 32바이트를 모두 읽고, 그 값으로 Make가 만든 색 행렬과 YC 변환, 조색 오프셋을 공개 엔진의 계산과 대조했습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>프리셋 레코드의 16비트 값과 메뉴 눈금으로 읽은 설정</caption>
+<thead><tr><th scope="col">프리셋</th><th scope="col">레코드 위치</th><th scope="col">값 0~8</th><th scope="col" class="n">채도</th><th scope="col" class="n">색상 자리의 값</th><th scope="col" class="n">키</th><th scope="col" class="n">대비</th><th scope="col" class="n">샤프니스</th><th scope="col">조색 (값 13)</th><th scope="col">CC0 첫 행 (sRGB)</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>+0x118</td><td><code>7 8 8 6 0 4 4 2 6</code></td><td class="n">+4</td><td class="n">8</td><td class="n">+2</td><td class="n">−4</td><td class="n">+2</td><td>0 (끔)</td><td>352 −127 31</td></tr>
+<tr><th scope="row">2</th><td>+0x138</td><td><code>7 4 4 8 1 4 4 2 2</code></td><td class="n">0</td><td class="n">4</td><td class="n">+4</td><td class="n">−3</td><td class="n">−2</td><td>0 (끔)</td><td>259 −33 30</td></tr>
+<tr><th scope="row">3</th><td>+0x158</td><td><code>7 5 2 5 3 4 4 2 3</code></td><td class="n">+1</td><td class="n">2</td><td class="n">+1</td><td class="n">−1</td><td class="n">−1</td><td>0 (끔)</td><td>280 −54 30</td></tr>
+</tbody></table></div>
+<p>값의 순서는 정지 화상 블록의 입력 필드 순서와 같습니다. 모드, 채도, 색상, 키, 대비, 대비(하이라이트), 대비(섀도), 샤프니스 종류, 샤프니스이고 값 13이 조색입니다. 슬라이더 값은 4를 더해 저장합니다. 세 프리셋 모두 대비(하이라이트)와 대비(섀도)는 4(메뉴 0), 샤프니스 종류는 2이고 값 9~12는 0입니다. 프리셋 2의 채도, 키, 대비, 샤프니스는 Muted의 출고 설정(0, +4, −3, −2)과 같습니다.</p>
+<p><strong>Make 결과.</strong> 선택 코드 2, 3, 4를 넣어 sRGB와 AdobeRGB에서 여섯 번 실행했습니다. CC0, YC, YCOF가 <a href="../tools/k3iii_color_engine.py">공개 엔진</a>에서 Muted에 위 채도를 주고 조색을 끈 계산과 모두 같았습니다. YCOF의 세 값은 0입니다. 공통 곡선과 R·G·B·Y 곡선도 위 설정과 표 번호로 계산한 값과 같았습니다.</p>
+<p><strong>K-3 II와 다른 점은 조색입니다.</strong> <a href="https://yunhyok.github.io/pentax-k3ii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-color-path">K-3 II</a>의 프리셋 레코드도 채도, 색상 자리, 키, 대비, 샤프니스 숫자가 위와 같습니다. K-3 II는 Muted에서 색상 자리의 값 8, 4, 2를 조색 색으로 넘겨 세 프리셋에 Cyan, Red, Yellow 조색이 들어갑니다. K-3 Mark III는 조색을 값 13에 따로 두고 세 프리셋 모두 0입니다. 같은 프리셋 번호에서 K-3 II에는 조색 오프셋이 있고 K-3 Mark III에는 없습니다.</p>
+<p>대조군은 프리셋 1의 레코드에서 값 하나만 바꿔 실행했습니다. 값은 선택 처리에 진입할 때 바꿨습니다. 값 13을 9~16으로 바꾸면 YCOF의 Cb·Cr이 Muted의 조색 여덟 색과 같아졌고 1로 바꾸면 0 그대로였습니다. 레코드에는 메뉴 번호가 아니라 입력 필드 값(0 또는 9~16)이 들어갑니다. 색상 자리의 값을 0이나 4로 바꿔도 색 레지스터와 곡선은 달라지지 않았습니다. 채도 값을 0~7로 바꾸면 CC0가 그 채도의 Muted 값이 됐습니다. 대비(하이라이트)와 대비(섀도)를 6으로 바꾸면 공통 곡선이 +2의 계산과 같아졌습니다. 샤프니스 종류와 샤프니스는 출력으로 확인하지 않았습니다.</p>
+<p><strong>프리셋 앞의 레코드 여섯 개.</strong> 같은 객체의 +0x58~+0xf8에도 32바이트 레코드가 있습니다. <a href="#cross-shuffle">셔플</a>이 고르는 고정 레코드는 +0x58~+0xd8의 다섯 개입니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>프리셋 앞의 레코드 (값 13은 모두 0)</caption>
+<thead><tr><th scope="col">위치</th><th scope="col">값 0~8</th><th scope="col">설정</th><th scope="col">R / G / B 표 번호</th></tr></thead>
+<tbody>
+<tr><th scope="row">+0x58</th><td><code>7 4 4 8 1 4 4 2 2</code></td><td>Muted, 키 +4, 대비 −3, 샤프니스 −2 (프리셋 2와 같은 값)</td><td>2 / 1 / 0</td></tr>
+<tr><th scope="row">+0x78</th><td><code>5 4 4 4 4 4 4 2 4</code></td><td>Vibrant, 설정 모두 0</td><td>1 / 0 / 2</td></tr>
+<tr><th scope="row">+0x98</th><td><code>1 4 4 4 4 4 4 2 3</code></td><td>Natural, 샤프니스 −1</td><td>0 / 2 / 1</td></tr>
+<tr><th scope="row">+0xb8</th><td><code>7 0 0 8 7 4 4 2 2</code></td><td>Muted, 채도 −4, 키 +4, 대비 +3, 샤프니스 −2</td><td>0 / 2 / 1</td></tr>
+<tr><th scope="row">+0xd8</th><td><code>4 7 7 5 8 4 4 2 3</code></td><td>Landscape, 채도 +3, 색상 +3, 키 +1, 대비 +4, 샤프니스 −1</td><td>0 / 1 / 2</td></tr>
+<tr><th scope="row">+0xf8</th><td><code>1 4 4 4 4 4 4 2 3</code></td><td>+0x98과 같은 값. 셔플 256건에서는 선택되지 않았습니다</td><td>0 / 2 / 1</td></tr>
+</tbody></table></div>
+<p>앞의 다섯 개는 K-3 II의 내부 레코드 다섯 개와 모드, 설정 숫자, 표 번호가 같습니다.</p>
+<p><strong>메이커노트 <code>0x0235</code>.</strong> 카메라 JPEG의 메이커노트 태그 <code>0x0235</code>(ExifTool의 CrossProcessParams)는 K-3 Mark III에서 19바이트입니다. 펌웨어의 <code>0x52f7f9c8</code>은 이 바이트를 하나씩 꺼내 촬영 정보 +0x3ab06의 레코드에 넣습니다. 대부분은 코드표에서 값을 찾아 바꿉니다. 코드표는 시작 코드 <code>0x52f560b8</code>이 펌웨어 이미지에서 복사해 두는 배열입니다. 이 부분은 코드를 실행하지 않고 읽었습니다.</p>
+<div class="table-wrap"><table class="compact">
+<caption>태그 <code>0x0235</code>의 바이트와 레코드의 값</caption>
+<thead><tr><th scope="col">바이트</th><th scope="col">레코드의 값</th><th scope="col">내용</th><th scope="col">변환</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>0</td><td>Custom Image</td><td>메이커노트의 Image Tone 번호를 내부 번호로 바꿉니다. 표 <code>0x539076bc</code>의 21개 항목이고, 4는 5(Vibrant), 6은 7(Muted)이 됩니다</td></tr>
+<tr><th scope="row">1~4</th><td>1~4</td><td>채도, 색상, 키, 대비</td><td>부호 있는 바이트 −4~+4에 4를 더합니다</td></tr>
+<tr><th scope="row">5</th><td>8</td><td>샤프니스</td><td>같습니다</td></tr>
+<tr><th scope="row">6</th><td>13</td><td>조색</td><td>0은 0, 1~8은 9~16</td></tr>
+<tr><th scope="row">7~9</th><td>14~16</td><td>R, G, B의 표 번호</td><td>그대로</td></tr>
+<tr><th scope="row">10, 11</th><td>5, 6</td><td>대비(하이라이트), 대비(섀도)</td><td>−4~+4에 4를 더합니다</td></tr>
+<tr><th scope="row">12</th><td>9</td><td>확인하지 않음</td><td>0은 0, 1~4는 5~8. 표에는 −4~−1이 1~4가 되는 항목도 있지만 이 함수는 부호 확장 없이 비교합니다</td></tr>
+<tr><th scope="row">13</th><td>–</td><td>플래그</td><td>하위 4비트가 1일 때만 바이트 14~16을 값 10~12에 넣습니다. 비트 4~6이 각각의 부호입니다</td></tr>
+<tr><th scope="row">14~16</th><td>10~12</td><td>확인하지 않음</td><td>위 조건에서만 쓰고, 아니면 0</td></tr>
+<tr><th scope="row">17</th><td>–</td><td>이 함수는 읽지 않습니다</td><td>–</td></tr>
+<tr><th scope="row">18</th><td>7</td><td>샤프니스 종류</td><td>0은 1, 1은 2</td></tr>
+</tbody></table></div>
+<p>이 레코드는 색 설정에 쓰입니다. 선택 코드 5를 넣고 +0x3ab06에 레코드를 두자 Make는 그 값을 +0x38로 복사해 선택했습니다. 코드 5는 <a href="#cross-raw">RAW 현상 실험</a>에서 프리셋을 고르면 기록되던 값입니다.</p>
+<p><strong>카메라가 현상한 JPEG 한 장.</strong> ColorChecker를 찍은 DNG를 카메라(펌웨어 2.12)에서 Cross Processing으로 현상한 JPEG의 태그 값은 <code>4 0 0 0 0 0 0 1 0 2 0 0 0 0 0 0 0 0 1</code>입니다. 위 표로 풀면 Vibrant, 설정 모두 0, 조색 끔, 표 번호 1 / 0 / 2입니다. 레코드로 만들면 +0x78의 고정 레코드와 값 14개, 표 번호 3개가 모두 같고 세 프리셋과는 다릅니다. 셔플이 이 레코드를 고른 경우와 일치하는 기록입니다. 현상할 때의 메뉴 선택은 확인하지 못했습니다. 이 레코드를 넣고 실행한 Make의 CC0, YC, 곡선은 Vibrant에 표 1 / 0 / 2를 적용한 계산과 같았습니다. JPEG과의 색 비교는 <a href="firmware-dcp.html#camera-cross-processing">프로파일 문서</a>에 있습니다.</p>
+<p>합성 입력을 쓴 PC 시험입니다. 태그를 기록하는 코드, 메뉴 화면, 최종 JPEG 화소는 확인하지 않았습니다. 프리셋 1~3으로 현상한 K-3 Mark III JPEG은 없습니다. 위 JPEG은 펌웨어 2.12로 만든 것이고 분석한 펌웨어는 2.20입니다.</p>
+<p><a href="cross-preset-settings.json">레코드, 대조군, 코드표 기록</a> · <a href="../tools/check_cross_preset_settings.py">검증 코드</a> · <a href="../tests/test_cross_preset_settings.py">펌웨어 없이 하는 회귀 검사</a></p>
+<pre><code>python tools/check_cross_preset_settings.py decoded.bin --compare analysis/cross-preset-settings.json
+python -m unittest discover -s tests -p "test_cross_preset_settings.py" -v</code></pre>
 
 <p>Natural에서 슬라이더를 하나씩 +2만큼 움직이면 움직이는 레지스터 묶음은 아래와 같습니다.</p>
 <div class="table-wrap"><table class="fit compact">

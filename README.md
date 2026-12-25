@@ -69,6 +69,8 @@
 
 [RAW 현상 설정 경로](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-raw)에서 프리셋 1~3을 각각 새 객체에 적용하면 내부 코드는 모두 5이고, 설정 레코드에 따라 곡선이 달라집니다. [셔플 비교](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-shuffle)에서는 K-3 Mark III와 K-3 II에 같은 하위 바이트 256개를 넣었을 때 9건에서 네 곡선이 모두 일치했습니다. PC 에뮬레이터로 확인한 결과입니다. 실제 촬영 빈도와 JPEG 출력은 확인하지 않았습니다.
 
+[프리셋 레코드의 모든 설정값과 메이커노트 기록](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html#cross-preset-settings)을 결산 뒤인 12월 25일에 추가했습니다. 세 프리셋은 Muted에 채도 +4, 0, +1을 준 설정이고 조색은 꺼져 있습니다. K-3 II는 같은 숫자의 레코드에서 조색을 넣습니다. 메이커노트 `0x0235`의 19바이트를 설정 레코드로 바꾸는 코드표를 펌웨어에서 읽었고, 카메라가 현상한 JPEG 한 장의 기록은 셔플용 고정 레코드와 같았습니다. [검증 기록](analysis/cross-preset-settings.json) · [검증 도구](tools/check_cross_preset_settings.py)
+
 **새 조사:** [펌웨어로 확정한 색 처리 경로](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-color-pipeline.html)와 [펌웨어 값으로 만드는 색 프로파일](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/firmware-dcp.html)을 정리했습니다. 실제 펌웨어 2.20으로 카메라의 색 설정 코드를 실행해 Lightroom용 프로파일을 만드는 방법과, 카메라 JPEG과 비교한 결과·한계를 담았습니다.
 
 **프로파일:** Custom Image 16종의 프로파일(DCP)을 [프로파일](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/color-profiles.html) 절에서 받을 수 있습니다. 모드마다 설명 문서가 있습니다. 프로파일은 각 모드의 출고 설정으로 만들었습니다. 펌웨어 없이 프로파일을 만드는 도구의 설계와 검사는 [프로파일 생성 프로그램 타당성 검토](https://yunhyok.github.io/pentax-k3iii-firmware-analysis/analysis/profile-maker-feasibility.html)에 있습니다.
