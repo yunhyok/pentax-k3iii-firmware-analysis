@@ -57,7 +57,7 @@
 </ul></div>
 <div class="open"><h3><span class="badge open">미확인</span> 하지 않은 것</h3>
 <ul>
-<li>Lightroom에서의 복수 조명·고감도 조건, 펌웨어 2.20 실사 촬영본, 카메라 JPEG 표본이 없는 계절 모드 4종(HARUBENI·KATEN·KYUSHU·FUYUNO)과 Cross Processing</li>
+<li>Lightroom에서의 복수 조명·고감도 조건, 펌웨어 2.20 실사 촬영본, 카메라 JPEG 표본이 없는 계절 모드 4종(HARUBENI·KATEN·KYUSHU·FUYUNO)과 Cross Processing 프리셋</li>
 <li>다축 색 보정 블록의 식, 화이트밸런스 단계, Lightroom PV 15.4의 하이라이트(3.7~5.9 L*) 감쇠와 모델 밝기(0.2~0.5 L*) 차이 원인</li>
 </ul></div>
 </div>
@@ -469,7 +469,7 @@
 <p>회색 여섯 패치의 밝기 오차는 L* 0.15이고, 노출을 0.01 EV씩 옮겨 봐도 0.00 EV에서 가장 잘 맞았습니다. 이 파일의 BaselineExposure는 −0.671이고 프로파일의 BaselineExposureOffset은 +0.5입니다. <a href="#tone-exposure">톤 곡선과 노출 기준</a>에서 정한 노출 기준이 펌웨어 2.12로 찍은 파일에서도 맞습니다.</p>
 
 <h3>카메라가 Custom Image별로 현상한 JPEG 13장</h3>
-<p>카메라의 RAW 현상 기능으로 같은 DNG를 Custom Image마다 한 번씩 다시 현상했습니다(4752 × 3168 JPEG 14장, 그중 Cross Processing은 프로파일이 없어 제외). JPEG마다 메이커노트에 기록된 Custom Image와 설정으로 프로파일을 만들어 DNG의 24패치에 적용하고 그 JPEG과 비교했습니다. 값은 ΔE76이고 계산은 Firmware Color Studio 0.4.0의 렌더러로 했습니다(<a href="https://github.com/yunhyok/firmware-color-studio/blob/2ea84c3c959995bcf8a50bb791162393814234e8/docs/chart-session-validation.json">측정 기록</a>). Gold와 조색을 켠 Bleach Bypass는 DCP와 XMP를 함께 쓰는 방식입니다.</p>
+<p>카메라의 RAW 현상 기능으로 같은 DNG를 Custom Image마다 한 번씩 다시 현상했습니다(4752 × 3168 JPEG 14장. Cross Processing 한 장은 프로파일이 없어 표 아래에 따로 적었습니다). JPEG마다 메이커노트에 기록된 Custom Image와 설정으로 프로파일을 만들어 DNG의 24패치에 적용하고 그 JPEG과 비교했습니다. 값은 ΔE76이고 계산은 Firmware Color Studio 0.4.0의 렌더러로 했습니다(<a href="https://github.com/yunhyok/firmware-color-studio/blob/2ea84c3c959995bcf8a50bb791162393814234e8/docs/chart-session-validation.json">측정 기록</a>). Gold와 조색을 켠 Bleach Bypass는 DCP와 XMP를 함께 쓰는 방식입니다.</p>
 <div class="table-wrap"><table class="compact">
 <caption>카메라 현상 JPEG 대 그 설정의 프로파일, ColorChecker 24패치 (ΔE76)</caption>
 <thead><tr><th>Custom Image</th><th>출고값에서 바꾼 설정</th><th class="n">24패치 평균</th><th class="n">유채색 18</th><th class="n">회색 6</th><th class="n">최대</th></tr></thead>
@@ -493,6 +493,7 @@
 <li><strong>처음 비교한 모드</strong>: Portrait, Vibrant, Radiant, Muted, Flat, Bleach Bypass, Reversal Film, Monochrome, SATOBI, Gold입니다. HARUBENI, KATEN, KYUSHU, FUYUNO는 아직 비교하지 않았습니다.</li>
 <li><strong>남은 차이</strong>: 최대 오차는 13개 중 9개에서 같은 패치(orange yellow)이고 나머지 유채색 모드에서는 yellow 또는 orange입니다. 밝고 진한 노랑·주황에서 카메라 JPEG이 모델보다 어둡고 진합니다(채도 +4의 Natural에서 카메라 <code>244 180 0</code>, 모델 <code>248 203 0</code>). 원인은 찾지 못했고 모델은 바꾸지 않았습니다. 모델에 넣지 않은 다축 색 보정 블록이 후보입니다.</li>
 </ul>
+<p id="camera-cross-processing"><strong>Cross Processing으로 현상한 한 장</strong> (12월 25일 추가). 이 JPEG의 메이커노트 <code>0x0235</code>에 기록된 설정은 Vibrant, 설정 모두 0, R·G·B 표 번호 1 / 0 / 2입니다. 세 프리셋이 아니라 <a href="firmware-color-pipeline.html#cross-preset-settings">셔플용 고정 레코드</a>와 같은 값입니다. 프로파일 대신 이 설정으로 만든 카메라 모델을 DNG의 24패치에 적용해 JPEG과 비교했습니다. 평균 ΔE76은 3.56, 유채색 18패치 4.43, 회색 6패치 0.93입니다. yellow 23.55, orange 17.10, orange yellow 16.35가 크고 나머지 21패치는 3.82 이내입니다. 큰 차이가 난 곳은 위의 남은 차이와 같은 밝고 진한 노랑·주황입니다. 계산은 Firmware Color Studio 0.6.0의 렌더러로 했습니다(<a href="https://github.com/yunhyok/firmware-color-studio/blob/v0.6.0/docs/chart-session-validation.json">측정 기록</a>). 프리셋 1~3으로 현상한 JPEG은 없어 프리셋 레코드는 카메라 출력과 비교하지 못했습니다.</p>
 
 <h3>설정 대조</h3>
 <p>Bright 표본은 처음에 모든 설정을 0으로 두고 비교했습니다. RAW의 설정 기록을 찾기 전이었습니다. 기록된 대비 +1로 다시 계산하자 평균 색차와 밝기 차이가 함께 줄었습니다.</p>
